@@ -34,7 +34,7 @@ because it's a PWA it installs to the home screen and loads instantly from cache
 - **Tailwind CSS** with semantic design tokens (light + dark)
 - **Firebase** - Firestore + Anonymous Auth (modular SDK), nothing else
 - **zod** validates everything read from Firestore
-- **Vitest** + Testing Library + `@firebase/rules-unit-testing`
+- **Vitest** + `@firebase/rules-unit-testing`
 - **ESLint** (with enforced architecture boundaries), Prettier, husky
 - **vite-plugin-pwa** for the service worker and installable manifest
 

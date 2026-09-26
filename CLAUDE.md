@@ -20,7 +20,7 @@ live in "Not yet built" below and as GitHub issues; the durable design lives in 
 - `npm run dev` — Vite + Firestore/Auth emulators + seed, all at once.
 - `npm run dev:cloud` — Vite against a real Firebase project (needs `.env`).
 - `npm run verify` — lint + typecheck + unit tests + build. Run before proposing a commit.
-- `npm run test:unit` / `npm run test:watch` — Vitest unit + component tests.
+- `npm run test:unit` / `npm run test:watch` — Vitest unit tests.
 - `npm run test:rules` — Firestore rules tests inside the emulator (needs a JRE).
 - `npm run test:coverage` — coverage (domain must reach 100% branch).
 - `npm run lint` / `npm run format`.

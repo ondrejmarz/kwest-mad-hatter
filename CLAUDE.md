@@ -12,8 +12,8 @@ others. One admin action per evening ("day evaluation") settles the day and adva
 No backend, no Cloud Functions. Firestore (+ Anonymous Auth) is the single source of truth;
 all authorization lives in Firestore Security Rules. Designed to fit the free tier.
 
-The app is feature-complete and in real use — there is no active build phase. Remaining ideas
-live in "Not yet built" below and as GitHub issues; the durable design lives in this file.
+The app is in real use. The one active build is the notification rework ("In progress" below);
+remaining ideas live in "Not yet built" and as GitHub issues; the durable design lives in this file.
 
 ## Commands
 
@@ -152,10 +152,10 @@ Hard rules:
   rewards a day — up to `maxActiveRewardsPerPlayer`, enforced as a UI guard on placing a bid and
   authoritatively at evaluation as a per-player win cap. Resolved at evaluation by pure
   `resolveAuctions` (folded into `resolveRollover`): rewards in catalog order, highest bid wins,
-  ties → earlier bid; the winner must afford it on the post-settle balance (else it forfeits to
-  the next, or goes unsold — **no escrow**), and a player who already won `maxActiveRewardsPerPlayer`
-  that evening is skipped so a further reward falls to the next bidder. Winners get a `Purchase` doc
-  (id `${day}_${rewardId}`).
+  ties → earlier bid, then the smaller player id (`compareBids`); the winner must afford it on the
+  post-settle balance (else it forfeits to the next, or goes unsold — **no escrow**), and a player
+  who already won `maxActiveRewardsPerPlayer` that evening is skipped so a further reward falls to
+  the next bidder. Winners get a `Purchase` doc (id `${day}_${rewardId}`).
 - **Punishment targeting.** A `punish_someone` reward carries a `minTargets`/`maxTargets`
   range; targets are picked at BID time (`RewardBid.targetIds`). A live public per-day tally
   `punishTargetCounts/{day}` guards bidding — a target is locked only while
@@ -218,7 +218,23 @@ Hard rules:
   derived from each ledger, never stored on the player, so the board can't drift from the
   history; the price is one listener per approved player (`subscribePlayerLedgers`), mounted only
   while the leaderboard is open. Turning the setting off hides the leaderboard and falls back to
-  the own history. A history of reservations or lost bids can't be shown: evaluation deletes both.
+  the own history. Others' reservations or lost bids can't be shown: evaluation deletes both, and
+  the round results that keep them stay private.
+- **Round results (`players/{pid}/roundResults/{day}`).** Evaluation deletes reservations and
+  bids, so it stores each approved player's account of the round while it still has them: the
+  settled task (with the pre-floor `nominal`), the balances before, after the settlement and after
+  the auction, the reservation outcome (`won` with a rival count; `lost` with the winners, both
+  ranking balances and a `rankReason` of poorer / earlier / order; `pairUnanswered`,
+  `pairDeclined`, `groupTooSmall`, `groupFull`), invites that lapsed unanswered, every bid (`won`
+  with the final and the cap-dropped punishment targets, `outbid` with the winning amount,
+  `unaffordable` with the balance it was checked against, `limit`) and the punishments landing on
+  the player. Pure `buildRoundResults` builds them in `resolveRollover` from what `buildClaims`
+  (`dropped`), `assignTasks` (`outcomes`) and `resolveAuctions` (`auctions`) report; `runRollover`
+  writes one doc per player in the same transaction. Spelled out on purpose (names, amounts,
+  balances): a view shows it as is and never derives an outcome from other docs. Only the owner
+  and admins read it, public profiles or not, since it holds secret bids. A loser learns the
+  winner and the winning amount (the price was already on the public purchase); a winner learns
+  only how many lost, never who.
 - **Rules tab on the entry shell only.** The Pravidla tab (`features/rules`, `/enter/rules`) sits
   on the pre-group entry screen; a player in a group reaches it by leaving, and re-entering needs
   no code. The text is generic and never shows a group's own settings. Each rule is one line; a
@@ -267,6 +283,37 @@ Hard rules:
 - **Subscription race:** per-turnus listeners can attach before the just-joined `members/{uid}`
   is visible to rules → permission-denied, which Firestore never retries. Subscriptions are
   gated on confirmed membership and wrapped in `withRetry` for transient denials.
+
+## In progress: notifications (agreed 2026-10-09)
+
+Built in phases, one per session: (1) round-result data, **done**; (2) the player's round-result
+dialog; (3) the evaluation wizard; (4) the inbox and moving the invites into it; (5) the other
+notices. The design agreed with the user:
+
+- **Inbox behind a bell** in the header, right of the Exit button, with a `Badge` count of what
+  waits on the player plus unread notices. On top "Čeká na tebe" (what needs an answer or an
+  action), then new and earlier notices. The pair-invite cards above every screen go
+  (`InviteBanner`, `TodayPickBanner`, `useDismissedInvites`); `PairInviteCard` moves into the inbox.
+- **Pops up once:** a new pair invite and the round result open as a dialog the first time they
+  are seen; closed, they live in the inbox. Nothing else pops up. Read state is per device
+  (localStorage): actions waiting need no flag, they show until resolved.
+- **The round result** stays in the inbox for the whole next round, then the next one replaces it.
+- **A pair invite stays while it is active**, answered or not, on both sides, with the cancel for
+  both; unanswered, it sits in "Čeká na tebe" until answered.
+- **Notices:** the organizer adjusted your coins; your pair was cancelled or your partner left the
+  pair task (the transaction that does it writes a notice into the partner's inbox in the DB, read
+  on their next open; needs a rules branch allowing exactly that write); no task in the current
+  round, or no reservation while the next round's categories are open (shown as active
+  reminders); categories opened for the next round; characters awaiting approval (admins only);
+  someone picked you as a punishment target (from the public `punishTargetCounts`). Not wanted:
+  an "evaluation in progress" notice, organizer messages, challenges, achievements.
+- **Evaluation wizard** (replaces the one-page panel): 1) who completed, one merged list with pairs
+  and groups together and "Všichni splnili"; 2) the rewards that drew a bid, each with its winner
+  and amount (or unsold), nothing to act on; 3) the reservations, who gets which task and who
+  not, with the balances that show the poorer rule, then "Dokončit". No further page. The poorer
+  rule ranks on the balance after the settlement, before the auction, so step 3 must show that
+  one (the final balance at most beside it). Also fix `evaluate()` ignoring `runRollover`'s result
+  and the dialog closing on a tap outside it.
 
 ## Not yet built (backlog)
 

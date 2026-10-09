@@ -2,6 +2,7 @@ import { expectTypeOf, it } from 'vitest';
 import type { z } from 'zod';
 
 import type { LedgerEntry } from '../../../domain/ledger';
+import type { RoundResult } from '../../../domain/roundResult';
 import type {
   ActiveTask,
   Player,
@@ -18,6 +19,7 @@ import { activeTaskSchema, playerSchema } from '../player';
 import { purchaseSchema } from '../purchase';
 import { reservationSchema } from '../reservation';
 import { rewardBidSchema } from '../rewardBid';
+import { roundResultSchema } from '../roundResult';
 import { turnusSchema } from '../turnus';
 
 /**
@@ -51,4 +53,10 @@ it('schemas stay compatible with the domain types', () => {
   expectTypeOf<z.infer<typeof purchaseSchema>>().toExtend<Purchase>();
   expectTypeOf<z.infer<typeof turnusSchema>>().toExtend<TurnusSettings>();
   expectTypeOf<z.infer<typeof ledgerEntrySchema>>().toExtend<LedgerEntry>();
+
+  // A stored round result is the pure one plus its server-stamped `createdAt`, both ways round.
+  type StoredRoundResult = Omit<z.infer<typeof roundResultSchema>, 'createdAt'>;
+  expectTypeOf<StoredRoundResult>().toExtend<RoundResult>();
+  expectTypeOf<RoundResult>().toExtend<StoredRoundResult>();
+  expectTypeOf<keyof StoredRoundResult>().toEqualTypeOf<keyof RoundResult>();
 });

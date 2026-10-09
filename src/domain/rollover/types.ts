@@ -1,5 +1,6 @@
 import type { Day, PlayerId, RewardId, TaskId } from '../ids';
 import type { LedgerEntry } from '../ledger';
+import type { RankReason, RoundResult } from '../roundResult';
 import type {
   ActiveTask,
   LocalizedText,
@@ -31,6 +32,8 @@ export interface Settlement {
   readonly playerName: string;
   readonly coins: number;
   readonly delta: number;
+  /** What the rule asked for before the balance floor: the reward, or a penalty as a negative number. */
+  readonly nominal: number;
   readonly outcome: SettlementOutcome;
   readonly usedTaskId: TaskId | null;
 }
@@ -44,6 +47,33 @@ export interface Claim {
   readonly createdAt: number;
   readonly key: string;
 }
+
+/** How one claim fared in the assignment: the claim that took its task, which is itself if it won. */
+export interface ClaimOutcome {
+  readonly claim: Claim;
+  readonly winner: Claim;
+}
+
+/**
+ * A reservation that never became a claim (spec 6): a pair whose partner did not accept, a group
+ * reserver whose pool stayed below the lower bound, or one who lost a seat in an overfull group.
+ */
+export type DroppedReservation =
+  | { readonly reason: 'pairExpired'; readonly reservation: Reservation }
+  | {
+      readonly reason: 'groupTooSmall';
+      readonly reservation: Reservation;
+      readonly count: number;
+      readonly min: number;
+    }
+  | {
+      readonly reason: 'groupFull';
+      readonly reservation: Reservation;
+      readonly max: number;
+      readonly balance: number;
+      /** Why the last seated reserver ranked ahead. */
+      readonly rankReason: RankReason;
+    };
 
 export interface PlayerUpdate {
   readonly playerId: PlayerId;
@@ -122,5 +152,7 @@ export interface RolloverResult {
   readonly purchases: readonly Purchase[];
   /** Coin-history entries to append: one per settled player, one per auction winner. */
   readonly ledger: readonly LedgerAppend[];
+  /** Each approved player's account of the evaluated round, one stored document each. */
+  readonly results: readonly RoundResult[];
   readonly preview: RolloverPreview;
 }

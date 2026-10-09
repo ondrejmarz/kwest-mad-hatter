@@ -257,6 +257,14 @@ service cloud.firestore {
             || (isMember(t) && publicProfiles(t));
           allow create, update, delete: if isAdmin(t);
         }
+
+        // The player's account of each evaluated round (spec 6), written only by day evaluation. It
+        // holds their secret reservation and bids, so only the character's owner and admins read it,
+        // public profiles or not.
+        match /roundResults/{day} {
+          allow read: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t));
+          allow create, update, delete: if isAdmin(t);
+        }
       }
 
       match /tasks/{id} { allow read: if isMember(t); allow write: if isAdmin(t); }

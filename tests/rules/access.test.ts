@@ -217,6 +217,48 @@ describe('coin ledger', () => {
   });
 });
 
+describe('round results', () => {
+  const result = {
+    playerId: 'p1',
+    day: 1,
+    coinsBefore: 100,
+    coinsAfterSettlement: 250,
+    coinsAfter: 250,
+    task: { outcome: 'completed', taskName: null, partnerNames: [], delta: 150, nominal: 150 },
+    reservation: null,
+    lapsedInvites: [],
+    bids: [],
+    targetedBy: [],
+    createdAt: serverTimestamp(),
+  };
+
+  it('lets the character owner read their own round result', async () => {
+    await assertSucceeds(getDoc(doc(authed('alice'), path('players/p1/roundResults/1'))));
+  });
+
+  it("denies another player or a stranger reading someone's round result", async () => {
+    await assertFails(getDoc(doc(authed('bob'), path('players/p1/roundResults/1'))));
+    await assertFails(getDoc(doc(authed('stranger'), path('players/p1/roundResults/1'))));
+  });
+
+  it('keeps it private even while public profiles are on', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), `turnuses/${T}`), { publicProfiles: true }),
+    );
+    await assertFails(getDoc(doc(authed('bob'), path('players/p1/roundResults/1'))));
+    await assertFails(getDoc(doc(authed('dan'), path('players/p1/roundResults/1'))));
+  });
+
+  it('lets an admin read and write any round result', async () => {
+    await assertSucceeds(setDoc(doc(authed('admin'), path('players/p1/roundResults/1')), result));
+    await assertSucceeds(getDoc(doc(authed('admin'), path('players/p1/roundResults/1'))));
+  });
+
+  it('forbids players from writing round results, even their own', async () => {
+    await assertFails(setDoc(doc(authed('alice'), path('players/p1/roundResults/1')), result));
+  });
+});
+
 describe('reservations are secret', () => {
   it("denies an uninvolved member reading someone else's reservation", async () => {
     await assertFails(getDoc(doc(authed('carol'), path('reservations/p1'))));

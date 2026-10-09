@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { parseRoundResult } from '../../src/data/schemas/roundResult';
 import { acceptPairPick } from '../../src/data/transactions/acceptPairPick';
 import { adjustCoins } from '../../src/data/transactions/adjustCoins';
 import { approvePlayer } from '../../src/data/transactions/approvePlayer';
@@ -656,6 +657,29 @@ describe('runRollover', () => {
     expect(p1Ledger[0]).toMatchObject({ kind: 'task', outcome: 'completed', delta: 150, day: 1 });
   });
 
+  it("stores each player's account of the round, readable back as the app reads it", async () => {
+    const rolled = await runRollover(asDb('admin'), T, input());
+    expect(rolled.ok).toBe(true);
+
+    const stored = await read('players/p2/roundResults/1');
+    expect(stored).toMatchObject({
+      playerId: 'p2',
+      day: 1,
+      coinsBefore: 100,
+      coinsAfterSettlement: 25,
+      coinsAfter: 25,
+      task: { outcome: 'failed', taskName: L('t2'), delta: -75, nominal: -75 },
+      reservation: null,
+      lapsedInvites: [],
+      bids: [],
+      targetedBy: [],
+    });
+    const parsed = parseRoundResult('1', stored ?? {});
+    expect(parsed?.task.outcome).toBe('failed');
+    expect(typeof parsed?.createdAt).toBe('number');
+    expect(await read('players/p1/roundResults/1')).toMatchObject({ coinsAfter: 250 });
+  });
+
   it('resolves the reward auction: charges the winner and consumes the bid', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), `turnuses/${T}/rewardBids/p1_r1`), {
@@ -695,6 +719,18 @@ describe('runRollover', () => {
     const p1Ledger = await readCollection('players/p1/ledger');
     expect(p1Ledger.some((entry) => entry.kind === 'task' && entry.delta === 150)).toBe(true);
     expect(p1Ledger.some((entry) => entry.kind === 'reward' && entry.delta === -60)).toBe(true);
+    // The round result keeps the won bid after the bid itself is gone.
+    expect((await read('players/p1/roundResults/1'))?.bids).toEqual([
+      {
+        outcome: 'won',
+        rewardName: L('Reward 1'),
+        description: L(''),
+        form: 'reward',
+        amount: 60,
+        targetNames: [],
+        droppedTargetNames: [],
+      },
+    ]);
   });
 });
 

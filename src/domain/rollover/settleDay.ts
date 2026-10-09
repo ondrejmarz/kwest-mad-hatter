@@ -19,13 +19,15 @@ export function settleDay(
     const task = player.activeTask;
 
     if (task === null) {
-      const coins = applyFloor(before - turnus.noPickPenalty, turnus.allowNegativeBalance);
+      const nominal = -turnus.noPickPenalty;
+      const coins = applyFloor(before + nominal, turnus.allowNegativeBalance);
       const delta = coins - before;
       return {
         playerId: player.id,
         playerName: player.name,
         coins,
         delta,
+        nominal,
         outcome: 'no_task',
         usedTaskId: null,
       };
@@ -40,6 +42,7 @@ export function settleDay(
       playerName: player.name,
       coins,
       delta,
+      nominal,
       outcome: completed ? 'completed' : 'failed',
       usedTaskId: task.taskId,
     };

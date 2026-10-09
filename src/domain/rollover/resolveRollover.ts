@@ -6,6 +6,7 @@ import type { LocalizedText, Purchase } from '../types';
 import { assignPunishTargets, type PunishWin } from './assignPunishTargets';
 import { assignTasks } from './assignTasks';
 import { buildClaims } from './buildClaims';
+import { buildRoundResults } from './buildRoundResults';
 import { resolveAuctions } from './resolveAuctions';
 import { settleDay } from './settleDay';
 import { sortClaims } from './sortClaims';
@@ -22,7 +23,8 @@ import type {
 /**
  * Day evaluation (spec 6) — the one function that decides the game loop:
  * settle -> rank reservations on post-settle coins -> assign -> advance -> snapshot.
- * The admin preview screen runs this exact function, so it shows what will happen.
+ * The admin preview screen runs this exact function, so it shows what will happen. It also builds
+ * each player's account of the round, while the reservations and bids it explains still exist.
  */
 export function resolveRollover(input: RolloverInput): RolloverResult {
   const { turnus, players, tasks, reservations, rewards, rewardBids, completedPlayerIds } = input;
@@ -47,7 +49,7 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
 
   // Step 3 — assign reservations for D+1, ranked on the post-settle balances (before any auction
   // spend, so the hidden auction never leaks into who wins a contested task).
-  const claims = buildClaims(reservations, settledCoins, nextDay);
+  const { claims, dropped } = buildClaims(reservations, settledCoins, nextDay);
   const assignment = assignTasks(sortClaims(claims), tasksById, nameById);
 
   // Step 2 — resolve the reward auctions; winners pay out of their post-settle balance and get a
@@ -174,6 +176,22 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     })),
   ];
 
+  const results = buildRoundResults({
+    day: currentDay,
+    players: approved,
+    settlements,
+    claimOutcomes: assignment.outcomes,
+    dropped,
+    reservations: reservations.filter((reservation) => reservation.day === nextDay),
+    auctions: auction.auctions,
+    purchases,
+    tasksById,
+    rewardsById,
+    coinsAfter: coinsById,
+    winLimit: turnus.maxActiveRewardsPerPlayer,
+    nameOf,
+  });
+
   // Step 4 — advance the round: tomorrow's categories become today's, tomorrow resets to empty
   // (admins re-pick), and the day unlocks.
   return {
@@ -188,6 +206,7 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     taskUpdates,
     purchases,
     ledger,
+    results,
     preview: {
       settlements: settlements.map((settlement) => ({
         playerId: settlement.playerId,

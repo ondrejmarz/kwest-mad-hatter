@@ -246,7 +246,7 @@ se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
 - [ ] **K1.15** · všichni — Kontrola.
   - Hráči: **200 / 220 / 240**. Každý má „Má úkol“ (S4 / S5 / S6) a „Nemá rezervaci“.
   - Profil, Statistiky: Splněné úkoly 1, Vydělané mince 100 / 120 / 140, zbytek 0.
-  - Historie: „Splněno: S1 Dřepy“, „Kolo 1“, +100 a zůstatek 200. **Zobrazit víc** ukáže nahoře
+  - Historie: „Splněno: S1 Dřepy“, „Kolo 1“, +100 a zůstatek 200. **Zobrazit více** ukáže nahoře
     „Počáteční zůstatek“ 100.
 
 ## Kolo 2 — dvojice, bonus, přihozy, nesplněný úkol
@@ -462,9 +462,16 @@ se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
       Cyrila dej **−** a 1000, poznámka „Test podlahy“ → **Uložit**.
   - Cyril má **0**, ne −830. V Historii je „Úprava organizátorem“, „Test podlahy“, −170.
   - Záporný zůstatek zase povol.
-- [ ] **Z.3** · C — Zapni **Veřejné profily**.
-  - Všichni mají na Profilu u Statistik **Zobrazit víc** a ukáže „Tahle funkce bude dostupná v
-    nadcházejících verzích.“ Pak to vypni.
+- [ ] **Z.3** · C — Zapni **Veřejné profily** → **Uložit**.
+  - Všichni mají na Profilu u Statistik **Zobrazit více**. Otevře „Statistiky“ s výběrem vpravo
+    nahoře na Splněných úkolech: „1. Adam 5“, „1. Bára 5“, „3. Cyril 3“. Stejný výsledek dělí
+    místo a vlastní řádek má chip „Ty“.
+  - Získané odměny: všichni tři na 1. místě se 3. Vydělané mince: Bára 610, Adam 570, Cyril 380.
+    Utracené mince: Bára 320, Adam 280, Cyril 220. Zvolenou statistiku si dialog pamatuje.
+  - B: u Historie transakcí **Zobrazit více**. Vpravo nahoře je vybraná Bára. Přepni na Cyrila:
+    jeho historie končí „Úprava organizátorem“, „Test podlahy“, −170 se zůstatkem 0.
+  - C **Veřejné profily** vypne. U Statistik **Zobrazit více** zmizí a celá historie ukazuje zase
+    jen vlastní, bez výběru hráče.
 - [ ] **Z.4** · C — Znovu naimportuj `tasks.tsv`.
   - „Náhled: 0 nových, 15 úprav“ → **Naimportovat**. Úkolů je pořád 16, H4 zůstal.
   - P3 má dál +150, ruční mince import nepřepíše. S4 má zpátky +140, obtížnost z tabulky přepsala
@@ -529,8 +536,9 @@ Z.10 (návrat bez kódu).
 
 Pravidla, která se na třech lidech nedají pořádně vyvolat, hlídají automatické testy (`npm run
 verify` a `npm run test:rules`). Patří sem ořezání přeplněné skupiny na nejchudší hráče,
-automatické doplnění terčů při překročení limitu, shoda přihozů a pořadí dražby a všechna
-oprávnění ve Firestore Rules. Tenhle scénář ověřuje, že celek drží pohromadě na skutečných
+automatické doplnění terčů při překročení limitu, shoda přihozů a pořadí dražby, vlastní řádek
+v žebříčku místo pátého místa (se třemi hráči nikdo z první pětky nevypadne) a všechna oprávnění
+ve Firestore Rules. Tenhle scénář ověřuje, že celek drží pohromadě na skutečných
 zařízeních a v reálných prohlížečích.
 
 ## Jak scénář rozšiřovat

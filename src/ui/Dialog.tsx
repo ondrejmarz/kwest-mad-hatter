@@ -9,18 +9,22 @@ import { useTranslation } from '../i18n/LocaleProvider';
  * panel, and on the round ✕ button that sits just below the panel — one dismiss control for the whole
  * app (no per-panel corner ✕). The panel is top-anchored so a tall dialog rides up over the app-name
  * header (never the whole header) instead of overflowing, and scrolls inside itself; the ✕ stays put
- * right beneath it. The page behind is locked so only the dialog scrolls (spec 15.8).
+ * right beneath it. The page behind is locked so only the dialog scrolls (spec 15.8). An `action`
+ * sits top right, level with the title, like a profile card's header.
  */
 export function Dialog({
   open,
   onClose,
   title,
+  action,
   ariaLabel,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title?: string;
+  /** A control on the title row, such as a picker for what the dialog shows. */
+  action?: ReactNode;
   /** Accessible name when no visible `title` is rendered (the panel draws its own header). */
   ariaLabel?: string;
   children: ReactNode;
@@ -69,8 +73,13 @@ export function Dialog({
         }}
         onClick={(event) => event.stopPropagation()}
       >
-        {title !== undefined && (
-          <h2 className="mb-3 text-lg font-semibold text-content">{title}</h2>
+        {(title !== undefined || action !== undefined) && (
+          // When the title and the action don't fit on one line, the action wraps below it, still
+          // on the right, rather than squeezing the title.
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            {title !== undefined && <h2 className="text-lg font-semibold text-content">{title}</h2>}
+            {action !== undefined && <div className="ml-auto max-w-full">{action}</div>}
+          </div>
         )}
         {children}
       </div>

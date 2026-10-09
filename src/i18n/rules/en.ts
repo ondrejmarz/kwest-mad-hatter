@@ -396,7 +396,7 @@ export const rulesEn: RulesContent = {
     },
     profile: {
       summary:
-        'Your Profile shows your stats and transaction history. Only you and the organizers can see them.',
+        'Your Profile shows your stats and transaction history. Only you and the organizers can see them, unless the organizer turns on public profiles.',
       detail: {
         title: 'Profile',
         blocks: [
@@ -404,6 +404,7 @@ export const rulesEn: RulesContent = {
             'Your card: task, reservation, bids and rewards won.',
             'Stats: tasks completed, rewards won, coins earned and coins spent. Earned counts only coins from completed tasks, spent only coins paid for rewards won. Penalties and organizer adjustments are in the history.',
             'Transaction history: every task reward, penalty, reward won and organizer adjustment, with your balance after each change. The full history (“Show more”) starts with your opening balance.',
+            'Public profiles: when the organizer turns them on, “Show more” on Statistics shows the top five players in each stat. The same result means the same place. If you are not among them, you see yourself and your place instead of the fifth. In the full transaction history you can then pick any player.',
           ],
         ],
       },
@@ -442,6 +443,7 @@ export const rulesEn: RulesContent = {
             'what you bid on, how much, and whom you want to punish,',
             'your stats and transaction history.',
           ],
+          'When the organizer turns on public profiles, everyone sees the stats and transaction history.',
           'A pair invite is seen only by the two of you.',
         ],
       },
@@ -459,7 +461,8 @@ export const rulesEn: RulesContent = {
             'how many rewards a player can bid on and win per round,',
             'how many times a player can be the target of a punishment per round,',
             'whether a balance can go below zero,',
-            'whether a task can be swapped during the current round.',
+            'whether a task can be swapped during the current round,',
+            'whether profiles are public, so everyone sees the others’ stats and history.',
           ],
         ],
       },

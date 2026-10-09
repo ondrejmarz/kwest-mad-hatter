@@ -78,7 +78,7 @@ export function ProfileAdminSection() {
       <Button variant="secondary" onClick={() => setOpen('settings')}>
         {t('admin.settings')}
       </Button>
-      <Button variant="secondary" className="mt-2" disabled={leaving} onClick={leave}>
+      <Button variant="secondary" disabled={leaving} onClick={leave}>
         {t('admin.leaveAdmin')}
       </Button>
 

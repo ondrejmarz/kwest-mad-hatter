@@ -18,6 +18,9 @@ export type Subscription<T> =
 
 type Parse<T> = (id: string, data: DocumentData) => T | null;
 
+// One shared object, so a listener that keeps reporting "still loading" doesn't re-render anything.
+const LOADING = { status: 'loading' } as const;
+
 /** `serverTimestamps: 'estimate'` gives a just-written pending timestamp a local value. */
 const dataOf = (snap: {
   data: (options?: { serverTimestamps: 'estimate' }) => DocumentData | undefined;
@@ -111,6 +114,29 @@ export function subscribeDoc<T>(
     },
     (error) => onState({ status: 'error', error }),
   );
+}
+
+/**
+ * Several keyed subscriptions read as one (spec 15.7): an error as soon as any of them fails,
+ * loading until every one has answered, then all their data under the same keys, marked as cached
+ * if any part is.
+ */
+export function combineSubscriptions<K, T>(
+  states: ReadonlyMap<K, Subscription<T>>,
+): Subscription<ReadonlyMap<K, T>> {
+  const data = new Map<K, T>();
+  let loading = false;
+  let fromCache = false;
+  for (const [key, state] of states) {
+    if (state.status === 'error') return state;
+    if (state.status === 'loading') {
+      loading = true;
+    } else {
+      data.set(key, state.data);
+      fromCache ||= state.fromCache;
+    }
+  }
+  return loading ? LOADING : { status: 'ready', data, fromCache };
 }
 
 /** Subscribe to a query; documents that fail validation are logged and skipped (spec 15.6). */

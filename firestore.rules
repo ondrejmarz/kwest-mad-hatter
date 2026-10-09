@@ -42,6 +42,12 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/turnuses/$(t)).data.get('allowTaskSwitch', true) == true;
     }
 
+    // The admin setting that opens every player's stats and coin history to the group (spec 9.1).
+    // Missing on older turnus docs, which stay private.
+    function publicProfiles(t) {
+      return get(/databases/$(database)/documents/turnuses/$(t)).data.get('publicProfiles', false) == true;
+    }
+
     function taskRef(t, taskId) {
       return /databases/$(database)/documents/turnuses/$(t)/tasks/$(taskId);
     }
@@ -244,10 +250,11 @@ service cloud.firestore {
         }
 
         // Coin history (spec 9.1): appended only by admin-run transactions (settlement, auction,
-        // manual adjust). Readable by the character's owner and admins — the private stats view;
-        // Phase 2 widens the read when public profiles are enabled.
+        // manual adjust). Readable by the character's owner and admins, and by every member while
+        // public profiles are on (the leaderboard and anyone's history, even without a character).
         match /ledger/{entryId} {
-          allow read: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t));
+          allow read: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t))
+            || (isMember(t) && publicProfiles(t));
           allow create, update, delete: if isAdmin(t);
         }
       }

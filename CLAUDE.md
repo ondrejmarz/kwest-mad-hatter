@@ -205,7 +205,20 @@ Hard rules:
   a player who predates the ledger needs no migration. `seq` (append index) breaks `createdAt`
   ties so a settlement sorts before the reward it paid for. The own-card detail shows a 2×2 stats
   grid (`derivePlayerStats`: tasks completed, rewards won, coins earned, coins spent) then the
-  history. Rules let only the character's owner (and admins) read the ledger — Phase 2 widens it.
+  history. Rules let the character's owner and admins read the ledger, and every member while
+  public profiles are on (below).
+- **Public profiles (ledger Phase 2).** The turnus setting `publicProfiles` (default OFF) widens
+  the ledger read rule to every member (`isMember(t) && publicProfiles(t)`), characterless ones
+  too, and adds two views to Profil. "Zobrazit více" on Statistiky opens `LeaderboardDialog`: one
+  stat at a time from a top-right `Select` (remembered per device), the best 5 places, equal
+  values sharing a place (1, 1, 3) in name order. A viewer outside them takes the fifth row with
+  their real place after a "…" gap; without a character it is just the top (pure
+  `domain/leaderboard.rankLeaderboard`). The full history (`LedgerHistoryDialog`) gains a
+  top-right player picker, starting on the own character (else the first by name). Stats stay
+  derived from each ledger, never stored on the player, so the board can't drift from the
+  history; the price is one listener per approved player (`subscribePlayerLedgers`), mounted only
+  while the leaderboard is open. Turning the setting off hides the leaderboard and falls back to
+  the own history. A history of reservations or lost bids can't be shown: evaluation deletes both.
 - **Rules tab on the entry shell only.** The Pravidla tab (`features/rules`, `/enter/rules`) sits
   on the pre-group entry screen; a player in a group reaches it by leaving, and re-entering needs
   no code. The text is generic and never shows a group's own settings. Each rule is one line; a
@@ -259,18 +272,15 @@ Hard rules:
 
 Planned rework, confirmed with the user, not yet scheduled.
 
-1. **Shared stats / public profiles (ledger Phase 2).** Phase 1 (the per-player ledger + the
-   own-card stats grid and history) shipped — see the locked decision above. Phase 2 adds a
-   turnus setting `publicProfiles` (default OFF) that, when on, reveals every player's stats and
-   history to the group — surfaced as a standings/leaderboard entry point (top earners, most
-   rewards, most-targeted…), each row drilling into the same read-only ledger view. The ledger
-   read rule then widens with `|| publicProfiles(t)`. Achievements (item 4) slot into that surface.
-2. **Gated turnus creation.** Only the owner may create a group; mechanism undecided
+1. **Gated turnus creation.** Only the owner may create a group; mechanism undecided
    (super-admin flag, creation code, or hand-editing the DB). Needs the `turnuses` create rule
    (currently `if false`). Decide the gate before building.
-3. **Organizer manual.** The player rules shipped (the Pravidla tab and the generated wiki page).
+2. **Organizer manual.** The player rules shipped (the Pravidla tab and the generated wiki page).
    A manual for organizers (creating a group in the console, categories, evaluation, settings,
    the hidden admin unlock) is still to write.
-4. **Secret achievements.** Hidden achievements earned by in-app actions, with a turnus setting
+3. **Secret achievements.** Hidden achievements earned by in-app actions, with a turnus setting
    "achievements are public" (default OFF). Obscure name + emoji + configurable coin award.
-   Design the concrete list (what is technically detectable) before implementing.
+   Design the concrete list (what is technically detectable) before implementing. They would
+   slot into the public-profile views.
+4. **Challenges (Výzvy).** A planned new section; once it exists, public profiles extend to it.
+   Not designed yet.

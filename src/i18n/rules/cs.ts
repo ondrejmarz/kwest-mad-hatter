@@ -393,14 +393,15 @@ export const rulesCs: RulesContent = {
     },
     profile: {
       summary:
-        'Na Profilu najdeš svoje statistiky a historii transakcí. Vidíš je jen ty a organizátoři.',
+        'Na Profilu najdeš svoje statistiky a historii transakcí. Vidíš je jen ty a organizátoři, dokud organizátor nezapne veřejné profily.',
       detail: {
         title: 'Profil',
         blocks: [
           [
             'Tvoje karta: úkol, rezervace, přihozy a vyhrané odměny.',
             'Statistiky: splněné úkoly, získané odměny, vydělané a utracené mince. Vydělané jsou jen mince za splněné úkoly, utracené jen mince za vyhrané odměny. Pokuty a úpravy od organizátora najdeš v historii.',
-            'Historie transakcí: každá odměna za úkol, pokuta, vyhraná odměna a úprava od organizátora, i se zůstatkem po každé změně. Celá historie („Zobrazit víc“) začíná počátečním zůstatkem.',
+            'Historie transakcí: každá odměna za úkol, pokuta, vyhraná odměna a úprava od organizátora, i se zůstatkem po každé změně. Celá historie („Zobrazit více“) začíná počátečním zůstatkem.',
+            'Veřejné profily: když je organizátor zapne, ukáže „Zobrazit více“ u Statistik pět nejlepších hráčů v každé statistice. Stejný výsledek znamená stejné místo. Když mezi nimi nejsi, uvidíš místo pátého sebe a svoje pořadí. V celé historii transakcí si pak můžeš vybrat kteréhokoli hráče.',
           ],
         ],
       },
@@ -438,6 +439,7 @@ export const rulesCs: RulesContent = {
             'kolik a na co přihazuješ a koho chceš potrestat,',
             'tvoje statistiky a historie transakcí.',
           ],
+          'Když organizátor zapne veřejné profily, vidí statistiky a historii transakcí všichni.',
           'Pozvánku do dvojice vidíte jen vy dva.',
         ],
       },
@@ -455,7 +457,8 @@ export const rulesCs: RulesContent = {
             'kolik odměn může hráč za kolo přihazovat a vyhrát,',
             'kolikrát může být hráč za kolo terčem trestu,',
             'jestli může zůstatek klesnout pod nulu,',
-            'jestli jde úkol v probíhajícím kole vyměnit.',
+            'jestli jde úkol v probíhajícím kole vyměnit,',
+            'jestli jsou profily veřejné, tedy jestli všichni vidí statistiky a historii ostatních.',
           ],
         ],
       },

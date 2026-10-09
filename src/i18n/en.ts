@@ -342,6 +342,7 @@ export const en: Dictionary = {
     noCharacterHint: 'Pick a character in the Players tab.',
     goToPlayers: 'Go to Players',
     showMore: 'Show more',
-    comingSoon: 'This feature is coming in a future version.',
+    pickStat: 'Statistic',
+    pickPlayer: 'Player',
   },
 };

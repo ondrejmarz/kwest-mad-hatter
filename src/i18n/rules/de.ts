@@ -400,7 +400,7 @@ export const rulesDe: RulesContent = {
     },
     profile: {
       summary:
-        'In deinem Profil findest du deine Statistiken und deinen Transaktionsverlauf. Sie sehen nur du und die Organisatoren.',
+        'In deinem Profil findest du deine Statistiken und deinen Transaktionsverlauf. Sie sehen nur du und die Organisatoren, solange der Organisator keine öffentlichen Profile einschaltet.',
       detail: {
         title: 'Profil',
         blocks: [
@@ -408,6 +408,7 @@ export const rulesDe: RulesContent = {
             'Deine Karte: Aufgabe, Reservierung, Gebote und gewonnene Belohnungen.',
             'Statistiken: erledigte Aufgaben, gewonnene Belohnungen, verdiente und ausgegebene Münzen. Verdient zählt nur Münzen für erledigte Aufgaben, ausgegeben nur Münzen für gewonnene Belohnungen. Strafen und Anpassungen durch den Organisator stehen im Verlauf.',
             'Transaktionsverlauf: jede Belohnung für eine Aufgabe, jede Strafe, jede gewonnene Belohnung und jede Anpassung durch den Organisator, mit deinem Stand nach jeder Änderung. Der ganze Verlauf („Mehr anzeigen“) beginnt mit dem Anfangsstand.',
+            'Öffentliche Profile: Schaltet der Organisator sie ein, zeigt „Mehr anzeigen“ bei Statistik die fünf besten Spieler jeder Statistik. Gleiches Ergebnis heißt gleicher Platz. Bist du nicht dabei, siehst du statt des Fünften dich selbst und deinen Platz. Im ganzen Transaktionsverlauf kannst du dann jeden Spieler auswählen.',
           ],
         ],
       },
@@ -446,6 +447,7 @@ export const rulesDe: RulesContent = {
             'worauf und wie viel du bietest und wen du bestrafen willst,',
             'deine Statistiken und dein Transaktionsverlauf.',
           ],
+          'Schaltet der Organisator öffentliche Profile ein, sehen alle die Statistiken und den Transaktionsverlauf.',
           'Eine Paar-Einladung seht nur ihr beide.',
         ],
       },
@@ -464,7 +466,8 @@ export const rulesDe: RulesContent = {
             'auf wie viele Belohnungen ein Spieler pro Runde bieten und wie viele er gewinnen kann,',
             'wie oft ein Spieler pro Runde Ziel einer Strafe sein kann,',
             'ob ein Stand unter null fallen kann,',
-            'ob man eine Aufgabe in der laufenden Runde tauschen kann.',
+            'ob man eine Aufgabe in der laufenden Runde tauschen kann,',
+            'ob die Profile öffentlich sind, also alle die Statistiken und den Verlauf der anderen sehen.',
           ],
         ],
       },

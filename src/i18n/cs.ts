@@ -342,8 +342,9 @@ export const cs = {
     noCharacter: 'Nemáš vybranou postavu',
     noCharacterHint: 'Vyber si postavu v sekci Hráči.',
     goToPlayers: 'Přejít na Hráče',
-    showMore: 'Zobrazit víc',
-    comingSoon: 'Tahle funkce bude dostupná v nadcházejících verzích.',
+    showMore: 'Zobrazit více',
+    pickStat: 'Statistika',
+    pickPlayer: 'Hráč',
   },
 };
 

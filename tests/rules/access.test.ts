@@ -205,6 +205,16 @@ describe('coin ledger', () => {
   it('forbids players from writing ledger entries, even their own', async () => {
     await assertFails(setDoc(doc(authed('alice'), path('players/p1/ledger/e1')), entry));
   });
+
+  it('opens every ledger to members while public profiles are on, even without a character', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), `turnuses/${T}`), { publicProfiles: true }),
+    );
+    await assertSucceeds(getDocs(collection(authed('bob'), path('players/p1/ledger'))));
+    await assertSucceeds(getDocs(collection(authed('dan'), path('players/p1/ledger'))));
+    await assertFails(getDocs(collection(authed('stranger'), path('players/p1/ledger'))));
+    await assertFails(setDoc(doc(authed('bob'), path('players/p1/ledger/e1')), entry));
+  });
 });
 
 describe('reservations are secret', () => {

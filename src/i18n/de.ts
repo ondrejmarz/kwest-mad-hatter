@@ -344,6 +344,7 @@ export const de: Dictionary = {
     noCharacterHint: 'Wähle eine Figur im Tab Spieler.',
     goToPlayers: 'Zu den Spielern',
     showMore: 'Mehr anzeigen',
-    comingSoon: 'Diese Funktion kommt in einer künftigen Version.',
+    pickStat: 'Statistik',
+    pickPlayer: 'Spieler',
   },
 };

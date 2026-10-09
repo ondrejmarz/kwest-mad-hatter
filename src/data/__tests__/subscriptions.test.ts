@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isRetryable, withRetry } from '../subscriptions';
+import { combineSubscriptions, isRetryable, type Subscription, withRetry } from '../subscriptions';
 
 interface Rec {
   onNext: (snap: string) => void;
@@ -118,5 +118,41 @@ describe('withRetry', () => {
 
     expect(fake.calls).toHaveLength(1); // no re-attach after cancel
     expect(errors).toEqual([]);
+  });
+});
+
+describe('combineSubscriptions', () => {
+  type State = Subscription<number>;
+  const ready = (data: number, fromCache = false): State => ({ status: 'ready', data, fromCache });
+  const loading: State = { status: 'loading' };
+  const failed: State = { status: 'error', error: 'denied' };
+  const combine = (...parts: (readonly [string, State])[]) => combineSubscriptions(new Map(parts));
+
+  it('is ready with every part under its key once all have answered', () => {
+    expect(combine(['a', ready(1)], ['b', ready(2)])).toEqual({
+      status: 'ready',
+      data: new Map([
+        ['a', 1],
+        ['b', 2],
+      ]),
+      fromCache: false,
+    });
+  });
+
+  it('is loading while any part still is', () => {
+    expect(combine(['a', ready(1)], ['b', loading]).status).toBe('loading');
+  });
+
+  it('fails as soon as one part fails, even while others are still loading', () => {
+    expect(combine(['a', loading], ['b', failed])).toEqual(failed);
+  });
+
+  it('reads as cached when any part comes from the cache', () => {
+    const combined = combine(['a', ready(1)], ['b', ready(2, true)]);
+    expect(combined.status === 'ready' && combined.fromCache).toBe(true);
+  });
+
+  it('is ready and empty with nothing to combine', () => {
+    expect(combine()).toEqual({ status: 'ready', data: new Map(), fromCache: false });
   });
 });

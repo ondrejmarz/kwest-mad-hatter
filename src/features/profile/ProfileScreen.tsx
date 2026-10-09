@@ -1,10 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { db } from '../../data/firebase';
-import { subscribePlayerLedger } from '../../data/repositories/ledger';
-import type { LedgerEntryDoc } from '../../data/schemas/ledger';
-import type { Subscription } from '../../data/subscriptions';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
 import { CardLayout } from '../../ui/CardLayout';
@@ -13,11 +9,12 @@ import { Spinner } from '../../ui/Spinner';
 import { PlayerChips, selectPlayerFacts } from '../players';
 import { useMyPlayer, usePurchases, useReservationCounts, useSession, useTurnus } from '../session';
 
-import { ComingSoonDialog } from './ComingSoonDialog';
+import { LeaderboardDialog } from './LeaderboardDialog';
 import { LedgerHistoryDialog } from './LedgerHistoryDialog';
 import { LedgerHistory, LedgerStats } from './ledgerView';
 import { ProfileCard } from './ProfileCard';
 import { ProfilePlans } from './ProfilePlans';
+import { usePlayerLedger } from './useLedgers';
 
 // The admin block (`Profil+`) is lazily loaded so only admin devices pull the admin chunk. The
 // dynamic import retries a few times — React caches a lazy rejection forever, so a transient
@@ -39,8 +36,8 @@ const ProfileAdminSection = lazy(async () => {
  * The player's own profile (spec 9.1) — one player card (identity + the plan cards, same shape as a
  * roster row plus the secret reservation/bids), then stats and a coin-history preview that opens the
  * full log. Available even without a character (a nudge to pick one in Hráči, zeroed stats, empty
- * history). When an admin turns on public profiles a per-section "Zobrazit víc" appears (comparison
- * of everyone); admin actions fold in as `Profil+`.
+ * history). When an admin turns on public profiles, the stats get a "Zobrazit více" leaderboard and
+ * the full history a picker for any player's; admin actions fold in as `Profil+`.
  */
 export function ProfileScreen() {
   const { t } = useTranslation();
@@ -50,29 +47,23 @@ export function ProfileScreen() {
   const turnusState = useTurnus();
   const purchasesState = usePurchases();
   const countsState = useReservationCounts();
-  const [ledger, setLedger] = useState<Subscription<readonly LedgerEntryDoc[]>>({
-    status: 'loading',
-  });
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [comingOpen, setComingOpen] = useState(false);
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
 
-  const playerId = myPlayer?.id ?? null;
-  const turnusId = turnus?.id ?? null;
-  // The ledger is private to the owner (rules), so only subscribe when we hold a character.
-  useEffect(() => {
-    if (playerId === null || turnusId === null) {
-      setLedger({ status: 'ready', data: [], fromCache: false });
-      return;
-    }
-    return subscribePlayerLedger(db, turnusId, playerId, setLedger);
-  }, [playerId, turnusId]);
-
+  // Without a character there is no own ledger to read; it reads as an empty history.
+  const ledger = usePlayerLedger(turnus?.id ?? null, myPlayer?.id ?? null);
   const entries = ledger.status === 'ready' ? ledger.data : [];
   const coins = myPlayer?.coins ?? 0;
   const publicProfiles =
     turnusState.status === 'ready' && turnusState.data !== null
       ? turnusState.data.publicProfiles
       : false;
+  // The full history is worth opening once there is something in it, or anyone else's to pick.
+  const historyAvailable = entries.length > 0 || publicProfiles;
+  // A dialog whose view an admin just switched off closes for good, instead of popping back up
+  // when public profiles are turned on again.
+  if (leaderboardOpen && !publicProfiles) setLeaderboardOpen(false);
+  if (historyOpen && !historyAvailable) setHistoryOpen(false);
   const currentDay =
     turnusState.status === 'ready' && turnusState.data !== null
       ? turnusState.data.currentDay
@@ -128,14 +119,14 @@ export function ProfileScreen() {
 
       <ProfileCard
         title={t('ledger.statsTitle')}
-        action={publicProfiles ? showMore(() => setComingOpen(true)) : undefined}
+        action={publicProfiles ? showMore(() => setLeaderboardOpen(true)) : undefined}
       >
         <LedgerStats entries={entries} />
       </ProfileCard>
 
       <ProfileCard
         title={t('ledger.historyTitle')}
-        action={entries.length > 0 ? showMore(() => setHistoryOpen(true)) : undefined}
+        action={historyAvailable ? showMore(() => setHistoryOpen(true)) : undefined}
       >
         <LedgerHistory entries={entries} coins={coins} limit={4} />
       </ProfileCard>
@@ -154,12 +145,18 @@ export function ProfileScreen() {
 
       {historyOpen && (
         <LedgerHistoryDialog
-          entries={entries}
-          coins={coins}
+          myPlayer={myPlayer}
+          myEntries={entries}
+          publicProfiles={publicProfiles}
           onClose={() => setHistoryOpen(false)}
         />
       )}
-      {comingOpen && <ComingSoonDialog onClose={() => setComingOpen(false)} />}
+      {leaderboardOpen && (
+        <LeaderboardDialog
+          viewerId={myPlayer?.id ?? null}
+          onClose={() => setLeaderboardOpen(false)}
+        />
+      )}
     </section>
   );
 }

@@ -3,12 +3,10 @@ import { buildActiveTask } from '../activeTask';
 import type { PlayerId, TaskId } from '../ids';
 import type { ActiveTask, Task } from '../types';
 
-import type { Claim, ClaimOutcome, PreviewAssignment, PreviewLoss } from './types';
+import type { Claim, ClaimOutcome } from './types';
 
 export interface AssignmentResult {
   readonly activeTaskById: ReadonlyMap<PlayerId, ActiveTask>;
-  readonly assignments: readonly PreviewAssignment[];
-  readonly losses: readonly PreviewLoss[];
   /** Every claim with the claim that took its task, in the order they were walked. */
   readonly outcomes: readonly ClaimOutcome[];
 }
@@ -25,24 +23,11 @@ export function assignTasks(
 ): AssignmentResult {
   const activeTaskById = new Map<PlayerId, ActiveTask>();
   const winnerByTask = new Map<TaskId, Claim>();
-  const assignments: PreviewAssignment[] = [];
-  const losses: PreviewLoss[] = [];
   const outcomes: ClaimOutcome[] = [];
 
   for (const claim of sortedClaims) {
-    const isGroup = claim.playerIds.length > 1;
-
     const winner = winnerByTask.get(claim.taskId);
     if (winner !== undefined) {
-      const winnerName = winner.playerIds.map((id) => nameOf(nameById, id)).join(' & ');
-      for (const playerId of claim.playerIds) {
-        losses.push({
-          playerId,
-          playerName: nameOf(nameById, playerId),
-          taskName: claim.taskName,
-          winnerName,
-        });
-      }
       outcomes.push({ claim, winner });
       continue;
     }
@@ -57,17 +42,10 @@ export function assignTasks(
         .filter((id) => id !== playerId)
         .map((id) => ({ id, name: nameOf(nameById, id) }));
       activeTaskById.set(playerId, buildActiveTask(task, partners));
-      assignments.push({
-        playerId,
-        playerName: nameOf(nameById, playerId),
-        taskId: claim.taskId,
-        taskName: claim.taskName,
-        isGroup,
-      });
     }
   }
 
-  return { activeTaskById, assignments, losses, outcomes };
+  return { activeTaskById, outcomes };
 }
 
 function nameOf(nameById: ReadonlyMap<PlayerId, string>, playerId: PlayerId): string {

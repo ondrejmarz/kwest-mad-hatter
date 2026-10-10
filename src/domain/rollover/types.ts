@@ -94,39 +94,19 @@ export interface PreviewSettlement {
   readonly outcome: SettlementOutcome;
 }
 
-export interface PreviewAssignment {
-  readonly playerId: PlayerId;
-  readonly playerName: string;
-  readonly taskId: TaskId;
-  readonly taskName: LocalizedText;
-  readonly isGroup: boolean;
-}
-
-export interface PreviewLoss {
-  readonly playerId: PlayerId;
-  readonly playerName: string;
-  readonly taskName: LocalizedText;
-  readonly winnerName: string;
-}
-
-export interface PreviewWithoutTask {
-  readonly playerId: PlayerId;
-  readonly playerName: string;
-}
-
+/** One reward that drew a bid: who took it and for how much, or null when it went unsold. */
 export interface PreviewAuction {
   readonly rewardId: RewardId;
   readonly rewardName: LocalizedText;
-  readonly winnerName: string;
-  readonly amount: number;
+  readonly winner: { readonly playerName: string; readonly amount: number } | null;
 }
 
-/** Structured data for the admin summary screen — the same computation the write uses. */
+/**
+ * Structured data for the admin's evaluation screens — the same computation the write uses. What
+ * became of each reservation is in the round results, which the admin sees as they are.
+ */
 export interface RolloverPreview {
   readonly settlements: readonly PreviewSettlement[];
-  readonly assignments: readonly PreviewAssignment[];
-  readonly losses: readonly PreviewLoss[];
-  readonly withoutTask: readonly PreviewWithoutTask[];
   readonly auctions: readonly PreviewAuction[];
 }
 

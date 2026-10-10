@@ -13,13 +13,14 @@ import {
   useTurnus,
 } from '../../session';
 
-import { EvaluationPanel } from './EvaluationPanel';
+import { EvaluationWizard } from './EvaluationWizard';
 
 /**
- * The day-evaluation card in a dialog (spec 6) — the daily admin action, reached from Profil+.
- * Opening it LOCKS the day and closing it (any way) reopens it, so the day stays frozen exactly while
- * an admin is settling it; other admins see the lock and can't start their own. Evaluating advances
- * the day (which also reopens it) and closes the dialog.
+ * The round evaluation in a dialog (spec 6) — the daily admin action, reached from Profil+.
+ * Opening it LOCKS the round and closing it (any way) reopens it, so the round stays frozen exactly
+ * while an admin is settling it; other admins see the lock and can't start their own. A tap beside
+ * the dialog doesn't close it, so a stray one can't unlock the round mid-evaluation; the ticks are
+ * kept on the device anyway. Finishing advances the round (which also reopens it) and closes it.
  */
 export function EvaluationDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -38,17 +39,18 @@ export function EvaluationDialog({ onClose }: { onClose: () => void }) {
     };
   }, [turnusId]);
 
-  const ready =
-    turnusState.status === 'ready' &&
-    turnusState.data !== null &&
-    tasksState.status === 'ready' &&
-    rewardsState.status === 'ready';
+  const current = turnusState.status === 'ready' ? turnusState.data : null;
 
   return (
-    <Dialog open onClose={onClose} ariaLabel={t('eval.title')}>
-      {ready ? (
-        <EvaluationPanel
-          turnus={turnusState.data}
+    <Dialog
+      open
+      onClose={onClose}
+      closeOnBackdrop={false}
+      ariaLabel={t('eval.title', { day: current?.currentDay ?? '' })}
+    >
+      {current !== null && tasksState.status === 'ready' && rewardsState.status === 'ready' ? (
+        <EvaluationWizard
+          turnus={current}
           players={playersState.status === 'ready' ? playersState.data : []}
           tasks={tasksState.data}
           rewards={rewardsState.data}

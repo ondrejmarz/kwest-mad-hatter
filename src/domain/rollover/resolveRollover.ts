@@ -14,7 +14,6 @@ import type {
   LedgerAppend,
   PlayerUpdate,
   PreviewAuction,
-  PreviewWithoutTask,
   RolloverInput,
   RolloverResult,
   TaskUpdate,
@@ -133,16 +132,17 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     return { taskId, usedByPlayerIds: unique([...task.usedByPlayerIds, ...added]) };
   });
 
-  const withoutTask: readonly PreviewWithoutTask[] = playerUpdates
-    .filter((update) => update.activeTask === null)
-    .map((update) => ({ playerId: update.playerId, playerName: nameOf(update.playerId) }));
-
-  const auctions: readonly PreviewAuction[] = purchases.map((purchase) => ({
-    rewardId: purchase.rewardId,
-    rewardName: purchase.rewardName,
-    winnerName: purchase.buyerName,
-    amount: purchase.price,
-  }));
+  // Every reward that drew a bid, sold or not, in the order they were auctioned.
+  const auctions: readonly PreviewAuction[] = auction.auctions.map(({ rewardId, winner }) => {
+    const reward = rewardsById.get(rewardId);
+    invariant(reward !== undefined, 'an auctioned reward exists in the catalog');
+    return {
+      rewardId,
+      rewardName: reward.name,
+      winner:
+        winner !== null ? { playerName: nameOf(winner.playerId), amount: winner.amount } : null,
+    };
+  });
 
   // Coin-history entries (spec 9.1): a task entry for every player who moved coins or attempted a
   // task, then a reward entry for each auction winner (they pay the winning bid). The transaction
@@ -215,9 +215,6 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
         delta: settlement.delta,
         outcome: settlement.outcome,
       })),
-      assignments: assignment.assignments,
-      losses: assignment.losses,
-      withoutTask,
       auctions,
     },
   };

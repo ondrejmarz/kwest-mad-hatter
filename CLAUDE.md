@@ -246,6 +246,18 @@ Hard rules:
   but only once no other `Dialog` is open (`ui/openDialogs` counts them), so it never lands on top
   of what the player is doing. `describeRoundResult` turns it into lines (verdict, coins, plain
   reasons); a Profil card with `summarizeRoundResult` reopens it until the next evaluation.
+- **Evaluation wizard** (`features/admin/evaluation/EvaluationWizard`): three steps in the order
+  the evaluation runs, each showing the same `resolveRollover` result the transaction writes. Step
+  one ticks who completed (`completionList` puts pair and group partners side by side and players
+  without a task last; "Všichni splnili"; each row shows its live coin delta, a chevron unfolds the
+  task description). Step two lists every reward that drew a bid with its winner and amount, or
+  unsold (`preview.auctions`). Step three shows every player's final balance next to their
+  reservation outcome, smallest balance first, from the round results (`reservationRows`). Only
+  step one asks anything; "Dokončit" runs `runRollover` and shows its failure (offline included)
+  instead of closing. The dialog ignores a tap beside it (`Dialog closeOnBackdrop={false}`), and
+  the ticks persist per device (`kwest.eval.ticks.{turnus}`: the round plus a `player/task` key per
+  tick, so a tick never survives into another round or onto a task the player switched to), so a
+  closed dialog or a killed app resumes where it stopped.
 - **Rules tab on the entry shell only.** The Pravidla tab (`features/rules`, `/enter/rules`) sits
   on the pre-group entry screen; a player in a group reaches it by leaving, and re-entering needs
   no code. The text is generic and never shows a group's own settings. Each rule is one line; a
@@ -298,8 +310,8 @@ Hard rules:
 ## In progress: notifications (agreed 2026-10-09)
 
 Built in phases, one per session: (1) round-result data, **done**; (2) the player's round-result
-dialog, **done** (with the new evaluation order); (3) the evaluation wizard; (4) the inbox and
-moving the invites into it; (5) the other notices. The design agreed with the user:
+dialog, **done** (with the new evaluation order); (3) the evaluation wizard, **done**; (4) the
+inbox and moving the invites into it; (5) the other notices. The design agreed with the user:
 
 - **Inbox behind a bell** in the header, right of the Exit button, with a `Badge` count of what
   waits on the player plus unread notices. On top "Čeká na tebe" (what needs an answer or an
@@ -319,12 +331,6 @@ moving the invites into it; (5) the other notices. The design agreed with the us
   reminders); categories opened for the next round; characters awaiting approval (admins only);
   someone picked you as a punishment target (from the public `punishTargetCounts`). Not wanted:
   an "evaluation in progress" notice, organizer messages, challenges, achievements.
-- **Evaluation wizard** (replaces the one-page panel): 1) who completed, one merged list with pairs
-  and groups together and "Všichni splnili"; 2) the rewards that drew a bid, each with its winner
-  and amount (or unsold), nothing to act on; 3) the reservations, who gets which task and who
-  not, with the final balances that decided them (the step order matches the evaluation order),
-  then "Dokončit". No further page. Also fix `evaluate()` ignoring `runRollover`'s result and the
-  dialog closing on a tap outside it.
 
 ## Not yet built (backlog)
 

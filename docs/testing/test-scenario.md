@@ -196,6 +196,10 @@ kolo**. Ťukej na ně jen tam, kde to krok výslovně říká.
 Dvojice se dělá spolu, nebo vůbec: kdo z dvojice zruší rezervaci, zarezervuje si něco jiného nebo
 se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
 
+Vyhodnocení je průvodce ve třech krocích: „1. Úkoly“ (kdo splnil), „2. Odměny“ (kdo co vydražil) a
+„3. Rezervace“ (kdo dostane jaký úkol na příští kolo). Mezi kroky se chodí **Další** a **Zpět**,
+zapíše se až po **Dokončit**. Odměny jsou v kroku 2 v pořadí dražby, ne podle abecedy.
+
 Po každém vyhodnocení vyskočí všem dialog „Výsledky kola N“. Kroky „Kontrola“ říkají, co v něm má
 být. Zavírej ho ✕ pod ním. Pak ho najdeš na Profilu v kartě „Výsledky kola N“ (**Zobrazit více**),
 dokud ho nenahradí další vyhodnocení.
@@ -240,14 +244,23 @@ dokud ho nenahradí další vyhodnocení.
 - [ ] **K1.13** · C — Zkouška zámku: **Profil+** → **Zamknout kolo**. Dialog nech otevřený.
   - A otevře libovolný úkol: „Kolo je zamčené, teď to měnit nejde.“ a žádná tlačítka.
   - B otevře libovolnou odměnu: „Kolo je zamčené, teď přihazovat nejde.“
+  - C ťukne do ztmavené plochy vedle dialogu. Dialog zůstane otevřený a kolo zamčené.
   - C zavře dialog (✕ pod ním) bez vyhodnocení. U A se tlačítka v úkolu vrátí.
-- [ ] **K1.14** · C — **Zamknout kolo**. Otevře se „Vyhodnocení kola“, „Kolo 1“ a seznam Adam,
-      Bára, Cyril s popisem jejich úkolu.
-  - Dokud nic nezaškrtneš, ukazuje náhled všem „Nesplněno −50“. Nezaškrtnutý hráč úkol nesplnil.
-  - Zaškrtni všechny tři. **Zúčtování**: Adam Splněno +100, Bára +120, Cyril +140. **Přiděleno
-    na příští kolo**: Adam → S4 Schody, Bára → S5 Kliky, Cyril → S6 Švihadlo.
+- [ ] **K1.14** · C — **Zamknout kolo**. Otevře se „Vyhodnocení kola 1“ s kroky „1. Úkoly“,
+      „2. Odměny“, „3. Rezervace“ a otázkou „Kdo splnil svůj úkol?“. Pod ní Adam, Bára a Cyril,
+      každý s názvem svého úkolu.
+  - Dokud nic nezaškrtneš, stojí u všech −50 a dole „0 splněno, 3 nesplněno, 0 bez úkolu“.
+    Nezaškrtnutý hráč úkol nesplnil.
+  - Šipka vpravo u Adama rozbalí popis S1 Dřepy, další ťuknutí ho zase schová.
+  - Zaškrtni Adama a zavři dialog ✕. Znovu **Zamknout kolo**: Adam je pořád zaškrtnutý.
+  - **Všichni splnili** zaškrtne i zbylé dva a zešedne. Adam +100, Bára +120, Cyril +140, dole „3
+    splněno, 0 nesplněno, 0 bez úkolu“ → **Další**.
+  - „2. Odměny“: „Na žádnou odměnu nikdo nepřihodil.“ → **Další**.
+  - „3. Rezervace“: „Úkoly na kolo 2“, pod tím „Seřazeno od nejmenšího zůstatku. O sporný úkol má
+    přednost chudší.“ Adam 200 mincí „✓ S4 Schody“, Bára 220 „✓ S5 Kliky“, Cyril 240 „✓ S6
+    Švihadlo“.
   - B si teď otevře libovolný úkol a nechá dialog otevřený.
-  - **Vyhodnotit kolo** → dialog se sám zavře a C hned vyskočí „Výsledky kola 1“.
+  - **Dokončit** → dialog se sám zavře a C hned vyskočí „Výsledky kola 1“.
   - A je má na obrazovce hned. B je uvidí, až zavře dialog úkolu, výsledky se přes něj nepřekreslí.
 - [ ] **K1.15** · všichni — Kontrola.
   - Výsledky kola 1 u A: vpravo nahoře +100 a „Zůstatek 200 mincí, před kolem 100 mincí“. „Tvůj
@@ -324,11 +337,12 @@ dokud ho nenahradí další vyhodnocení.
   - C v dialogu R4 vidí „Zájemců: 1“ bez jména a bez částky.
 - [ ] **K2.16** · C — **R3 Výběr hudby** → 80 → **Přihodit**.
 - [ ] **K2.17** · C — **Zamknout kolo** → zaškrtni jen Adama a Báru. Cyril nesplnil.
-  - Zúčtování: Adam Splněno +100, Bára Splněno +120, Cyril Nesplněno −50.
-  - Přiděleno na příští kolo: Adam → P1 a Bára → P1 (obě s chipem „Skupina“), Cyril → H2
-    Básnička.
-  - Dražba odměn: Adam → R1 −50, Bára → R4 −120, Cyril → R3 −80.
-  - **Vyhodnotit kolo**.
+  - Adam +100, Bára +120, Cyril −50, dole „2 splněno, 1 nesplněno, 0 bez úkolu“ → **Další**.
+  - Odměny: R1 Dezert navíc „Adam“ −50, R3 Výběr hudby „Cyril“ −80, R4 Úklid chatky „Bára“ −120
+    → **Další**.
+  - Rezervace na kolo 3: Cyril 150 „✓ H2 Básnička“, Bára 260 a Adam 290, oba „✓ P1 Tichá dohoda“
+    s „Ve dvojici s hráčem …“ (ten druhý).
+  - **Dokončit**.
 - [ ] **K2.18** · všichni — Kontrola.
   - Výsledky kola 2 u A: „Úkol na kolo 3“ P1 Tichá dohoda „✓ Vyšlo“ a „Ve dvojici s hráčem
     Bára“. V Dražbě R1 Dezert navíc „✓ Vyhráno“ −50.
@@ -365,12 +379,12 @@ dokud ho nenahradí další vyhodnocení.
 - [ ] **K3.5** · všichni — Přihoďte na **R2 Přednost u jídla** (min. 60): A 80, B 100, C 60.
   - R2 má u všech „Máš přihoz“ a „Má zájemce (3)“, v dialogu je „Zájemců: 3“. Kdo kolik dal,
     nevidí nikdo.
-- [ ] **K3.6** · C — **Zamknout kolo** → zaškrtni všechny.
-  - Zúčtování: +120 / +120 / +120.
-  - Přiděleno na příští kolo: Adam → P3 Tandem, Bára → P3 Tandem. Cyril tam není.
-  - Bez úkolu: Cyril.
-  - Dražba odměn: jen Bára → R2 −100 (nejvyšší přihoz).
-  - **Vyhodnotit kolo**.
+- [ ] **K3.6** · C — **Zamknout kolo** → **Všichni splnili**.
+  - Adam a Bára stojí pod sebou bez čáry mezi sebou: „P1 Tichá dohoda, s hráčem Bára“ a „P1 Tichá
+    dohoda, s hráčem Adam“. Pod nimi Cyril s H2 Básnička. Všichni +120 → **Další**.
+  - Odměny: jen R2 Přednost u jídla, „Bára“ −100 (nejvyšší přihoz) → **Další**.
+  - Rezervace na kolo 4: Cyril 270 „Bez rezervace“, Bára 280 a Adam 410, oba „✓ P3 Tandem“.
+  - **Dokončit**.
 - [ ] **K3.7** · všichni — Kontrola.
   - Výsledky kola 3 u A: v Dražbě R2 Přednost u jídla „✗ Nevyhráno“ a „Odměna připadla hráči
     Bára za 100 mincí, chybělo ti 20 mincí.“ U C to samé s „chybělo ti 40 mincí.“
@@ -393,10 +407,13 @@ dokud ho nenahradí další vyhodnocení.
 - [ ] **K4.4** · A, B, C — Postupně otevřete **G1 Týmová stavba** („Skupina (3–4)“) a dejte
       **Rezervovat na příští kolo**. Parťáka nevybíráte, ke skupině se každý hlásí sám.
   - Po rezervaci A vidí B u G1 „Má zájemce“. Po rezervaci A i B vidí C „Má zájemce (2)“.
-- [ ] **K4.5** · C — **Zamknout kolo** → zaškrtni všechny.
-  - Zúčtování: +150 / +150 / +120 (P3 má ruční mince, H4 je obtížnost 2).
-  - Přiděleno: Adam, Bára i Cyril → G1 Týmová stavba, každý s chipem „Skupina“. Dražba chybí.
-  - **Vyhodnotit kolo**.
+- [ ] **K4.5** · C — **Zamknout kolo** → **Všichni splnili**.
+  - Adam a Bára pod sebou s P3 Tandem +150, Cyril s H4 Origami +120 (P3 má ruční mince, H4 je
+    obtížnost 2) → **Další**.
+  - Odměny: „Na žádnou odměnu nikdo nepřihodil.“ → **Další**.
+  - Rezervace na kolo 5: Cyril 390, Bára 430, Adam 560, všichni „✓ G1 Týmová stavba“ a „Ve
+    skupině s hráči …“ se zbylými dvěma.
+  - **Dokončit**.
 - [ ] **K4.6** · všichni — Kontrola.
   - Hráči: **560 / 430 / 390**. Každý má úkol G1 „Ve skupině s hráči …“ a jsou tam ti druzí dva.
   - Nikdo nemá „Má odměnu“, Bářina R2 z karty zmizela.
@@ -414,10 +431,13 @@ dokud ho nenahradí další vyhodnocení.
   - C zaškrtne Báru → 90 → **Přihodit**.
 - [ ] **K5.5** · A — **R5 Rozcvička pro všechny** → 150 → **Přihodit**. Terč se nevybírá.
 - [ ] **K5.6** · C — **Zamknout kolo** a nezaškrtávej nikoho.
-  - Zúčtování: všichni Nesplněno −50.
-  - Přiděleno na příští kolo: „Nic“, skupina G2 nemá dost lidí. Bez úkolu: Adam, Bára, Cyril.
-  - Dražba: Adam → R5 −150, Bára → R4 −100, Cyril → R6 −90.
-  - **Vyhodnotit kolo**.
+  - Všichni tři stojí pod sebou s „G1 Týmová stavba, s hráči …“ a −50, dole „0 splněno, 3
+    nesplněno, 0 bez úkolu“ → **Další**.
+  - Odměny: R4 Úklid chatky „Bára“ −100, R5 Rozcvička pro všechny „Adam“ −150, R6 Nosič batohu
+    „Cyril“ −90 → **Další**.
+  - Rezervace na kolo 6: Cyril 250, Bára 280, Adam 360, u všech „✗ G2 Velká výprava“ a „Skupina
+    se nesešla, přihlášených bylo 3 z potřebných 4.“
+  - **Dokončit**.
 - [ ] **K5.7** · všichni — Kontrola.
   - Výsledky kola 5 u všech: „Úkol na kolo 6“ G2 Velká výprava „✗ Nevyšlo“ a „Skupina se
     nesešla, přihlášených bylo 3 z potřebných 4.“
@@ -465,13 +485,16 @@ dokud ho nenahradí další vyhodnocení.
   - B otevře R3: „Kolo je zamčené, teď přihazovat nejde.“ Tlačítko **Zrušit přihoz** tam není,
     zamčené kolo nepustí ani stažení přihozu.
 - [ ] **K6.10** · C — Zaškrtni Adama a Báru.
-  - Zúčtování: Adam +100, Bára +100, Cyril „Bez úkolu“ −30.
-  - Přiděleno: Cyril → H3 Kvíz, Adam → H1 Hádanka. **Nevyšlo**: „Bára: H3 Kvíz“. Když o úkol
-    stojí víc hráčů, dostane ho chudší, a to podle zůstatku po celém vyhodnocení: Cyril má po
-    zúčtování 220, v dražbě zaplatí 50 za R1 a zbude mu 170. Bára má 380.
-  - Bez úkolu: Bára.
-  - Dražba: Adam → R3 −80 (Bára na svých 500 nemá), Cyril → R1 −50.
-  - **Vyhodnotit kolo**.
+  - Adam a Bára pod sebou s „P4 Duet, s hráčem …“, oba +100. Cyril je na konci bez zaškrtávátka,
+    s „Bez úkolu“ a −30. Dole „2 splněno, 0 nesplněno, 1 bez úkolu“ → **Další**.
+  - Odměny: R1 Dezert navíc „Cyril“ −50, R3 Výběr hudby „Adam“ −80 (Bára na svých 500 nemá) →
+    **Další**.
+  - Rezervace na kolo 7: Cyril 170 „✓ H3 Kvíz“, Adam 380 „✓ H1 Hádanka“, Bára 380 „✗ H3 Kvíz“,
+    „Úkol připadl: Cyril.“ a „Rozhodl menší zůstatek (170 mincí).“ Když o úkol stojí víc hráčů,
+    dostane ho chudší, a to podle zůstatku po celém vyhodnocení: Cyril má po zúčtování 220, v
+    dražbě zaplatí 50 za R1 a zbude mu 170. Bára má 380.
+  - **Zpět** a ještě jednou **Zpět**: zaškrtnutí Adama a Báry zůstala. Pak dvakrát **Další**.
+  - **Dokončit**.
 - [ ] **K6.11** · všichni — Kontrola.
   - Výsledky kola 6 u B: „Úkol na kolo 7“ H3 Kvíz „✗ Nevyšlo“, „Úkol připadl: Cyril.“ a „Rozhodl
     menší zůstatek (170 mincí, tvůj 380 mincí).“ Pod tím **Vybrat úkol na probíhající kolo**. V
@@ -549,12 +572,15 @@ dokud ho nenahradí další vyhodnocení.
   - Aplikace je anglicky: S1 je „S1 Squats“, R1 „R1 Extra dessert“, štítky „Movement“ / „Head“,
     tlačítko rezervace „Reserve for the next round“. Úkoly bez překladu zůstanou česky.
   - V DE je „S1 Kniebeugen“ a „Für die nächste Runde reservieren“. Pak zpět na CS.
-- [ ] **Z.13** · C — Pád během vyhodnocení. **Zamknout kolo**, dialog nezavírej a zavři celé okno
-      aplikace. Pak ji znovu otevři.
+- [ ] **Z.13** · C — Pád během vyhodnocení. **Zamknout kolo**, zaškrtni Adama, dialog nezavírej a
+      zavři celé okno aplikace. Pak ji znovu otevři.
   - Kolo zůstalo zamčené: **Zamknout kolo** je zašedlé a pod ním stojí „Kolo je zamčené. Jestli ho
     teď nevyhodnocuje jiný organizátor, můžeš ho odemknout.“
   - **Odemknout kolo** → upozornění zmizí, **Zamknout kolo** je zase aktivní a hráči mohou
     rezervovat.
+  - **Zamknout kolo**: Adam je pořád zaškrtnutý, zaškrtnutí přežilo i pád.
+  - Vypni na C síť a projdi **Další**, **Další**, **Dokončit**: „Jsi offline! Připoj se a zkus to
+    znovu.“ Dialog zůstane otevřený a nic se nezapíše. Síť zapni a dialog zavři ✕.
 - [ ] **Z.14** · Úklid — V konzoli nastav skupině `archived` = `true`.
   - Skupina zmizí z výběru.
 

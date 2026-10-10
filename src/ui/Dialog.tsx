@@ -12,7 +12,8 @@ import { trackOpenDialog } from './openDialogs';
  * app (no per-panel corner ✕). The panel is top-anchored so a tall dialog rides up over the app-name
  * header (never the whole header) instead of overflowing, and scrolls inside itself; the ✕ stays put
  * right beneath it. The page behind is locked so only the dialog scrolls (spec 15.8). An `action`
- * sits top right, level with the title, like a profile card's header.
+ * sits top right, level with the title, like a profile card's header. A dialog holding work that a
+ * stray tap must not throw away turns off `closeOnBackdrop`, leaving the ✕ and Escape.
  */
 export function Dialog({
   open,
@@ -20,6 +21,7 @@ export function Dialog({
   title,
   action,
   ariaLabel,
+  closeOnBackdrop = true,
   children,
 }: {
   open: boolean;
@@ -29,6 +31,8 @@ export function Dialog({
   action?: ReactNode;
   /** Accessible name when no visible `title` is rendered (the panel draws its own header). */
   ariaLabel?: string;
+  /** Whether a tap on the dim around the panel closes it. */
+  closeOnBackdrop?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -63,7 +67,7 @@ export function Dialog({
         paddingTop: 'calc(env(safe-area-inset-top) + 0.75rem)',
         paddingBottom: 'calc(env(safe-area-inset-bottom) + 1rem)',
       }}
-      onClick={onClose}
+      onClick={closeOnBackdrop ? onClose : undefined}
       role="presentation"
     >
       <div
@@ -88,7 +92,7 @@ export function Dialog({
         {children}
       </div>
       {/* The one dismiss control: a round ✕ hugging the bottom of the panel, so people learn to
-          reach for it. The dim around it also closes (the presentation div above). */}
+          reach for it. The dim around it usually closes too (the presentation div above). */}
       <button
         type="button"
         aria-label={t('common.close')}

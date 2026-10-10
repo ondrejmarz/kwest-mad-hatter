@@ -22,7 +22,7 @@ import type {
 
 /**
  * Day evaluation (spec 6) — the one function that decides the game loop:
- * settle -> rank reservations on post-settle coins -> assign -> advance -> snapshot.
+ * settle -> auction -> rank reservations on the final coins -> assign -> advance -> snapshot.
  * The admin preview screen runs this exact function, so it shows what will happen. It also builds
  * each player's account of the round, while the reservations and bids it explains still exist.
  */
@@ -47,11 +47,6 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     settlements.map((settlement) => [settlement.playerId, settlement.coins] as const),
   );
 
-  // Step 3 — assign reservations for D+1, ranked on the post-settle balances (before any auction
-  // spend, so the hidden auction never leaks into who wins a contested task).
-  const { claims, dropped } = buildClaims(reservations, settledCoins, nextDay);
-  const assignment = assignTasks(sortClaims(claims), tasksById, nameById);
-
   // Step 2 — resolve the reward auctions; winners pay out of their post-settle balance and get a
   // Purchase doc (their owned reward, spec 8). Targets stay empty here — punishment targeting fills
   // them in a later step; the purchase id is deterministic (`${day}_${rewardId}`).
@@ -62,6 +57,12 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     turnus.maxActiveRewardsPerPlayer,
   );
   const coinsById = auction.coinsAfter;
+
+  // Step 3 — assign reservations for D+1, ranked on the final balances, after the auction: the
+  // coins everyone sees once the round is evaluated are the ones that decided a contested task.
+  // Only won bids move a balance, and those are public by then, so nothing secret leaks in.
+  const { claims, dropped } = buildClaims(reservations, coinsById, nextDay);
+  const assignment = assignTasks(sortClaims(claims), tasksById, nameById);
   // A player can win several rewards now, so a winning bid is keyed by (reward, player), not player.
   const bidByRewardPlayer = new Map(
     rewardBids.map((bid) => [`${bid.rewardId}_${bid.playerId}`, bid] as const),

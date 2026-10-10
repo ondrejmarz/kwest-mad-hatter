@@ -14,9 +14,9 @@ export interface RoundResult {
   /** The round that was evaluated. */
   readonly day: Day;
   readonly coinsBefore: number;
-  /** After the task settlement: the balance the poorer rule ranked on and bids were checked against. */
+  /** After the task settlement: the balance the bids were checked against. */
   readonly coinsAfterSettlement: number;
-  /** After the auction too: the balance the player starts the next round with. */
+  /** After the auction too: the balance the poorer rule ranked on and the next round starts with. */
   readonly coinsAfter: number;
   readonly task: RoundTaskResult;
   /** What became of the player's reservation for the next round; null when they had none. */
@@ -42,8 +42,8 @@ export interface RoundTaskResult {
 }
 
 /**
- * Why one claim was ranked ahead of another (spec 6): it had fewer coins after the settlement, the
- * same coins but an earlier reservation, or the fixed order that settles a full tie.
+ * Why one claim was ranked ahead of another (spec 6): it had fewer coins once the round was settled
+ * and auctioned, the same coins but an earlier reservation, or the fixed order of a full tie.
  */
 export type RankReason = 'poorer' | 'earlier' | 'order';
 
@@ -60,7 +60,7 @@ export type RoundReservationResult =
       readonly taskName: LocalizedText;
       readonly partnerNames: readonly string[];
       readonly winnerNames: readonly string[];
-      /** The winning claim's ranking balance (a pair ranks on its poorer member). */
+      /** The winning claim's final balance (a pair ranks on its poorer member). */
       readonly winnerBalance: number;
       /** This claim's ranking balance. */
       readonly balance: number;

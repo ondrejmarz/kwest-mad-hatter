@@ -45,7 +45,7 @@ export const rulesEn: RulesContent = {
             'reserve a task for the next round,',
             'bid on rewards in the auction.',
           ],
-          'At the end of the round the organizer marks who completed their task. The app pays out the coins, hands out the tasks for the next round, settles the auction and starts a new round.',
+          'At the end of the round the organizer marks who completed their task. The app pays out the coins, settles the auction, hands out the tasks for the next round and starts a new round.',
         ],
       },
     },
@@ -154,11 +154,11 @@ export const rulesEn: RulesContent = {
         title: 'The poorer-player rule',
         blocks: [
           'When several players reserve the same task for the next round, the one with fewer coins gets it. The game gives a hand to those who haven’t been so lucky yet.',
-          'What counts is the balance after the ending round is settled, so it already includes the reward or penalty for the task in that round. Not the one you see during the round. Coins spent in the auction at the same evaluation don’t count, because the auction comes after the tasks are handed out.',
+          'What counts is the balance after the evaluation: it already includes the reward or penalty for the task in the ending round, and the price of any reward won in the auction. It is the balance everyone sees once the round is evaluated, not the one during the round.',
           'When two players want the task, the one with the lower balance wins.',
           {
             example:
-              'Example: after settlement Bára has 380 coins and Cyril 220. Cyril gets the task.',
+              'Example: after settlement Adam has 200 coins and Bára 250. Bára then pays 100 for a reward in the auction and is left with 150. Bára gets the task.',
           },
           'A pair counts with the balance of its poorer member.',
           {
@@ -178,7 +178,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'When it doesn’t work out',
         blocks: [
-          'Whoever doesn’t get a task at the evaluation starts the new round with the “No task” chip. That happens when they lose to a poorer player, when their pair or group doesn’t come together, or when they reserved nothing.',
+          'Whoever doesn’t get a task at the evaluation starts the new round with the “No task” chip. That happens when they lose to a poorer player, when their pair or group doesn’t come together, or when they reserved nothing. The round results tell you why.',
           'No replacement task is handed out automatically. Take a free task from the categories open for the current round. Whoever still has no task at the evaluation pays the no-task penalty.',
         ],
       },
@@ -270,7 +270,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Blind auction',
         blocks: [
-          'The price on a reward card is the starting price, the lowest possible bid. You can bid more to improve your chances. Nobody sees who bid how much, a reward only shows the number of bidders.',
+          'The price on a reward card is the starting price, the lowest possible bid. You can bid more to improve your chances. Until the evaluation nobody sees who bid how much, a reward only shows the number of bidders. Afterwards the round results tell you who won the reward and for how much.',
           'Until the round is locked you can change or withdraw your bid. Your Profile lists your bids.',
           'With equal bids, the earlier one wins. Changing a bid moves its time to the moment of the change.',
         ],
@@ -329,7 +329,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Picking targets',
         blocks: [
-          'The reward says how many targets to pick, for example 1 to 2. You can change the targets together with your bid until the round is locked. The final targets are decided at the evaluation, so they may differ from your picks.',
+          'The reward says how many targets to pick, for example 1 to 2. You can change the targets together with your bid until the round is locked. The final targets are decided at the evaluation, so they may differ from your picks. The round results show whom the punishment finally lands on.',
         ],
       },
     },
@@ -362,19 +362,38 @@ export const rulesEn: RulesContent = {
     },
     evaluationOrder: {
       summary:
-        'The evaluation runs in a fixed order: tasks are settled, reservations are handed out, then the auction.',
+        'The evaluation runs in a fixed order: tasks are settled, then the auction, then reservations are handed out.',
       detail: {
         title: 'How the evaluation works',
         blocks: [
           {
             steps: [
               'Settlement: the organizer marks who completed their task. A completed task pays its reward, an unmarked one costs the failed-task penalty. Players without a task pay the no-task penalty.',
-              'Reservations: tasks for the next round are handed out by the poorer-player rule, using the balances after settlement.',
               'Auction: each reward goes to the highest bid that can afford it, paid from the balance after settlement.',
+              'Reservations: tasks for the next round are handed out by the poorer-player rule, using the balances after settlement and the auction.',
               'New round: reservations become tasks and won rewards take effect.',
             ],
           },
-          'Thanks to this order, spending in the auction never decides whether you get your reserved task.',
+          'So contested tasks are decided by the balances everyone sees after the evaluation. Whoever wins something in the auction pays for it before the tasks are handed out, and so is poorer.',
+        ],
+      },
+    },
+    roundResults: {
+      summary:
+        'After the evaluation the round results pop up: how your task, reservation and bids turned out.',
+      detail: {
+        title: 'Round results',
+        blocks: [
+          'Right after the evaluation the app shows you what happened in the round:',
+          [
+            'whether the organizer accepted your task and how many coins it brought or cost you,',
+            'whether your reservation for the next round worked out, and if not, why,',
+            'how each of your bids turned out,',
+            'whether someone’s punishment lands on you,',
+            'your balance before and after the round.',
+          ],
+          'The results pop up only once. After that you find them on your Profile until the next round’s results replace them.',
+          'If you lose an auction, you see who won the reward and for how much. If you win, you don’t learn who else bid. Tasks work the same way: whoever gets one only learns how many others wanted it, not who.',
         ],
       },
     },
@@ -401,6 +420,7 @@ export const rulesEn: RulesContent = {
         title: 'Profile',
         blocks: [
           [
+            'Round results: what the last evaluation meant for you, until the next one.',
             'Your card: task, reservation, bids and rewards won.',
             'Stats: tasks completed, rewards won, coins earned and coins spent. Earned counts only coins from completed tasks, spent only coins paid for rewards won. Penalties and organizer adjustments are in the history.',
             'Transaction history: every task reward, penalty, reward won and organizer adjustment, with your balance after each change. The full history (“Show more”) starts with your opening balance.',
@@ -441,9 +461,11 @@ export const rulesEn: RulesContent = {
           [
             'what you have reserved,',
             'what you bid on, how much, and whom you want to punish,',
+            'your round results,',
             'your stats and transaction history.',
           ],
-          'When the organizer turns on public profiles, everyone sees the stats and transaction history.',
+          'When the organizer turns on public profiles, everyone sees the stats and transaction history. Your round results stay yours.',
+          'Whoever loses an auction sees the winning bid after the evaluation.',
           'A pair invite is seen only by the two of you.',
         ],
       },

@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 
 import { useTranslation } from '../i18n/LocaleProvider';
 
+import { trackOpenDialog } from './openDialogs';
+
 /**
  * Centered modal dialog — the shared surface for every dialog in the app (a code prompt, a player
  * detail, a task/reward action). It closes on Escape, on a click anywhere in the dim outside the
@@ -30,6 +32,8 @@ export function Dialog({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  // Counted apart from the key handler below, which re-binds whenever a caller passes a new onClose.
+  useEffect(() => (open ? trackOpenDialog() : undefined), [open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent): void => {

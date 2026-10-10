@@ -191,24 +191,30 @@ describe('round results — the reservation for the next round', () => {
     expect(resultOf(result, 'd').reservation).toMatchObject({ outcome: 'won', rivals: 0 });
   });
 
-  it('ranks on the balance after the settlement and says so', () => {
+  it('ranks on the final balance, after the settlement and the auction, and says so', () => {
     const result = run({
       turnus: { failPenalty: 80 },
       players: [
         player('a', 'Adam', 100, { activeTask: makeActiveTask({ taskId: TaskId('x') }) }),
         player('b', 'Bára', 50),
+        player('c', 'Cyril', 90),
       ],
       tasks: [solo('x'), solo('t1')],
-      reservations: [reserve('a', 't1'), reserve('b', 't1')],
+      reservations: [reserve('a', 't1'), reserve('b', 't1'), reserve('c', 't1')],
+      rewards: [makeReward({ id: RewardId('r1'), price: 10 })],
+      rewardBids: [
+        makeRewardBid({ playerId: PlayerId('c'), rewardId: RewardId('r1'), amount: 80 }),
+      ],
     });
-    // Adam fails (100 -> 20) and so ranks ahead of Bára's 50.
-    expect(resultOf(result, 'b').reservation).toMatchObject({
+    // Adam fails (100 -> 20), Cyril pays 80 for a reward (90 -> 10): Cyril ends poorest and wins.
+    expect(resultOf(result, 'a').reservation).toMatchObject({
       outcome: 'lost',
-      winnerNames: ['Adam'],
-      winnerBalance: 20,
-      balance: 50,
+      winnerNames: ['Cyril'],
+      winnerBalance: 10,
+      balance: 20,
       rankReason: 'poorer',
     });
+    expect(resultOf(result, 'b').reservation).toMatchObject({ outcome: 'lost', balance: 50 });
   });
 
   it('names an accepted pair on both sides, and the winning pair to the losers', () => {

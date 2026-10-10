@@ -49,7 +49,7 @@ export const rulesCs: RulesContent = {
             'rezervuješ si úkol na příští kolo,',
             'přihazuješ v dražbě na odměny.',
           ],
-          'Na konci kola organizátor zapíše, kdo svůj úkol splnil. Aplikace rozdá mince, rozdělí úkoly na příští kolo, vyhodnotí dražbu a začne nové kolo.',
+          'Na konci kola organizátor zapíše, kdo svůj úkol splnil. Aplikace rozdá mince, vyhodnotí dražbu, rozdělí úkoly na příští kolo a začne nové kolo.',
         ],
       },
     },
@@ -158,9 +158,12 @@ export const rulesCs: RulesContent = {
         title: 'Pravidlo chudšího',
         blocks: [
           'Když si stejný úkol na příští kolo zarezervuje víc hráčů, dostane ho ten, kdo má méně mincí. Hra tak pomáhá těm, kterým se zatím tolik nedaří.',
-          'Počítá se zůstatek po zúčtování právě končícího kola, tedy už s odměnou nebo pokutou za úkol z tohoto kola. Ne ten, který vidíš během kola. Útraty v dražbě ze stejného vyhodnocení se nepočítají, dražba přijde na řadu až po rozdělení úkolů.',
+          'Počítá se zůstatek po vyhodnocení, tedy už s odměnou nebo pokutou za úkol z právě končícího kola a po zaplacení odměn vyhraných v dražbě. Je to ten zůstatek, který po vyhodnocení vidí všichni, ne ten z průběhu kola.',
           'Když o úkol stojí dva hráči, vyhraje ten s nižším zůstatkem.',
-          { example: 'Příklad: Bára má po zúčtování 380 mincí, Cyril 220. Úkol dostane Cyril.' },
+          {
+            example:
+              'Příklad: Po zúčtování má Adam 200 mincí a Bára 250. Bára pak v dražbě zaplatí 100 za odměnu a zbude jí 150. Úkol dostane Bára.',
+          },
           'Za dvojici se počítá zůstatek jejího chudšího člena.',
           {
             example:
@@ -179,7 +182,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Nevyšlo to',
         blocks: [
-          'Kdo při vyhodnocení úkol nedostane, začne nové kolo s chipem „Nemá úkol“. Stane se to, když prohraje s chudším, když se jeho dvojice nebo skupina nesejde, nebo když si nic nezarezervoval.',
+          'Kdo při vyhodnocení úkol nedostane, začne nové kolo s chipem „Nemá úkol“. Stane se to, když prohraje s chudším, když se jeho dvojice nebo skupina nesejde, nebo když si nic nezarezervoval. Proč to nevyšlo, uvidíš ve výsledcích kola.',
           'Náhradní úkol se nepřiděluje sám. Vezmi si některý volný úkol z kategorií otevřených pro probíhající kolo. Kdo do vyhodnocení žádný úkol mít nebude, zaplatí pokutu bez úkolu.',
         ],
       },
@@ -270,7 +273,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Dražba naslepo',
         blocks: [
-          'Cena na kartě odměny je vyvolávací cena, tedy nejnižší možný přihoz. Přihodit můžeš víc a zvýšit si tak šanci. Kdo kolik přihodil, nevidí nikdo. U odměny je vidět jen počet zájemců.',
+          'Cena na kartě odměny je vyvolávací cena, tedy nejnižší možný přihoz. Přihodit můžeš víc a zvýšit si tak šanci. Kdo kolik přihodil, do vyhodnocení nevidí nikdo. U odměny je vidět jen počet zájemců. Po vyhodnocení ti výsledky kola řeknou, kdo odměnu vyhrál a za kolik.',
           'Až do zamčení kola můžeš přihoz změnit nebo stáhnout. Svoje přihozy vidíš na Profilu.',
           'Při stejném přihozu vyhraje ten dřívější. Změnou přihozu se jeho čas posune na okamžik změny.',
         ],
@@ -327,7 +330,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Výběr terčů',
         blocks: [
-          'Kolik terčů vybrat, stojí u odměny, třeba 1 až 2. Terče můžeš měnit spolu s přihozem až do zamčení kola. Konečné terče se určí až při vyhodnocení, takže se od tvého výběru můžou lišit.',
+          'Kolik terčů vybrat, stojí u odměny, třeba 1 až 2. Terče můžeš měnit spolu s přihozem až do zamčení kola. Konečné terče se určí až při vyhodnocení, takže se od tvého výběru můžou lišit. Na koho trest nakonec dopadl, uvidíš ve výsledcích kola.',
         ],
       },
     },
@@ -359,19 +362,38 @@ export const rulesCs: RulesContent = {
       },
     },
     evaluationOrder: {
-      summary: 'Vyhodnocení jde v pevném pořadí: zúčtování úkolů, rozdělení rezervací, dražba.',
+      summary: 'Vyhodnocení jde v pevném pořadí: zúčtování úkolů, dražba, rozdělení rezervací.',
       detail: {
         title: 'Průběh vyhodnocení',
         blocks: [
           {
             steps: [
               'Zúčtování: organizátor zaškrtne, kdo svůj úkol splnil. Splněný úkol vynese svou odměnu, nezaškrtnutý stojí pokutu za nesplnění. Kdo úkol neměl, zaplatí pokutu bez úkolu.',
-              'Rezervace: úkoly na příští kolo se rozdělí podle pravidla chudšího, ze zůstatků po zúčtování.',
               'Dražba: odměny dostanou nejvyšší přihozy, které na ně mají. Platí se ze zůstatku po zúčtování.',
+              'Rezervace: úkoly na příští kolo se rozdělí podle pravidla chudšího, ze zůstatků po zúčtování i dražbě.',
               'Nové kolo: rezervace se stanou úkoly a vyhrané odměny začnou platit.',
             ],
           },
-          'Díky tomuhle pořadí utrácení v dražbě nerozhoduje o tom, jestli dostaneš rezervovaný úkol.',
+          'O sporných úkolech tak rozhodují zůstatky, které po vyhodnocení vidí všichni. Kdo v dražbě něco vyhraje, zaplatí to dřív, než se rozdělí úkoly, a je tak chudší.',
+        ],
+      },
+    },
+    roundResults: {
+      summary:
+        'Po vyhodnocení ti vyskočí výsledky kola: jak dopadl tvůj úkol, rezervace a přihozy.',
+      detail: {
+        title: 'Výsledky kola',
+        blocks: [
+          'Hned po vyhodnocení ti aplikace ukáže, co se v kole stalo:',
+          [
+            'jestli organizátor uznal tvůj úkol a kolik mincí ti to přineslo nebo vzalo,',
+            'jestli ti vyšla rezervace na příští kolo, a když ne, tak proč,',
+            'jak dopadl každý tvůj přihoz,',
+            'jestli tě postihne něčí trest,',
+            'tvůj zůstatek před kolem a po něm.',
+          ],
+          'Výsledky vyskočí jen jednou. Pak je najdeš na Profilu, dokud je nenahradí výsledky dalšího kola.',
+          'Když dražbu prohraješ, uvidíš, kdo odměnu vyhrál a za kolik. Když vyhraješ ty, nedozvíš se, kdo další přihazoval. U úkolů je to stejné: kdo úkol dostane, se dozví jen, kolik dalších o něj stálo, ne kdo.',
         ],
       },
     },
@@ -398,6 +420,7 @@ export const rulesCs: RulesContent = {
         title: 'Profil',
         blocks: [
           [
+            'Výsledky kola: co pro tebe znamenalo poslední vyhodnocení, dokud nepřijde další.',
             'Tvoje karta: úkol, rezervace, přihozy a vyhrané odměny.',
             'Statistiky: splněné úkoly, získané odměny, vydělané a utracené mince. Vydělané jsou jen mince za splněné úkoly, utracené jen mince za vyhrané odměny. Pokuty a úpravy od organizátora najdeš v historii.',
             'Historie transakcí: každá odměna za úkol, pokuta, vyhraná odměna a úprava od organizátora, i se zůstatkem po každé změně. Celá historie („Zobrazit více“) začíná počátečním zůstatkem.',
@@ -437,9 +460,11 @@ export const rulesCs: RulesContent = {
           [
             'na co máš rezervaci,',
             'kolik a na co přihazuješ a koho chceš potrestat,',
+            'tvoje výsledky kola,',
             'tvoje statistiky a historie transakcí.',
           ],
-          'Když organizátor zapne veřejné profily, vidí statistiky a historii transakcí všichni.',
+          'Když organizátor zapne veřejné profily, vidí statistiky a historii transakcí všichni. Výsledky kola zůstanou tvoje.',
+          'Kdo v dražbě prohraje, uvidí po vyhodnocení vítězný přihoz.',
           'Pozvánku do dvojice vidíte jen vy dva.',
         ],
       },

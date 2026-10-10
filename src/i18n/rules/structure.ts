@@ -13,7 +13,7 @@ export const RULE_SECTIONS = [
   { id: 'teams', rules: ['pairInvite', 'pairTogether', 'groupTasks'] },
   { id: 'auction', rules: ['blindAuction', 'paying', 'rewardLimit', 'rewardWon'] },
   { id: 'punishments', rules: ['rewardForms', 'pickTargets', 'targetLimit'] },
-  { id: 'evaluation', rules: ['lockedRound', 'evaluationOrder', 'newRound'] },
+  { id: 'evaluation', rules: ['lockedRound', 'evaluationOrder', 'roundResults', 'newRound'] },
   { id: 'coins', rules: ['profile', 'adjustments', 'negativeBalance'] },
   { id: 'visibility', rules: ['whoSeesWhat'] },
   { id: 'settings', rules: ['groupSettings'] },
@@ -36,7 +36,8 @@ export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
   blindAuction: ['paying'],
   paying: ['evaluationOrder'],
   pickTargets: ['targetLimit'],
-  evaluationOrder: ['poorerRule', 'newRound'],
+  evaluationOrder: ['poorerRule', 'roundResults', 'newRound'],
+  roundResults: ['noTask', 'poorerRule', 'paying'],
   newRound: ['noTask'],
 };
 
@@ -45,4 +46,4 @@ export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
  * rules, list what changed since:
  * `git log --oneline <commit>..HEAD -- src/domain src/data/transactions firestore.rules`
  */
-export const RULES_CHECKED_AT = { commit: 'dfd046a', date: '2026-10-01' } as const;
+export const RULES_CHECKED_AT = { commit: 'f9b92fa', date: '2026-10-09' } as const;

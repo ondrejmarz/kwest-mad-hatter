@@ -46,7 +46,7 @@ export const rulesDe: RulesContent = {
             'reservierst du eine Aufgabe für die nächste Runde,',
             'bietest du in der Auktion auf Belohnungen.',
           ],
-          'Am Ende der Runde trägt der Organisator ein, wer seine Aufgabe erledigt hat. Die App zahlt die Münzen aus, verteilt die Aufgaben für die nächste Runde, wertet die Auktion aus und startet eine neue Runde.',
+          'Am Ende der Runde trägt der Organisator ein, wer seine Aufgabe erledigt hat. Die App zahlt die Münzen aus, wertet die Auktion aus, verteilt die Aufgaben für die nächste Runde und startet eine neue Runde.',
         ],
       },
     },
@@ -157,11 +157,11 @@ export const rulesDe: RulesContent = {
         title: 'Die Regel des Ärmeren',
         blocks: [
           'Reservieren mehrere Spieler dieselbe Aufgabe für die nächste Runde, bekommt sie der mit weniger Münzen. So hilft das Spiel denen, bei denen es bisher nicht so gut lief.',
-          'Es zählt der Stand nach der Abrechnung der endenden Runde, also schon mit der Belohnung oder Strafe für die Aufgabe dieser Runde. Nicht der, den du während der Runde siehst. Ausgaben in der Auktion beim selben Rundenabschluss zählen nicht, denn die Auktion kommt erst nach der Verteilung der Aufgaben.',
+          'Es zählt der Stand nach dem Rundenabschluss, also schon mit der Belohnung oder Strafe für die Aufgabe der endenden Runde und nach dem Bezahlen der in der Auktion gewonnenen Belohnungen. Das ist der Stand, den nach dem Rundenabschluss alle sehen, nicht der während der Runde.',
           'Wollen zwei Spieler die Aufgabe, gewinnt der mit dem niedrigeren Stand.',
           {
             example:
-              'Beispiel: Nach der Abrechnung hat Bára 380 Münzen, Cyril 220. Die Aufgabe bekommt Cyril.',
+              'Beispiel: Nach der Abrechnung hat Adam 200 Münzen und Bára 250. Bára zahlt dann in der Auktion 100 für eine Belohnung, und ihr bleiben 150. Die Aufgabe bekommt Bára.',
           },
           'Für ein Paar zählt der Stand seines ärmeren Mitglieds.',
           {
@@ -181,7 +181,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Wenn es nicht klappt',
         blocks: [
-          'Wer beim Rundenabschluss keine Aufgabe bekommt, startet die neue Runde mit dem Chip „Keine Aufgabe“. Das passiert, wenn jemand gegen einen Ärmeren verliert, wenn sein Paar oder seine Gruppe nicht zustande kommt, oder wenn er nichts reserviert hat.',
+          'Wer beim Rundenabschluss keine Aufgabe bekommt, startet die neue Runde mit dem Chip „Keine Aufgabe“. Das passiert, wenn jemand gegen einen Ärmeren verliert, wenn sein Paar oder seine Gruppe nicht zustande kommt, oder wenn er nichts reserviert hat. Warum, zeigen dir die Rundenergebnisse.',
           'Eine Ersatzaufgabe wird nicht automatisch zugeteilt. Nimm dir eine freie Aufgabe aus den Kategorien, die für die laufende Runde offen sind. Wer bis zum Rundenabschluss keine Aufgabe hat, zahlt die Strafe ohne Aufgabe.',
         ],
       },
@@ -273,7 +273,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Verdeckte Auktion',
         blocks: [
-          'Der Preis auf der Karte einer Belohnung ist der Startpreis, also das niedrigste mögliche Gebot. Du kannst mehr bieten und so deine Chancen erhöhen. Wer wie viel geboten hat, sieht niemand. Bei einer Belohnung sieht man nur die Zahl der Interessenten.',
+          'Der Preis auf der Karte einer Belohnung ist der Startpreis, also das niedrigste mögliche Gebot. Du kannst mehr bieten und so deine Chancen erhöhen. Wer wie viel geboten hat, sieht bis zum Rundenabschluss niemand. Bei einer Belohnung sieht man nur die Zahl der Interessenten. Danach zeigen dir die Rundenergebnisse, wer die Belohnung gewonnen hat und für wie viel.',
           'Bis die Runde gesperrt wird, kannst du dein Gebot ändern oder zurückziehen. Deine Gebote siehst du in deinem Profil.',
           'Bei gleichen Geboten gewinnt das frühere. Änderst du ein Gebot, rückt seine Zeit auf den Moment der Änderung.',
         ],
@@ -333,7 +333,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Ziele wählen',
         blocks: [
-          'Wie viele Ziele du wählst, steht bei der Belohnung, etwa 1 bis 2. Die Ziele kannst du zusammen mit dem Gebot ändern, bis die Runde gesperrt wird. Die endgültigen Ziele werden erst beim Rundenabschluss bestimmt und können daher von deiner Wahl abweichen.',
+          'Wie viele Ziele du wählst, steht bei der Belohnung, etwa 1 bis 2. Die Ziele kannst du zusammen mit dem Gebot ändern, bis die Runde gesperrt wird. Die endgültigen Ziele werden erst beim Rundenabschluss bestimmt und können daher von deiner Wahl abweichen. Wen die Strafe am Ende trifft, zeigen dir die Rundenergebnisse.',
         ],
       },
     },
@@ -366,19 +366,38 @@ export const rulesDe: RulesContent = {
     },
     evaluationOrder: {
       summary:
-        'Der Rundenabschluss läuft in fester Reihenfolge: Abrechnung der Aufgaben, Verteilung der Reservierungen, Auktion.',
+        'Der Rundenabschluss läuft in fester Reihenfolge: Abrechnung der Aufgaben, Auktion, Verteilung der Reservierungen.',
       detail: {
         title: 'Ablauf des Rundenabschlusses',
         blocks: [
           {
             steps: [
               'Abrechnung: der Organisator hakt ab, wer seine Aufgabe erledigt hat. Eine erledigte Aufgabe bringt ihre Belohnung, eine nicht abgehakte kostet die Strafe bei Nichterfüllung. Wer keine Aufgabe hatte, zahlt die Strafe ohne Aufgabe.',
-              'Reservierungen: die Aufgaben für die nächste Runde werden nach der Regel des Ärmeren verteilt, mit den Ständen nach der Abrechnung.',
               'Auktion: jede Belohnung geht an das höchste Gebot, das sie bezahlen kann, bezahlt vom Stand nach der Abrechnung.',
+              'Reservierungen: die Aufgaben für die nächste Runde werden nach der Regel des Ärmeren verteilt, mit den Ständen nach Abrechnung und Auktion.',
               'Neue Runde: Reservierungen werden zu Aufgaben, und gewonnene Belohnungen gelten.',
             ],
           },
-          'Dank dieser Reihenfolge entscheiden Ausgaben in der Auktion nie darüber, ob du deine reservierte Aufgabe bekommst.',
+          'Über umstrittene Aufgaben entscheiden also die Stände, die nach dem Rundenabschluss alle sehen. Wer in der Auktion etwas gewinnt, bezahlt es, bevor die Aufgaben verteilt werden, und ist dadurch ärmer.',
+        ],
+      },
+    },
+    roundResults: {
+      summary:
+        'Nach dem Rundenabschluss erscheinen die Rundenergebnisse: wie deine Aufgabe, Reservierung und Gebote ausgegangen sind.',
+      detail: {
+        title: 'Rundenergebnisse',
+        blocks: [
+          'Gleich nach dem Rundenabschluss zeigt dir die App, was in der Runde passiert ist:',
+          [
+            'ob der Organisator deine Aufgabe anerkannt hat und wie viele Münzen sie dir gebracht oder gekostet hat,',
+            'ob deine Reservierung für die nächste Runde geklappt hat und wenn nicht, warum,',
+            'wie jedes deiner Gebote ausgegangen ist,',
+            'ob dich die Strafe von jemandem trifft,',
+            'deinen Stand vor und nach der Runde.',
+          ],
+          'Die Ergebnisse erscheinen nur einmal. Danach findest du sie in deinem Profil, bis die Ergebnisse der nächsten Runde sie ersetzen.',
+          'Verlierst du eine Auktion, siehst du, wer die Belohnung gewonnen hat und für wie viel. Gewinnst du, erfährst du nicht, wer sonst noch geboten hat. Bei Aufgaben ist es genauso: wer eine bekommt, erfährt nur, wie viele andere sie wollten, nicht wer.',
         ],
       },
     },
@@ -405,6 +424,7 @@ export const rulesDe: RulesContent = {
         title: 'Profil',
         blocks: [
           [
+            'Rundenergebnisse: was der letzte Rundenabschluss für dich bedeutet hat, bis zum nächsten.',
             'Deine Karte: Aufgabe, Reservierung, Gebote und gewonnene Belohnungen.',
             'Statistiken: erledigte Aufgaben, gewonnene Belohnungen, verdiente und ausgegebene Münzen. Verdient zählt nur Münzen für erledigte Aufgaben, ausgegeben nur Münzen für gewonnene Belohnungen. Strafen und Anpassungen durch den Organisator stehen im Verlauf.',
             'Transaktionsverlauf: jede Belohnung für eine Aufgabe, jede Strafe, jede gewonnene Belohnung und jede Anpassung durch den Organisator, mit deinem Stand nach jeder Änderung. Der ganze Verlauf („Mehr anzeigen“) beginnt mit dem Anfangsstand.',
@@ -445,9 +465,11 @@ export const rulesDe: RulesContent = {
           [
             'was du reserviert hast,',
             'worauf und wie viel du bietest und wen du bestrafen willst,',
+            'deine Rundenergebnisse,',
             'deine Statistiken und dein Transaktionsverlauf.',
           ],
-          'Schaltet der Organisator öffentliche Profile ein, sehen alle die Statistiken und den Transaktionsverlauf.',
+          'Schaltet der Organisator öffentliche Profile ein, sehen alle die Statistiken und den Transaktionsverlauf. Deine Rundenergebnisse bleiben deine.',
+          'Wer eine Auktion verliert, sieht nach dem Rundenabschluss das Siegergebot.',
           'Eine Paar-Einladung seht nur ihr beide.',
         ],
       },

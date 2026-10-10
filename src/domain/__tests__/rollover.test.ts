@@ -201,6 +201,26 @@ describe('resolveRollover — reservations (step 3)', () => {
     expect(pu(result, 'p2').activeTask).toBeNull();
   });
 
+  it('ranks on the balance after the auction — a won reward makes its buyer poorer', () => {
+    const result = run({
+      turnus: chores,
+      players: [
+        makePlayer({ id: PlayerId('p1'), coins: 100 }),
+        makePlayer({ id: PlayerId('p2'), coins: 80 }),
+      ],
+      tasks: [t1],
+      reservations: [reserve('p1', 100), reserve('p2', 100)],
+      rewards: [makeReward({ id: RewardId('r1'), price: 10 })],
+      rewardBids: [
+        makeRewardBid({ playerId: PlayerId('p1'), rewardId: RewardId('r1'), amount: 50 }),
+      ],
+    });
+    // p1 pays 50 (100 -> 50) and so ranks ahead of p2's 80; before the auction p2 was poorer.
+    expect(pu(result, 'p1').coins).toBe(50);
+    expect(pu(result, 'p1').activeTask?.taskId).toBe('t1');
+    expect(pu(result, 'p2').activeTask).toBeNull();
+  });
+
   it('breaks a coin tie by the earlier reservation', () => {
     const result = run({
       turnus: chores,

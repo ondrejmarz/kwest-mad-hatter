@@ -220,11 +220,17 @@ Hard rules:
   while the leaderboard is open. Turning the setting off hides the leaderboard and falls back to
   the own history. Others' reservations or lost bids can't be shown: evaluation deletes both, and
   the round results that keep them stay private.
+- **Evaluation order: settle → auction → reservations** (changed 2026-10-09, it used to rank
+  reservations before the auction). The auction pays from the post-settle balance, and the poorer
+  rule then ranks on the final balance, after the auction: the balances everyone sees once the
+  round is evaluated are exactly the ones that decided a contested task. Winning a reward makes
+  its buyer poorer and so ahead for a contested task; losing bids move nothing (no escrow), and
+  winners and prices are public after evaluation anyway, so nothing secret leaks into the ranking.
 - **Round results (`players/{pid}/roundResults/{day}`).** Evaluation deletes reservations and
   bids, so it stores each approved player's account of the round while it still has them: the
   settled task (with the pre-floor `nominal`), the balances before, after the settlement and after
   the auction, the reservation outcome (`won` with a rival count; `lost` with the winners, both
-  ranking balances and a `rankReason` of poorer / earlier / order; `pairUnanswered`,
+  final balances and a `rankReason` of poorer / earlier / order; `pairUnanswered`,
   `pairDeclined`, `groupTooSmall`, `groupFull`), invites that lapsed unanswered, every bid (`won`
   with the final and the cap-dropped punishment targets, `outbid` with the winning amount,
   `unaffordable` with the balance it was checked against, `limit`) and the punishments landing on
@@ -234,7 +240,12 @@ Hard rules:
   balances): a view shows it as is and never derives an outcome from other docs. Only the owner
   and admins read it, public profiles or not, since it holds secret bids. A loser learns the
   winner and the winning amount (the price was already on the public purchase); a winner learns
-  only how many lost, never who.
+  only how many lost, never who. Players see it in `features/rounds`: `RoundResultsProvider`
+  (innermost in `GameProviders`) reads the doc of round `currentDay − 1` straight by id and pops
+  `RoundResultDialog` up the first time a device sees it (`kwest.results.seen.{turnus}.{player}`),
+  but only once no other `Dialog` is open (`ui/openDialogs` counts them), so it never lands on top
+  of what the player is doing. `describeRoundResult` turns it into lines (verdict, coins, plain
+  reasons); a Profil card with `summarizeRoundResult` reopens it until the next evaluation.
 - **Rules tab on the entry shell only.** The Pravidla tab (`features/rules`, `/enter/rules`) sits
   on the pre-group entry screen; a player in a group reaches it by leaving, and re-entering needs
   no code. The text is generic and never shows a group's own settings. Each rule is one line; a
@@ -287,8 +298,8 @@ Hard rules:
 ## In progress: notifications (agreed 2026-10-09)
 
 Built in phases, one per session: (1) round-result data, **done**; (2) the player's round-result
-dialog; (3) the evaluation wizard; (4) the inbox and moving the invites into it; (5) the other
-notices. The design agreed with the user:
+dialog, **done** (with the new evaluation order); (3) the evaluation wizard; (4) the inbox and
+moving the invites into it; (5) the other notices. The design agreed with the user:
 
 - **Inbox behind a bell** in the header, right of the Exit button, with a `Badge` count of what
   waits on the player plus unread notices. On top "Čeká na tebe" (what needs an answer or an
@@ -298,6 +309,7 @@ notices. The design agreed with the user:
   are seen; closed, they live in the inbox. Nothing else pops up. Read state is per device
   (localStorage): actions waiting need no flag, they show until resolved.
 - **The round result** stays in the inbox for the whole next round, then the next one replaces it.
+  Until the inbox exists its home is the Profil card; decide in phase 4 whether that card stays.
 - **A pair invite stays while it is active**, answered or not, on both sides, with the cancel for
   both; unanswered, it sits in "Čeká na tebe" until answered.
 - **Notices:** the organizer adjusted your coins; your pair was cancelled or your partner left the
@@ -310,10 +322,9 @@ notices. The design agreed with the user:
 - **Evaluation wizard** (replaces the one-page panel): 1) who completed, one merged list with pairs
   and groups together and "Všichni splnili"; 2) the rewards that drew a bid, each with its winner
   and amount (or unsold), nothing to act on; 3) the reservations, who gets which task and who
-  not, with the balances that show the poorer rule, then "Dokončit". No further page. The poorer
-  rule ranks on the balance after the settlement, before the auction, so step 3 must show that
-  one (the final balance at most beside it). Also fix `evaluate()` ignoring `runRollover`'s result
-  and the dialog closing on a tap outside it.
+  not, with the final balances that decided them (the step order matches the evaluation order),
+  then "Dokončit". No further page. Also fix `evaluate()` ignoring `runRollover`'s result and the
+  dialog closing on a tap outside it.
 
 ## Not yet built (backlog)
 

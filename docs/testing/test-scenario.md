@@ -196,6 +196,10 @@ kolo**. Ťukej na ně jen tam, kde to krok výslovně říká.
 Dvojice se dělá spolu, nebo vůbec: kdo z dvojice zruší rezervaci, zarezervuje si něco jiného nebo
 se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
 
+Po každém vyhodnocení vyskočí všem dialog „Výsledky kola N“. Kroky „Kontrola“ říkají, co v něm má
+být. Zavírej ho ✕ pod ním. Pak ho najdeš na Profilu v kartě „Výsledky kola N“ (**Zobrazit více**),
+dokud ho nenahradí další vyhodnocení.
+
 ## Kolo 1 — úkol na probíhající kolo, rezervace na příští
 
 - [ ] **K1.1** · C — **Výběr kategorií úkolů**.
@@ -242,8 +246,17 @@ se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
   - Dokud nic nezaškrtneš, ukazuje náhled všem „Nesplněno −50“. Nezaškrtnutý hráč úkol nesplnil.
   - Zaškrtni všechny tři. **Zúčtování**: Adam Splněno +100, Bára +120, Cyril +140. **Přiděleno
     na příští kolo**: Adam → S4 Schody, Bára → S5 Kliky, Cyril → S6 Švihadlo.
-  - **Vyhodnotit kolo** → dialog se sám zavře.
+  - B si teď otevře libovolný úkol a nechá dialog otevřený.
+  - **Vyhodnotit kolo** → dialog se sám zavře a C hned vyskočí „Výsledky kola 1“.
+  - A je má na obrazovce hned. B je uvidí, až zavře dialog úkolu, výsledky se přes něj nepřekreslí.
 - [ ] **K1.15** · všichni — Kontrola.
+  - Výsledky kola 1 u A: vpravo nahoře +100 a „Zůstatek 200 mincí, před kolem 100 mincí“. „Tvůj
+    úkol“: S1 Dřepy, +100, „✓ Splněno“. „Úkol na kolo 2“: S4 Schody, „✓ Vyšlo“. Sekce Dražba
+    chybí, u Trestů „Nejsi terčem žádného trestu.“ U B a C to samé se S2 (+120) a S5, se S3
+    (+140) a S6.
+  - Zavři výsledky. Na Profilu je nahoře karta „Výsledky kola 1“: „Splněno, rezervace vyšla“ a
+    +100. **Zobrazit více** je otevře znovu.
+  - A zavře a znovu spustí aplikaci. Výsledky už samy nevyskočí, karta na Profilu zůstala.
   - Hráči: **200 / 220 / 240**. Každý má „Má úkol“ (S4 / S5 / S6) a „Nemá rezervaci“.
   - Profil, Statistiky: Splněné úkoly 1, Vydělané mince 100 / 120 / 140, zbytek 0.
   - Historie: „Splněno: S1 Dřepy“, „Kolo 1“, +100 a zůstatek 200. **Zobrazit více** ukáže nahoře
@@ -317,6 +330,12 @@ se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
   - Dražba odměn: Adam → R1 −50, Bára → R4 −120, Cyril → R3 −80.
   - **Vyhodnotit kolo**.
 - [ ] **K2.18** · všichni — Kontrola.
+  - Výsledky kola 2 u A: „Úkol na kolo 3“ P1 Tichá dohoda „✓ Vyšlo“ a „Ve dvojici s hráčem
+    Bára“. V Dražbě R1 Dezert navíc „✓ Vyhráno“ −50.
+  - B: v Dražbě R4 Úklid chatky −120 a „Trest dostane: Cyril.“ Vpravo nahoře 0, zůstatek se
+    nezměnil.
+  - C: S6 Švihadlo „✗ Nesplněno“ −50, v Dražbě R3 Výběr hudby −80, v Trestech R4 Úklid chatky
+    „Jsi terčem“ a „Od hráče Bára.“
   - Hráči: **290 / 260 / 150**.
   - Adam: úkol P1 „Ve dvojici s hráčem Bára“, chip „Má odměnu“, karta „Odměna“ R1 Dezert navíc.
   - Bára: P1 „Ve dvojici s hráčem Adam“, „Má odměnu“, R4 Úklid chatky „Terč je hráč Cyril“.
@@ -353,6 +372,10 @@ se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
   - Dražba odměn: jen Bára → R2 −100 (nejvyšší přihoz).
   - **Vyhodnotit kolo**.
 - [ ] **K3.7** · všichni — Kontrola.
+  - Výsledky kola 3 u A: v Dražbě R2 Přednost u jídla „✗ Nevyhráno“ a „Odměna připadla hráči
+    Bára za 100 mincí, chybělo ti 20 mincí.“ U C to samé s „chybělo ti 40 mincí.“
+  - C: „Úkol na kolo 4“ je „Žádná rezervace“ a pod ní **Vybrat úkol na probíhající kolo**. Ťukni
+    na něj: výsledky se zavřou a otevřou se Úkoly.
   - Hráči: **410 / 280 / 270**. Adam a Cyril za prohranou dražbu nic nezaplatili.
   - Cyril má „Nemá úkol“, Adam a Bára mají P3 ve dvojici.
   - „Má odměnu“ má jen Bára (R2). Odměny z minulého kola a Cyrilův chip „Je terčem“ z karet
@@ -396,6 +419,13 @@ se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
   - Dražba: Adam → R5 −150, Bára → R4 −100, Cyril → R6 −90.
   - **Vyhodnotit kolo**.
 - [ ] **K5.7** · všichni — Kontrola.
+  - Výsledky kola 5 u všech: „Úkol na kolo 6“ G2 Velká výprava „✗ Nevyšlo“ a „Skupina se
+    nesešla, přihlášených bylo 3 z potřebných 4.“
+  - A: v Dražbě R5 Rozcvička pro všechny −150 a „Trest postihne všechny ostatní.“ V Trestech R4
+    Úklid chatky „Jsi terčem“ a „Od hráče Bára.“
+  - B: v Dražbě R4 −100 a „Trest dostane: Adam.“ V Trestech R6 Nosič batohu („Od hráče Cyril.“)
+    a R5 Rozcvička pro všechny „Trest pro všechny“ („Od hráče Adam.“).
+  - C: v Dražbě R6 −90 a „Trest dostane: Bára.“ V Trestech jen R5.
   - Hráči: **360 / 280 / 250**. Všichni „Nemá úkol“.
   - Adam: Odměna R5 „Terč: všichni“, chip „Je terčem“ a karta „Terčem“: R4 Úklid chatky.
   - Bára: R4 „Terč je hráč Adam“, „Je terčem“ a karta „Terčem“: R6 Nosič batohu.
@@ -437,11 +467,18 @@ se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
 - [ ] **K6.10** · C — Zaškrtni Adama a Báru.
   - Zúčtování: Adam +100, Bára +100, Cyril „Bez úkolu“ −30.
   - Přiděleno: Cyril → H3 Kvíz, Adam → H1 Hádanka. **Nevyšlo**: „Bára: H3 Kvíz“. Když o úkol
-    stojí víc hráčů, dostane ho chudší: Cyril má po zúčtování 220, Bára 380.
+    stojí víc hráčů, dostane ho chudší, a to podle zůstatku po celém vyhodnocení: Cyril má po
+    zúčtování 220, v dražbě zaplatí 50 za R1 a zbude mu 170. Bára má 380.
   - Bez úkolu: Bára.
   - Dražba: Adam → R3 −80 (Bára na svých 500 nemá), Cyril → R1 −50.
   - **Vyhodnotit kolo**.
 - [ ] **K6.11** · všichni — Kontrola.
+  - Výsledky kola 6 u B: „Úkol na kolo 7“ H3 Kvíz „✗ Nevyšlo“, „Úkol připadl: Cyril.“ a „Rozhodl
+    menší zůstatek (170 mincí, tvůj 380 mincí).“ Pod tím **Vybrat úkol na probíhající kolo**. V
+    Dražbě R3 Výběr hudby „✗ Nevyhráno“, „Přihoz 500 mincí byl vyšší než tvůj zůstatek (380
+    mincí).“ a „Odměna připadla hráči Adam za 80 mincí.“
+  - C: „Tvůj úkol“ je „Žádný úkol“, −30 a „✗ Pokuta bez úkolu“. H3 Kvíz „✓ Vyšlo“ a „O úkol stáli
+    i další zájemci: 1.“ V Dražbě R1 Dezert navíc −50.
   - Hráči: **380 / 380 / 170**.
   - Cyril má v Historii „Nevybraný úkol“ −30. Bára nemá úkol ani odměnu a nic nezaplatila.
   - Statistiky:
@@ -528,7 +565,8 @@ se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
 Na drobná vydání, zhruba 15 minut na nové testovací skupině. Zůstatky nemusí přesně sedět s
 tahákem.
 
-0.1 (verze) → 1.2 → 2.1–2.2 → 3.1–3.4 → 3.6–3.7 → K1.1 → K1.3–K1.4 → K1.9 → K1.11 → K1.14 → K2.2
+0.1 (verze) → 1.2 → 2.1–2.2 → 3.1–3.4 → 3.6–3.7 → K1.1 → K1.3–K1.4 → K1.9 → K1.11 → K1.14–K1.15
+(výsledky kola) → K2.2
 → K2.3 + K2.6 (dvojice) → K2.9 (dvojice se zruší oběma) → K2.13 + K2.16 (přihozy) → K2.17–K2.18 →
 Z.10 (návrat bez kódu).
 

@@ -53,6 +53,21 @@ export const rulesCs: RulesContent = {
         ],
       },
     },
+    inbox: {
+      summary: 'Zvoneček vlevo nahoře ukazuje, co na tebe čeká a co je nového.',
+      detail: {
+        title: 'Oznámení',
+        blocks: [
+          'Pod zvonečkem najdeš:',
+          [
+            'pozvánky do dvojic, které čekají na tvou odpověď,',
+            'svoje další pozvánky, dokud platí, i s odpovědí parťáka,',
+            'výsledky posledního kola.',
+          ],
+          'Číslo na zvonečku říká, kolik věcí na tebe čeká nebo je nových. Nová pozvánka a výsledky kola ti jednou samy vyskočí, pak už jsou jen pod zvonečkem. Co už je přečtené, si pamatuje každé zařízení zvlášť.',
+        ],
+      },
+    },
     joinGroup: {
       summary:
         'Do skupiny vstoupíš kódem od organizátora. Aplikace si ji zapamatuje a příště tě pustí rovnou dovnitř.',
@@ -220,7 +235,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Pozvánka do dvojice',
         blocks: [
-          'U úkolu pro dvojici vyber parťáka a dej „Rezervovat na příští kolo“ nebo „Vzít na probíhající kolo“. Parťák uvidí nahoře kartu s pozvánkou a tlačítky „Přijmout“ a „Odmítnout“. Odpověď se nedá vzít zpět. Oba ji uvidíte na kartě, dokud ji křížkem neschováte.',
+          'U úkolu pro dvojici vyber parťáka a dej „Rezervovat na příští kolo“ nebo „Vzít na probíhající kolo“. Parťákovi pozvánka vyskočí s tlačítky „Přijmout“ a „Odmítnout“. Když ji zavře bez odpovědi, počká na něj pod zvonečkem v „Čeká na tebe“. Odpověď se nedá vzít zpět. Dokud pozvánka platí, vidíte ji oba pod zvonečkem v „Pozvánky“, i s odpovědí.',
           [
             'Pozvat můžeš jen hráče, který ten úkol ještě nedělal.',
             'Pozvánek můžeš dostat víc, přijmout ale jen jednu. Přijetím další se ta předchozí zruší, a to oběma.',
@@ -392,7 +407,7 @@ export const rulesCs: RulesContent = {
             'jestli tě postihne něčí trest,',
             'tvůj zůstatek před kolem a po něm.',
           ],
-          'Výsledky vyskočí jen jednou. Pak je najdeš na Profilu, dokud je nenahradí výsledky dalšího kola.',
+          'Výsledky vyskočí jen jednou. Pak je najdeš pod zvonečkem, dokud je nenahradí výsledky dalšího kola.',
           'Když dražbu prohraješ, uvidíš, kdo odměnu vyhrál a za kolik. Když vyhraješ ty, nedozvíš se, kdo další přihazoval. U úkolů je to stejné: kdo úkol dostane, se dozví jen, kolik dalších o něj stálo, ne kdo.',
         ],
       },
@@ -420,7 +435,6 @@ export const rulesCs: RulesContent = {
         title: 'Profil',
         blocks: [
           [
-            'Výsledky kola: co pro tebe znamenalo poslední vyhodnocení, dokud nepřijde další.',
             'Tvoje karta: úkol, rezervace, přihozy a vyhrané odměny.',
             'Statistiky: splněné úkoly, získané odměny, vydělané a utracené mince. Vydělané jsou jen mince za splněné úkoly, utracené jen mince za vyhrané odměny. Pokuty a úpravy od organizátora najdeš v historii.',
             'Historie transakcí: každá odměna za úkol, pokuta, vyhraná odměna a úprava od organizátora, i se zůstatkem po každé změně. Celá historie („Zobrazit více“) začíná počátečním zůstatkem.',

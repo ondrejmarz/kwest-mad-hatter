@@ -240,6 +240,17 @@ export const en: Dictionary = {
     pending: 'Waiting for an answer',
     cancelInvite: 'Cancel for both',
   },
+  inbox: {
+    title: 'Notifications',
+    openCount: 'Notifications ({count})',
+    waiting: 'Waiting on you',
+    invites: 'Invites',
+    fresh: 'New',
+    earlier: 'Earlier',
+    empty: 'Nothing here yet. Pair invites and round results will show up here.',
+    inviteTitle: 'Pair invite',
+    pairTodayNote: 'Whoever of you takes another task cancels the pair for both.',
+  },
   rewards: {
     forms: {
       reward: 'Reward',

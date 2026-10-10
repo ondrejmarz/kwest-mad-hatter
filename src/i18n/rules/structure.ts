@@ -5,7 +5,7 @@
  * `.ts` extension so `npm run rules:wiki` can load them under plain Node.
  */
 export const RULE_SECTIONS = [
-  { id: 'basics', rules: ['goal', 'rounds'] },
+  { id: 'basics', rules: ['goal', 'rounds', 'inbox'] },
   { id: 'character', rules: ['joinGroup', 'newCharacter', 'claimCharacter'] },
   { id: 'tasks', rules: ['taskCoins', 'taskTypes', 'categories', 'onceOnly'] },
   { id: 'reservations', rules: ['reserve', 'poorerRule', 'noTask'] },
@@ -25,6 +25,7 @@ export type RuleId = (typeof RULE_SECTIONS)[number]['rules'][number];
 /** Related rules offered at the bottom of a rule's detail, in order. Each target has a detail. */
 export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
   rounds: ['evaluationOrder'],
+  inbox: ['pairInvite', 'roundResults'],
   taskTypes: ['pairInvite', 'groupTasks'],
   reserve: ['poorerRule'],
   poorerRule: ['groupTasks', 'noTask'],
@@ -46,4 +47,4 @@ export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
  * rules, list what changed since:
  * `git log --oneline <commit>..HEAD -- src/domain src/data/transactions firestore.rules`
  */
-export const RULES_CHECKED_AT = { commit: 'f9b92fa', date: '2026-10-09' } as const;
+export const RULES_CHECKED_AT = { commit: '9780ba0', date: '2026-10-10' } as const;

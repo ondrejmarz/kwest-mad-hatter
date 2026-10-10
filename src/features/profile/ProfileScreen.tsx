@@ -7,7 +7,6 @@ import { CardLayout } from '../../ui/CardLayout';
 import { CoinAmount } from '../../ui/CoinAmount';
 import { Spinner } from '../../ui/Spinner';
 import { PlayerChips, selectPlayerFacts } from '../players';
-import { summarizeRoundResult, useRoundResults } from '../rounds';
 import { useMyPlayer, usePurchases, useReservationCounts, useSession, useTurnus } from '../session';
 
 import { LeaderboardDialog } from './LeaderboardDialog';
@@ -34,12 +33,11 @@ const ProfileAdminSection = lazy(async () => {
 });
 
 /**
- * The player's own profile (spec 9.1) — the last round's results once a round has been evaluated,
- * one player card (identity + the plan cards, same shape as a roster row plus the secret
- * reservation/bids), then stats and a coin-history preview that opens the full log. Available even
- * without a character (a nudge to pick one in Hráči, zeroed stats, empty history). When an admin
- * turns on public profiles, the stats get a "Zobrazit více" leaderboard and the full history a
- * picker for any player's; admin actions fold in as `Profil+`.
+ * The player's own profile (spec 9.1) — one player card (identity + the plan cards, same shape as a
+ * roster row plus the secret reservation/bids), then stats and a coin-history preview that opens the
+ * full log. Available even without a character (a nudge to pick one in Hráči, zeroed stats, empty
+ * history). When an admin turns on public profiles, the stats get a "Zobrazit více" leaderboard and
+ * the full history a picker for any player's; admin actions fold in as `Profil+`.
  */
 export function ProfileScreen() {
   const { t } = useTranslation();
@@ -49,7 +47,6 @@ export function ProfileScreen() {
   const turnusState = useTurnus();
   const purchasesState = usePurchases();
   const countsState = useReservationCounts();
-  const { result: roundResult, open: openRoundResult } = useRoundResults();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
 
@@ -89,25 +86,6 @@ export function ProfileScreen() {
 
   return (
     <section className="flex flex-col gap-3">
-      {/* The last evaluation's results, reopened from here until the next one replaces them. */}
-      {roundResult !== null && (
-        <ProfileCard
-          title={t('results.title', { day: roundResult.day })}
-          action={showMore(openRoundResult)}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <p className="min-w-0 text-sm text-content-muted">
-              {summarizeRoundResult(roundResult, t)}
-            </p>
-            <CoinAmount
-              amount={roundResult.coinsAfter - roundResult.coinsBefore}
-              signed
-              className="shrink-0"
-            />
-          </div>
-        </ProfileCard>
-      )}
-
       <section className="rounded-2xl border border-border bg-surface-raised p-4">
         {myPlayer !== null ? (
           <>

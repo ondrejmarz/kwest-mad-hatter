@@ -143,9 +143,8 @@ Hard rules:
   (`schemas/taskClaim.holdsTask`), and the next claim simply overwrites it (a rules update branch
   that acts as a create). A claim whose holders have all moved on may be deleted by anyone
   (`claimAbandoned` rule; `acceptPairPick` releases the members' old claims), so a left task never
-  stays blocked. Both invite kinds render through one `PairInviteCard`; an answered card stays
-  until its ✕, and the dismissal is remembered per device (`features/tasks/useDismissedInvites`). Task-action failures map to their own message
-  (`features/tasks/taskErrorKey`), never a blanket "offline".
+  stays blocked. Both invite kinds live in the inbox (below) as one `PairInviteCard`. Task-action
+  failures map to their own message (`features/tasks/taskErrorKey`), never a blanket "offline".
 - **Rewards are a sealed-bid auction.** Min price = starting bid, players may bid higher, only
   the interest _count_ is public. One sealed bid per (player, reward), keyed
   `rewardBids/{playerId}_{rewardId}` (secret like a reservation), so a player may bid on several
@@ -245,7 +244,8 @@ Hard rules:
   `RoundResultDialog` up the first time a device sees it (`kwest.results.seen.{turnus}.{player}`),
   but only once no other `Dialog` is open (`ui/openDialogs` counts them), so it never lands on top
   of what the player is doing. `describeRoundResult` turns it into lines (verdict, coins, plain
-  reasons); a Profil card with `summarizeRoundResult` reopens it until the next evaluation.
+  reasons); the inbox lists it with `summarizeRoundResult` and reopens it until the next
+  evaluation. Its `pending` flag (not yet seen here) holds back the inbox's own pop-ups.
 - **Evaluation wizard** (`features/admin/evaluation/EvaluationWizard`): three steps in the order
   the evaluation runs, each showing the same `resolveRollover` result the transaction writes. Step
   one ticks who completed (`completionList` puts pair and group partners side by side and players
@@ -258,6 +258,19 @@ Hard rules:
   the ticks persist per device (`kwest.eval.ticks.{turnus}`: the round plus a `player/task` key per
   tick, so a tick never survives into another round or onto a task the player switched to), so a
   closed dialog or a killed app resumes where it stopped.
+- **Inbox** (`features/inbox`): a bell right of the Exit button opens "Oznámení", a dialog with
+  "Čeká na tebe" (pair invites waiting on the player's answer), "Pozvánky" (the player's other
+  invites while they last: sent ones with the partner's answer, accepted ones; an invite the player
+  declined drops out), then the notices, "Nové" and "Dříve" (for now only the last round's results).
+  Pure `inviteEntries` builds the invites from the own reservation, the received ones and the
+  current round's claims, both kinds and both sides. The `Badge` on the bell counts the waiting
+  invites, partner answers not yet seen here and an unseen round result. A new waiting invite
+  pops up once (`InvitePopup`), only after the round results had their turn and never over another
+  dialog. Read answers and popped invites are kept per device, group and character
+  (`kwest.inbox.read.*`, `kwest.inbox.popped.*`, pruned to what is live); closing the inbox marks
+  what it showed. While the round is locked the cards hide their actions and say why. An accepted
+  current-round pair has no cancel: whoever takes another task ends it for both (as before). There
+  are no cards above the screens any more, and the Profil card for the round results is gone.
 - **Rules tab on the entry shell only.** The Pravidla tab (`features/rules`, `/enter/rules`) sits
   on the pre-group entry screen; a player in a group reaches it by leaving, and re-entering needs
   no code. The text is generic and never shows a group's own settings. Each rule is one line; a
@@ -309,28 +322,22 @@ Hard rules:
 
 ## In progress: notifications (agreed 2026-10-09)
 
-Built in phases, one per session: (1) round-result data, **done**; (2) the player's round-result
-dialog, **done** (with the new evaluation order); (3) the evaluation wizard, **done**; (4) the
-inbox and moving the invites into it; (5) the other notices. The design agreed with the user:
+Built in phases, one per session: (1) round-result data, (2) the player's round-result dialog (with
+the new evaluation order), (3) the evaluation wizard and (4) the inbox are **done**; (5) the other
+notices remain. What phase 5 adds, as agreed with the user, all as notices in the inbox (they don't
+pop up; reminders sit in "Čeká na tebe"):
 
-- **Inbox behind a bell** in the header, right of the Exit button, with a `Badge` count of what
-  waits on the player plus unread notices. On top "Čeká na tebe" (what needs an answer or an
-  action), then new and earlier notices. The pair-invite cards above every screen go
-  (`InviteBanner`, `TodayPickBanner`, `useDismissedInvites`); `PairInviteCard` moves into the inbox.
-- **Pops up once:** a new pair invite and the round result open as a dialog the first time they
-  are seen; closed, they live in the inbox. Nothing else pops up. Read state is per device
-  (localStorage): actions waiting need no flag, they show until resolved.
-- **The round result** stays in the inbox for the whole next round, then the next one replaces it.
-  Until the inbox exists its home is the Profil card; decide in phase 4 whether that card stays.
-- **A pair invite stays while it is active**, answered or not, on both sides, with the cancel for
-  both; unanswered, it sits in "Čeká na tebe" until answered.
-- **Notices:** the organizer adjusted your coins; your pair was cancelled or your partner left the
-  pair task (the transaction that does it writes a notice into the partner's inbox in the DB, read
-  on their next open; needs a rules branch allowing exactly that write); no task in the current
-  round, or no reservation while the next round's categories are open (shown as active
-  reminders); categories opened for the next round; characters awaiting approval (admins only);
-  someone picked you as a punishment target (from the public `punishTargetCounts`). Not wanted:
-  an "evaluation in progress" notice, organizer messages, challenges, achievements.
+- the organizer adjusted your coins;
+- your pair was cancelled or your partner left the pair task: the transaction that does it writes a
+  notice into the partner's inbox in the DB, read on their next open; needs a rules branch allowing
+  exactly that write;
+- no task in the current round, or no reservation while the next round's categories are open
+  (active reminders);
+- categories opened for the next round;
+- characters awaiting approval (admins only);
+- someone picked you as a punishment target (from the public `punishTargetCounts`).
+
+Not wanted: an "evaluation in progress" notice, organizer messages, challenges, achievements.
 
 ## Not yet built (backlog)
 

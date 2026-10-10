@@ -21,6 +21,8 @@ import { RoundResultDialog } from './RoundResultDialog';
 interface RoundResultsValue {
   /** The player's result of the round evaluated last; null before then or without a character. */
   readonly result: RoundResultDoc | null;
+  /** True until this device has seen the result: it is about to open, or open for the first time. */
+  readonly pending: boolean;
   readonly open: () => void;
 }
 
@@ -65,7 +67,10 @@ export function RoundResultsProvider({ children }: { children: ReactNode }) {
   if (!isOpen && unseen && otherDialogs === 0) setIsOpen(true);
 
   const open = useCallback(() => setIsOpen(true), []);
-  const value = useMemo<RoundResultsValue>(() => ({ result, open }), [result, open]);
+  const value = useMemo<RoundResultsValue>(
+    () => ({ result, pending: unseen, open }),
+    [result, unseen, open],
+  );
   const close = (): void => {
     setIsOpen(false);
     if (result !== null) setSeenDay(result.day);

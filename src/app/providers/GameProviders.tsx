@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 
+import { InboxProvider } from '../../features/inbox';
 import { RoundResultsProvider } from '../../features/rounds';
 import {
   CatalogProvider,
@@ -11,7 +12,8 @@ import {
 
 /**
  * Turnus-scoped live-data listeners, mounted once for the whole game shell (spec 15.7). The round
- * results sit innermost: they read the turnus and the player, and pop up over any tab.
+ * results and the inbox sit innermost: they read the turnus, the player and their invites, and pop
+ * up over any tab, the results first.
  */
 export function GameProviders() {
   return (
@@ -21,7 +23,9 @@ export function GameProviders() {
           <ReservationProvider>
             <PurchasesProvider>
               <RoundResultsProvider>
-                <Outlet />
+                <InboxProvider>
+                  <Outlet />
+                </InboxProvider>
               </RoundResultsProvider>
             </PurchasesProvider>
           </ReservationProvider>

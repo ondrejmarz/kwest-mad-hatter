@@ -2,9 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { AdminUnlockGesture } from '../features/admin/unlock/AdminUnlockGesture';
+import { InboxButton } from '../features/inbox';
 import { useSession } from '../features/session';
-import { InviteBanner } from '../features/tasks/components/InviteBanner';
-import { TodayPickBanner } from '../features/tasks/components/TodayPickBanner';
 import { useTranslation } from '../i18n/LocaleProvider';
 import { cx } from '../lib/cx';
 import { useOnlineStatus } from '../platform/connectivity/useOnlineStatus';
@@ -57,32 +56,38 @@ export function AppLayout() {
       {/* Header, offline banner and nav sit above the scroll area, so they never move. */}
       <div className="safe-top z-20 shrink-0 bg-surface-raised">
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-y border-border px-4 py-3">
-          {/* Leaving drops back to the turnus picker (spec 3). */}
-          <button
-            type="button"
-            onClick={handleLeave}
-            aria-label={t('common.switchTurnus')}
+          {/* Slides in from the left on entry, and back out fast — in step with the tab bar — on leave. */}
+          <div
             className={cx(
-              'tap-target justify-self-start text-content-muted',
-              // Slides in from the left on entry, and back out fast — in step with the tab bar — on leave.
+              'flex items-center justify-self-start',
               leaving ? 'header-slot-out' : 'header-slot-in',
             )}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5 -scale-x-100"
-              aria-hidden="true"
+            {/* Leaving drops back to the turnus picker (spec 3). */}
+            <button
+              type="button"
+              onClick={handleLeave}
+              aria-label={t('common.switchTurnus')}
+              className="tap-target text-content-muted"
             >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <path d="M16 17l5-5-5-5" />
-              <path d="M21 12H9" />
-            </svg>
-          </button>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5 -scale-x-100"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <path d="M16 17l5-5-5-5" />
+                <path d="M21 12H9" />
+              </svg>
+            </button>
+            {/* The bell opens the inbox: invites and the round's results (spec 7). */}
+            <InboxButton />
+          </div>
           {/* A long press on the title reveals the hidden admin unlock (spec 3c). */}
           <AdminUnlockGesture>
             <span className="text-lg font-semibold text-content">{t('appName')}</span>
@@ -100,13 +105,10 @@ export function AppLayout() {
         </div>
       </div>
       {/* Only this area scrolls. `overflow-x-hidden` clips the content while it slides under a swipe.
-          Bottom gap is consistent on every platform, plus the iPhone home-indicator inset. The
-          invite cards ride at the top of the content on every screen. */}
+          Bottom gap is consistent on every platform, plus the iPhone home-indicator inset. */}
       <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {/* The whole page content tracks a horizontal swipe; the keyed inner springs in on arrival. */}
         <div ref={dragRef} className="min-h-full will-change-transform">
-          <TodayPickBanner />
-          <InviteBanner />
           <div key={location.pathname} className={swipeInClass}>
             <Outlet />
           </div>

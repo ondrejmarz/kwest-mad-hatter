@@ -50,6 +50,21 @@ export const rulesDe: RulesContent = {
         ],
       },
     },
+    inbox: {
+      summary: 'Die Glocke oben links zeigt, was auf dich wartet und was neu ist.',
+      detail: {
+        title: 'Benachrichtigungen',
+        blocks: [
+          'Unter der Glocke findest du:',
+          [
+            'Einladungen zu Paaren, die auf deine Antwort warten,',
+            'deine übrigen Einladungen, solange sie gelten, samt Antwort des Partners,',
+            'die Ergebnisse der letzten Runde.',
+          ],
+          'Die Zahl an der Glocke zählt, was auf dich wartet oder neu ist. Eine neue Einladung und die Rundenergebnisse springen einmal von selbst auf, danach sind sie nur noch unter der Glocke. Was gelesen ist, merkt sich jedes Gerät für sich.',
+        ],
+      },
+    },
     joinGroup: {
       summary:
         'Du trittst einer Gruppe mit einem Code vom Organisator bei. Die App merkt sie sich und lässt dich beim nächsten Mal direkt hinein.',
@@ -219,7 +234,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Paar-Einladungen',
         blocks: [
-          'Wähle bei einer Paar-Aufgabe einen Partner und tippe auf „Für die nächste Runde reservieren“ oder „Für die laufende Runde nehmen“. Dein Partner sieht oben eine Karte mit der Einladung und den Knöpfen „Annehmen“ und „Ablehnen“. Die Antwort lässt sich nicht zurücknehmen. Ihr seht sie beide auf der Karte, bis ihr sie mit dem Kreuz ausblendet.',
+          'Wähle bei einer Paar-Aufgabe einen Partner und tippe auf „Für die nächste Runde reservieren“ oder „Für die laufende Runde nehmen“. Deinem Partner springt die Einladung mit „Annehmen“ und „Ablehnen“ auf. Schließt er sie ohne Antwort, wartet sie unter der Glocke in „Wartet auf dich“. Die Antwort lässt sich nicht zurücknehmen. Solange die Einladung gilt, seht ihr sie beide unter der Glocke in „Einladungen“, samt Antwort.',
           [
             'Einladen kannst du nur jemanden, der diese Aufgabe noch nicht gemacht hat.',
             'Du kannst mehrere Einladungen bekommen, aber nur eine annehmen. Nimmst du eine weitere an, wird das vorherige Paar abgebrochen, und zwar für beide.',
@@ -396,7 +411,7 @@ export const rulesDe: RulesContent = {
             'ob dich die Strafe von jemandem trifft,',
             'deinen Stand vor und nach der Runde.',
           ],
-          'Die Ergebnisse erscheinen nur einmal. Danach findest du sie in deinem Profil, bis die Ergebnisse der nächsten Runde sie ersetzen.',
+          'Die Ergebnisse erscheinen nur einmal. Danach findest du sie unter der Glocke, bis die Ergebnisse der nächsten Runde sie ersetzen.',
           'Verlierst du eine Auktion, siehst du, wer die Belohnung gewonnen hat und für wie viel. Gewinnst du, erfährst du nicht, wer sonst noch geboten hat. Bei Aufgaben ist es genauso: wer eine bekommt, erfährt nur, wie viele andere sie wollten, nicht wer.',
         ],
       },
@@ -424,7 +439,6 @@ export const rulesDe: RulesContent = {
         title: 'Profil',
         blocks: [
           [
-            'Rundenergebnisse: was der letzte Rundenabschluss für dich bedeutet hat, bis zum nächsten.',
             'Deine Karte: Aufgabe, Reservierung, Gebote und gewonnene Belohnungen.',
             'Statistiken: erledigte Aufgaben, gewonnene Belohnungen, verdiente und ausgegebene Münzen. Verdient zählt nur Münzen für erledigte Aufgaben, ausgegeben nur Münzen für gewonnene Belohnungen. Strafen und Anpassungen durch den Organisator stehen im Verlauf.',
             'Transaktionsverlauf: jede Belohnung für eine Aufgabe, jede Strafe, jede gewonnene Belohnung und jede Anpassung durch den Organisator, mit deinem Stand nach jeder Änderung. Der ganze Verlauf („Mehr anzeigen“) beginnt mit dem Anfangsstand.',

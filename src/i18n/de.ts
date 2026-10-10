@@ -241,6 +241,17 @@ export const de: Dictionary = {
     pending: 'Wartet auf Antwort',
     cancelInvite: 'Für beide abbrechen',
   },
+  inbox: {
+    title: 'Benachrichtigungen',
+    openCount: 'Benachrichtigungen ({count})',
+    waiting: 'Wartet auf dich',
+    invites: 'Einladungen',
+    fresh: 'Neu',
+    earlier: 'Früher',
+    empty: 'Noch nichts da. Hier erscheinen Einladungen zu Paaren und Rundenergebnisse.',
+    inviteTitle: 'Einladung zum Paar',
+    pairTodayNote: 'Wer von euch eine andere Aufgabe nimmt, löst das Paar für beide auf.',
+  },
   rewards: {
     forms: {
       reward: 'Belohnung',

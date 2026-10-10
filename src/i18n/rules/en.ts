@@ -49,6 +49,21 @@ export const rulesEn: RulesContent = {
         ],
       },
     },
+    inbox: {
+      summary: 'The bell at the top left shows what waits on you and what is new.',
+      detail: {
+        title: 'Notifications',
+        blocks: [
+          'Under the bell you find:',
+          [
+            'pair invites waiting for your answer,',
+            'your other invites while they last, with your partner’s answer,',
+            'the last round’s results.',
+          ],
+          'The number on the bell counts what waits on you or is new. A new invite and the round results pop up once on their own, after that they are only under the bell. Each device remembers what has been read on it.',
+        ],
+      },
+    },
     joinGroup: {
       summary:
         'You join a group with a code from the organizer. The app remembers it and takes you straight in next time.',
@@ -216,7 +231,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Pair invites',
         blocks: [
-          'On a pair task, choose a partner and tap “Reserve for the next round” or “Take for the current round”. Your partner sees an invite card at the top with “Accept” and “Decline”. The answer can’t be taken back. You both see it on the card until you hide it with the cross.',
+          'On a pair task, choose a partner and tap “Reserve for the next round” or “Take for the current round”. The invite pops up for your partner with “Accept” and “Decline”. Closed without an answer, it waits for them under the bell in “Waiting on you”. The answer can’t be taken back. While the invite lasts, you both see it under the bell in “Invites”, answer included.',
           [
             'You can only invite someone who hasn’t done that task yet.',
             'You can receive several invites but accept only one. Accepting another cancels the previous pair, for both of you.',
@@ -392,7 +407,7 @@ export const rulesEn: RulesContent = {
             'whether someone’s punishment lands on you,',
             'your balance before and after the round.',
           ],
-          'The results pop up only once. After that you find them on your Profile until the next round’s results replace them.',
+          'The results pop up only once. After that you find them under the bell until the next round’s results replace them.',
           'If you lose an auction, you see who won the reward and for how much. If you win, you don’t learn who else bid. Tasks work the same way: whoever gets one only learns how many others wanted it, not who.',
         ],
       },
@@ -420,7 +435,6 @@ export const rulesEn: RulesContent = {
         title: 'Profile',
         blocks: [
           [
-            'Round results: what the last evaluation meant for you, until the next one.',
             'Your card: task, reservation, bids and rewards won.',
             'Stats: tasks completed, rewards won, coins earned and coins spent. Earned counts only coins from completed tasks, spent only coins paid for rewards won. Penalties and organizer adjustments are in the history.',
             'Transaction history: every task reward, penalty, reward won and organizer adjustment, with your balance after each change. The full history (“Show more”) starts with your opening balance.',

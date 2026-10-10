@@ -242,6 +242,17 @@ export const cs = {
     pending: 'Čeká na odpověď',
     cancelInvite: 'Zrušit pro oba',
   },
+  inbox: {
+    title: 'Oznámení',
+    openCount: 'Oznámení ({count})',
+    waiting: 'Čeká na tebe',
+    invites: 'Pozvánky',
+    fresh: 'Nové',
+    earlier: 'Dříve',
+    empty: 'Zatím tu nic není. Objeví se tu pozvánky do dvojic a výsledky kola.',
+    inviteTitle: 'Pozvánka do dvojice',
+    pairTodayNote: 'Dvojici zruší, kdo z vás si vezme jiný úkol.',
+  },
   rewards: {
     forms: {
       reward: 'Odměna',

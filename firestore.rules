@@ -91,15 +91,29 @@ service cloud.firestore {
     }
 
     // A pair is done together or not at all (spec 7): when one member leaves a pair task for another
-    // task, the partner loses it too. Any player may clear someone's task — to nothing, needing a
-    // pick again — but only a pair task whose single partner no longer holds it after this write, so
-    // it can never strip a task from a pair that is still together.
+    // task, the partner loses it too. Any player may clear someone else's task — to nothing, needing
+    // a pick again — but only a pair task whose single partner no longer holds it after this write, so
+    // it can never strip a task from a pair that is still together. Clearing one's own goes through
+    // `leavesPairTask`, which also asks whether tasks may change mid-round.
     function releasesAbandonedPair(t) {
       return resource.data.activeTask != null
         && onlyChanged(['activeTask', 'needsPick'])
         && request.resource.data.activeTask == null
         && request.resource.data.needsPick == true
         && dayUnlocked(t)
+        && resource.data.activeTask.get('partnerIds', []).size() == 1
+        && leftTask(t, resource.data.activeTask.partnerIds[0], resource.data.activeTask.taskId);
+    }
+    // A member calls off the current round's pair task for both (spec 7): they clear their own task
+    // only in the commit that clears the partner's too, so a pair still ends together, and only while
+    // tasks may change mid-round, since both are then free to take another.
+    function leavesPairTask(t) {
+      return resource.data.activeTask != null
+        && onlyChanged(['activeTask', 'needsPick'])
+        && request.resource.data.activeTask == null
+        && request.resource.data.needsPick == true
+        && dayUnlocked(t)
+        && switchAllowed(t)
         && resource.data.activeTask.get('partnerIds', []).size() == 1
         && leftTask(t, resource.data.activeTask.partnerIds[0], resource.data.activeTask.taskId);
     }
@@ -140,6 +154,57 @@ service cloud.firestore {
         && uid() in resource.data.ownerUids
         && request.resource.data.ownerUids == resource.data.ownerUids.removeAll([uid()]);
     }
+    // A notice in another player's inbox (spec 7) names the round it happened in, a stamp from the
+    // server, and its sender under their real name.
+    function validNotice(t) {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['kind', 'round', 'fromPlayerId', 'fromName', 'taskId', 'taskName', 'day', 'createdAt'])
+        && n.keys().hasAll(['kind', 'round', 'fromPlayerId', 'fromName', 'taskId', 'taskName', 'day', 'createdAt'])
+        && n.taskId is string
+        && n.taskName is map
+        && n.createdAt == request.time
+        && n.day == get(/databases/$(database)/documents/turnuses/$(t)).data.currentDay
+        && n.fromName == get(/databases/$(database)/documents/turnuses/$(t)/players/$(n.fromPlayerId)).data.name;
+    }
+    // `owner`'s reservation held a pair with `invitee` for the noticed task, and this write ends it:
+    // deleting the reservation, or replacing it with one for another task or without them.
+    function pairEnds(t, owner, invitee) {
+      let ref = /databases/$(database)/documents/turnuses/$(t)/reservations/$(owner);
+      return exists(ref)
+        && invitee in get(ref).data.invitees
+        && get(ref).data.taskId == request.resource.data.taskId
+        && (!existsAfter(ref)
+          || getAfter(ref).data.taskId != get(ref).data.taskId
+          || !(invitee in getAfter(ref).data.invitees));
+    }
+    // The sender ends a reservation pair for the next round they share with `pid` (spec 7), as its
+    // initiator or as its invitee.
+    function endsReservationPair(t, pid) {
+      let me = myPlayerId(t);
+      return request.resource.data.fromPlayerId == me && (pairEnds(t, me, pid) || pairEnds(t, pid, me));
+    }
+    // The sender withdraws a current-round pick inviting `pid` before they answered it.
+    function withdrawsPick(t, pid) {
+      let n = request.resource.data;
+      let ref = /databases/$(database)/documents/turnuses/$(t)/taskClaims/$(string(n.day) + '_' + n.taskId);
+      return n.fromPlayerId == myPlayerId(t)
+        && exists(ref)
+        && get(ref).data.playerId == myPlayerId(t)
+        && get(ref).data.get('invitee', '') == pid
+        && get(ref).data.get('accepted', true) == false
+        && !existsAfter(ref);
+    }
+    // `pid` held the noticed pair task with the sender as their partner, and this write takes it.
+    function releasesPartner(t, pid) {
+      let ref = /databases/$(database)/documents/turnuses/$(t)/players/$(pid);
+      let task = get(ref).data.activeTask;
+      return task != null
+        && task.get('partnerIds', []).size() == 1
+        && task.partnerIds[0] == request.resource.data.fromPlayerId
+        && task.taskId == request.resource.data.taskId
+        && getAfter(ref).data.activeTask == null;
+    }
+
     // An invited player sets or flips only their own answer in the reservation's `responses`
     // map (spec 7); they must be one of the invited, and may touch no other field or key.
     function respondsToInvite(t, pid) {
@@ -233,12 +298,14 @@ service cloud.firestore {
           && request.resource.data.name is string;
         // A player never changes their own coins/status — only claims/releases a character, takes a
         // solo task for today (their own doc), or, as the invited partner of a pair pick, hands the
-        // task to both members. Coins are always validated against the catalog.
+        // task to both members, or calls a pair task off for both. Coins are always validated
+        // against the catalog.
         allow update: if isAdmin(t)
           || (isMember(t) && (claimsOwnership(t, pid) || releasesOwnership(t, pid)))
           || (hasPlayer(t) && pid == myPlayerId(t) && picksTaskNow(t))
           || (hasPlayer(t) && picksPairTask(t, pid))
-          || (hasPlayer(t) && releasesAbandonedPair(t));
+          || (hasPlayer(t) && pid != myPlayerId(t) && releasesAbandonedPair(t))
+          || (hasPlayer(t) && pid == myPlayerId(t) && leavesPairTask(t));
         // Reject a pending character (spec 9.4); approved players are never hard-deleted.
         allow delete: if isAdmin(t) && resource.data.status == 'pending';
 
@@ -264,6 +331,26 @@ service cloud.firestore {
         match /roundResults/{day} {
           allow read: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t));
           allow create, update, delete: if isAdmin(t);
+        }
+
+        // The player's inbox of notices about their pairs (spec 7). Another player writes one only
+        // in the very commit that ends the pair it tells about: an initiator withdrawing an invite
+        // or cancelling a pair, an accepted partner leaving it, or a partner leaving the current
+        // round's pair task, which takes it from this player too. Only the player and admins read
+        // them; the player may clear them.
+        match /notices/{noticeId} {
+          allow read, delete: if (hasPlayer(t) && pid == myPlayerId(t)) || isAdmin(t);
+          allow create: if hasPlayer(t) && validNotice(t)
+            && ((request.resource.data.kind == 'partnerLeft'
+                && request.resource.data.round == 'current'
+                && releasesPartner(t, pid))
+              || (request.resource.data.kind in ['pairCancelled', 'inviteWithdrawn']
+                && request.resource.data.round == 'next'
+                && endsReservationPair(t, pid))
+              || (request.resource.data.kind == 'inviteWithdrawn'
+                && request.resource.data.round == 'current'
+                && withdrawsPick(t, pid)));
+          allow update: if false;
         }
       }
 

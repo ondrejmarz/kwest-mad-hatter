@@ -6,10 +6,12 @@ import { acceptPairPick } from '../../data/transactions/acceptPairPick';
 import { cancelPairPick } from '../../data/transactions/cancelPairPick';
 import { cancelReservation } from '../../data/transactions/cancelReservation';
 import { declinePairPick } from '../../data/transactions/declinePairPick';
+import { leavePairTask } from '../../data/transactions/leavePairTask';
 import { respondToInvite } from '../../data/transactions/respondToInvite';
 import { canJoinPairPick } from '../../domain/eligibility';
 import type { DomainError } from '../../domain/errors';
 import type { PlayerId } from '../../domain/ids';
+import { leavePairTask as checkLeave } from '../../domain/pickTask';
 import type { Player } from '../../domain/types';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { localize } from '../../i18n/localize';
@@ -24,9 +26,10 @@ import { PairInviteCard } from './PairInviteCard';
 
 /**
  * A pair invite in the inbox with what can be done about it (spec 7). The invited player accepts or
- * declines; a reservation pair, sent or accepted, can be cancelled for both; a pick for the current
- * round can be called off until the partner answers, and once they accept, whoever takes another
- * task ends it for both. While the round is locked, every action waits for it to reopen.
+ * declines; a pair, sent or accepted, can be cancelled for both, a pick for the current round by its
+ * sender until the partner answers, and then by either member, who both lose the task. While the
+ * round is locked, every action waits for it to reopen; with task switching off, so does calling off
+ * the current round's pair.
  */
 export function InviteCard({
   entry,
@@ -129,10 +132,19 @@ export function InviteCard({
   } else if (entry.answer === undefined) {
     actions = cancel(
       t('pair.cancelInvite'),
-      run(() => cancelPairPick(db, turnus.id, entry.taskId, entry.day)),
+      run(() => cancelPairPick(db, turnus.id, entry.taskId, entry.day, myPlayer.id)),
     );
-  } else if (entry.answer === 'accepted') {
-    note = t('inbox.pairTodayNote');
+  } else if (entry.answer === 'accepted' && myPlayer.activeTask?.taskId === entry.taskId) {
+    const partnerId = entry.role === 'sent' ? entry.inviteeId : entry.initiatorId;
+    const check = checkLeave(myPlayer, playerOf(partnerId) ?? null, toTurnusSettings(current));
+    if (check.ok) {
+      actions = cancel(
+        t('pair.cancelInvite'),
+        run(() => leavePairTask(db, turnus.id, myPlayer.id)),
+      );
+    } else if (check.error.code !== 'NOT_IN_PAIR') {
+      note = t(taskErrorKey(check.error));
+    }
   }
   // A locked round freezes answering and cancelling alike (spec 6); the card says so instead.
   if (current.dayLocked && actions !== null) {

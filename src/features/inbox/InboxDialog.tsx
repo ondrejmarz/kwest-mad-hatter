@@ -1,69 +1,58 @@
-import type { RoundResultDoc } from '../../data/schemas/roundResult';
 import type { PlayerId } from '../../domain/ids';
 import { useTranslation } from '../../i18n/LocaleProvider';
-import { CoinAmount } from '../../ui/CoinAmount';
 import { Dialog } from '../../ui/Dialog';
 import { SectionLabel } from '../../ui/SectionLabel';
-import { summarizeRoundResult } from '../rounds';
 
 import { InviteCard } from './InviteCard';
 import type { InviteEntry } from './inviteEntries';
+import type { NoticeItem } from './noticeItems';
 import { NoticeRow } from './NoticeRow';
+import { ReminderCard } from './ReminderCard';
+import type { ReminderItem } from './reminderItems';
 
 /**
- * The inbox behind the bell (spec 7): the invites waiting on the player's answer on top, then the
- * pair invites still in play with what can be done about them, then the notices, the new ones
- * first. For now the one notice is the last round's results, kept until the next evaluation.
+ * The inbox behind the bell (spec 7): what waits on the player on top (reminders and the invites
+ * waiting on their answer), then the pair invites still in play with what can be done about them,
+ * then the notices, the new ones first.
  */
 export function InboxDialog({
+  reminders,
   waiting,
   active,
   freshKeys,
   leaveInviterIds,
-  roundResult,
-  roundResultUnread,
-  onOpenRoundResult,
+  notices,
+  isUnread,
+  onReminder,
+  onNotice,
   onClose,
 }: {
+  reminders: readonly ReminderItem[];
   waiting: readonly InviteEntry[];
   active: readonly InviteEntry[];
   /** The invites whose answer this device has not seen yet. */
   freshKeys: ReadonlySet<string>;
   leaveInviterIds: readonly PlayerId[];
-  roundResult: RoundResultDoc | null;
-  roundResultUnread: boolean;
-  onOpenRoundResult: () => void;
+  notices: readonly NoticeItem[];
+  isUnread: (notice: NoticeItem) => boolean;
+  onReminder: (reminder: ReminderItem) => void;
+  onNotice: (notice: NoticeItem) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const notices =
-    roundResult !== null
-      ? [
-          {
-            key: 'round',
-            unread: roundResultUnread,
-            row: (
-              <NoticeRow
-                key="round"
-                title={t('results.title', { day: roundResult.day })}
-                detail={summarizeRoundResult(roundResult, t)}
-                trailing={
-                  <CoinAmount
-                    amount={roundResult.coinsAfter - roundResult.coinsBefore}
-                    signed
-                    className="shrink-0 text-sm"
-                  />
-                }
-                unread={roundResultUnread}
-                onOpen={onOpenRoundResult}
-              />
-            ),
-          },
-        ]
-      : [];
-  const fresh = notices.filter((notice) => notice.unread);
-  const earlier = notices.filter((notice) => !notice.unread);
-  const empty = waiting.length === 0 && active.length === 0 && notices.length === 0;
+  const fresh = notices.filter(isUnread);
+  const earlier = notices.filter((notice) => !isUnread(notice));
+  const empty =
+    reminders.length === 0 && waiting.length === 0 && active.length === 0 && notices.length === 0;
+  const rows = (list: readonly NoticeItem[]) =>
+    list.map((notice) => (
+      <NoticeRow
+        key={notice.key}
+        item={notice}
+        unread={isUnread(notice)}
+        {...(notice.opens !== null ? { onOpen: () => onNotice(notice) } : {})}
+      />
+    ));
 
   return (
     <Dialog open onClose={onClose} title={t('inbox.title')}>
@@ -71,9 +60,16 @@ export function InboxDialog({
         <p className="text-sm text-content-muted">{t('inbox.empty')}</p>
       ) : (
         <div className="flex flex-col gap-5">
-          {waiting.length > 0 && (
+          {reminders.length + waiting.length > 0 && (
             <section className="flex flex-col gap-2">
               <SectionLabel as="h3">{t('inbox.waiting')}</SectionLabel>
+              {reminders.map((reminder) => (
+                <ReminderCard
+                  key={reminder.key}
+                  item={reminder}
+                  onAct={() => onReminder(reminder)}
+                />
+              ))}
               {waiting.map((entry) => (
                 <InviteCard key={entry.key} entry={entry} leaveInviterIds={leaveInviterIds} />
               ))}
@@ -97,7 +93,7 @@ export function InboxDialog({
               <SectionLabel as="h3" className="mb-1">
                 {t('inbox.fresh')}
               </SectionLabel>
-              {fresh.map((notice) => notice.row)}
+              {rows(fresh)}
             </section>
           )}
           {earlier.length > 0 && (
@@ -105,7 +101,7 @@ export function InboxDialog({
               <SectionLabel as="h3" className="mb-1">
                 {t('inbox.earlier')}
               </SectionLabel>
-              {earlier.map((notice) => notice.row)}
+              {rows(earlier)}
             </section>
           )}
         </div>

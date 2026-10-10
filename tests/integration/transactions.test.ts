@@ -17,11 +17,13 @@ import { acceptPairPick } from '../../src/data/transactions/acceptPairPick';
 import { adjustCoins } from '../../src/data/transactions/adjustCoins';
 import { approvePlayer } from '../../src/data/transactions/approvePlayer';
 import { bidReward } from '../../src/data/transactions/bidReward';
+import { cancelPairPick } from '../../src/data/transactions/cancelPairPick';
 import { cancelReservation } from '../../src/data/transactions/cancelReservation';
 import { claimPlayer } from '../../src/data/transactions/claimPlayer';
 import { declinePairPick } from '../../src/data/transactions/declinePairPick';
 import { initiatePairPick } from '../../src/data/transactions/initiatePairPick';
 import { joinTurnus } from '../../src/data/transactions/joinTurnus';
+import { leavePairTask } from '../../src/data/transactions/leavePairTask';
 import { pickTaskNow } from '../../src/data/transactions/pickTaskNow';
 import { reserveTask } from '../../src/data/transactions/reserveTask';
 import { respondToInvite } from '../../src/data/transactions/respondToInvite';
@@ -203,6 +205,30 @@ const readCollection = async (suffix: string): Promise<Record<string, unknown>[]
   return rows;
 };
 
+/** The notices in a player's inbox, each checked for its server stamp and shown without it. */
+const noticesOf = async (playerId: string): Promise<Record<string, unknown>[]> =>
+  (await readCollection(`players/${playerId}/notices`)).map(({ createdAt, ...rest }) => {
+    expect(createdAt).toBeInstanceOf(Timestamp);
+    return rest;
+  });
+
+/** What a notice about a pair holds, for the fixtures' round 1. */
+const notice = (
+  kind: string,
+  round: string,
+  from: string,
+  fromName: string,
+  taskId: string,
+): Record<string, unknown> => ({
+  kind,
+  round,
+  fromPlayerId: from,
+  fromName,
+  taskId,
+  taskName: L(taskId),
+  day: 1,
+});
+
 describe('joinTurnus', () => {
   it('joins with the correct player code and writes member + role', async () => {
     const result = await joinTurnus(asDb('newbie'), T, 'newbie', 'PLAY01');
@@ -324,6 +350,8 @@ describe('respondToInvite', () => {
     const counts = await read('reservationCounts/2');
     expect(counts?.counts).toMatchObject({ t3: 0, t2: 1 });
     expect(counts?.players).toMatchObject({ free: false, p1: true, p2: true });
+    expect(await noticesOf('free')).toEqual([notice('pairCancelled', 'next', 'p1', 'A', 't3')]);
+    expect(await noticesOf('p2')).toEqual([]);
   });
 });
 
@@ -350,6 +378,19 @@ describe('a pair is cancelled for both', () => {
     const counts = await read('reservationCounts/2');
     expect(counts?.counts).toMatchObject({ t2: 0 });
     expect(counts?.players).toMatchObject({ p1: false, p2: false });
+    expect(await noticesOf('p2')).toEqual([notice('pairCancelled', 'next', 'p1', 'A', 't2')]);
+  });
+
+  it('tells a pending invitee when the initiator withdraws the invite', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(
+        doc(ctx.firestore(), `turnuses/${T}/reservations/p1`),
+        pairReservation('p1', 't2', 'p2'),
+      ),
+    );
+    const result = await cancelReservation(asDb('alice'), T, 'p1', PlayerId('p1'));
+    expect(result.ok).toBe(true);
+    expect(await noticesOf('p2')).toEqual([notice('inviteWithdrawn', 'next', 'p1', 'A', 't2')]);
   });
 
   it('refuses an invitee who has not accepted', async () => {
@@ -373,6 +414,7 @@ describe('a pair is cancelled for both', () => {
     const counts = await read('reservationCounts/2');
     expect(counts?.counts).toMatchObject({ t2: 0, t3: 1 });
     expect(counts?.players).toMatchObject({ p1: true, p2: false });
+    expect(await noticesOf('p2')).toEqual([notice('pairCancelled', 'next', 'p1', 'A', 't2')]);
   });
 
   it('takes the pair from the partner when the initiator replaces it', async () => {
@@ -393,6 +435,7 @@ describe('a pair is cancelled for both', () => {
     const counts = await read('reservationCounts/2');
     expect(counts?.counts).toMatchObject({ t2: 0, t3: 1 });
     expect(counts?.players).toMatchObject({ p1: true, p2: false });
+    expect(await noticesOf('p2')).toEqual([notice('pairCancelled', 'next', 'p1', 'A', 't2')]);
   });
 
   // p1 (alice) and p2 do pair task tp together in the current round.
@@ -432,6 +475,7 @@ describe('a pair is cancelled for both', () => {
     expect((await read('players/p1'))?.activeTask).toMatchObject({ taskId: 't3' });
     expect((await read('players/p2'))?.activeTask).toBeNull();
     expect((await read('players/p2'))?.needsPick).toBe(true);
+    expect(await noticesOf('p2')).toEqual([notice('partnerLeft', 'current', 'p1', 'A', 'tp')]);
   });
 
   it('releases the old partner when a member joins another same-round pair', async () => {
@@ -457,6 +501,83 @@ describe('a pair is cancelled for both', () => {
       partnerIds: ['p1'],
     });
     expect((await read('players/p2'))?.activeTask).toBeNull();
+    expect(await noticesOf('p2')).toEqual([notice('partnerLeft', 'current', 'p1', 'A', 'tp')]);
+  });
+
+  // The invitee's acceptance moves the initiator off their old pair, so it is the invitee's commit
+  // that tells the initiator's old partner, in the initiator's name.
+  it('tells the old partner of an initiator whom the acceptance moves', async () => {
+    await seedPairToday();
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      const merge = (suffix: string, data: Record<string, unknown>): Promise<void> =>
+        setDoc(doc(db, `turnuses/${T}/${suffix}`), data, { merge: true });
+      await merge('players/p1', { activeTask: null, needsPick: true });
+      await merge('players/free', { activeTask: pairTaskWith('tp', 'p2', 'B'), needsPick: false });
+      await merge('players/p2', { activeTask: pairTaskWith('tp', 'free', 'Free') });
+      await merge('taskClaims/1_tq', {
+        day: 1,
+        taskId: 'tq',
+        playerId: 'free',
+        invitee: 'p1',
+        accepted: false,
+        createdAt: Timestamp.now(),
+      });
+    });
+    const result = await acceptPairPick(asDb('alice'), T, 'tq', PlayerId('p1'));
+    expect(result.ok).toBe(true);
+    expect((await read('players/p2'))?.activeTask).toBeNull();
+    expect(await noticesOf('p2')).toEqual([notice('partnerLeft', 'current', 'free', 'Free', 'tp')]);
+  });
+
+  it('lets a member call off the pair task for both, and tells the partner', async () => {
+    await seedPairToday();
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `turnuses/${T}/taskClaims/1_tp`), {
+        day: 1,
+        taskId: 'tp',
+        playerId: 'p2',
+        invitee: 'p1',
+        accepted: true,
+        createdAt: Timestamp.now(),
+      }),
+    );
+    const result = await leavePairTask(asDb('alice'), T, PlayerId('p1'));
+    expect(result.ok).toBe(true);
+    for (const id of ['p1', 'p2']) {
+      expect(await read(`players/${id}`)).toMatchObject({ activeTask: null, needsPick: true });
+    }
+    expect(await read('taskClaims/1_tp')).toBeUndefined();
+    expect(await noticesOf('p2')).toEqual([notice('partnerLeft', 'current', 'p1', 'A', 'tp')]);
+  });
+
+  it('refuses to call off the pair task while switching is off', async () => {
+    await seedPairToday();
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `turnuses/${T}`), { allowTaskSwitch: false }, { merge: true }),
+    );
+    const result = await leavePairTask(asDb('alice'), T, PlayerId('p1'));
+    expect(result).toEqual({ ok: false, error: { code: 'TASK_SWITCH_DISABLED' } });
+    expect((await read('players/p2'))?.activeTask).toMatchObject({ taskId: 'tp' });
+  });
+
+  it('tells the invitee when the initiator withdraws a same-round pick', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `turnuses/${T}/taskClaims/1_t3`), {
+        day: 1,
+        taskId: 't3',
+        playerId: 'p1',
+        invitee: 'p2',
+        accepted: false,
+        createdAt: Timestamp.now(),
+      }),
+    );
+    const result = await cancelPairPick(asDb('alice'), T, 't3', 1, PlayerId('p1'));
+    expect(result.ok).toBe(true);
+    expect(await read('taskClaims/1_t3')).toBeUndefined();
+    expect(await noticesOf('p2')).toEqual([
+      { ...notice('inviteWithdrawn', 'current', 'p1', 'A', 't3'), taskName: L('Task 3') },
+    ]);
   });
 });
 

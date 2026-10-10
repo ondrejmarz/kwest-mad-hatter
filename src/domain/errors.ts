@@ -23,6 +23,7 @@ export type DomainError =
   | { readonly code: 'PARTNER_REQUIRED' }
   | { readonly code: 'PARTNER_IS_SELF' }
   | { readonly code: 'NOT_RESERVATION_MEMBER' }
+  | { readonly code: 'NOT_IN_PAIR' }
   | { readonly code: 'PLAYER_NOT_APPROVED' }
   | { readonly code: 'PLAYER_ALREADY_CLAIMED' }
   | { readonly code: 'INVALID_CODE' }

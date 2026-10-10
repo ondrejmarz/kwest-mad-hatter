@@ -376,6 +376,131 @@ describe('leaving a pair task releases the partner', () => {
   });
 });
 
+describe('notices about a pair', () => {
+  const pairNotice = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+    kind: 'inviteWithdrawn',
+    round: 'next',
+    fromPlayerId: 'p1',
+    fromName: 'Alice',
+    taskId: 't1',
+    taskName: { cs: 'T', en: '', de: '' },
+    day: 1,
+    createdAt: serverTimestamp(),
+    ...over,
+  });
+  const inbox = (db: ReturnType<typeof authed>, pid: string) =>
+    doc(collection(db, path(`players/${pid}/notices`)));
+  const pairTask = (taskId: string, partnerId: string): Record<string, unknown> => ({
+    taskId,
+    name: { cs: 'P', en: '', de: '' },
+    description: { cs: '', en: '', de: '' },
+    difficulty: 1,
+    coinReward: 150,
+    partnerIds: [partnerId],
+    partnerNames: ['X'],
+  });
+  const seedPairTask = (): Promise<void> =>
+    env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await updateDoc(doc(db, path('players/p1')), { activeTask: pairTask('pr', 'p2') });
+      await updateDoc(doc(db, path('players/p2')), { activeTask: pairTask('pr', 'p1') });
+    });
+
+  it('lets the initiator tell the invitee in the commit that withdraws the invite', async () => {
+    const db = authed('alice');
+    const batch = writeBatch(db);
+    batch.delete(doc(db, path('reservations/p1')));
+    batch.set(inbox(db, 'p2'), pairNotice());
+    await assertSucceeds(batch.commit());
+  });
+
+  it('refuses a notice without the change it tells about', async () => {
+    await assertFails(setDoc(inbox(authed('alice'), 'p2'), pairNotice()));
+  });
+
+  it("refuses a notice under someone else's name, or from outside the pair", async () => {
+    const db = authed('alice');
+    const forged = writeBatch(db);
+    forged.delete(doc(db, path('reservations/p1')));
+    forged.set(inbox(db, 'p2'), pairNotice({ fromName: 'Bob' }));
+    await assertFails(forged.commit());
+    await assertFails(
+      setDoc(inbox(authed('carol'), 'p2'), pairNotice({ fromPlayerId: 'p4', fromName: 'Carol' })),
+    );
+  });
+
+  it('lets only the player and admins read their notices, and the player clear them', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), path('players/p2/notices/n1')), pairNotice()),
+    );
+    await assertSucceeds(getDoc(doc(authed('bob'), path('players/p2/notices/n1'))));
+    await assertSucceeds(getDoc(doc(authed('admin'), path('players/p2/notices/n1'))));
+    await assertFails(getDoc(doc(authed('alice'), path('players/p2/notices/n1'))));
+    await assertFails(
+      updateDoc(doc(authed('bob'), path('players/p2/notices/n1')), { fromName: 'X' }),
+    );
+    await assertSucceeds(deleteDoc(doc(authed('bob'), path('players/p2/notices/n1'))));
+  });
+
+  it('lets a partner leaving the pair task tell the one it leaves behind', async () => {
+    await seedPairTask();
+    const db = authed('alice');
+    const left = pairNotice({ kind: 'partnerLeft', round: 'current', taskId: 'pr' });
+    const batch = writeBatch(db);
+    batch.update(doc(db, path('players/p1')), {
+      activeTask: { ...pairTask('t1', 'p2'), partnerIds: [], partnerNames: [] },
+      needsPick: false,
+    });
+    batch.update(doc(db, path('players/p2')), { activeTask: null, needsPick: true });
+    batch.set(inbox(db, 'p2'), left);
+    await assertSucceeds(batch.commit());
+    await assertFails(setDoc(inbox(authed('carol'), 'p1'), left));
+  });
+
+  it('lets a member call off the pair task for both, never leaving the partner on it', async () => {
+    await seedPairTask();
+    const db = authed('alice');
+    await assertFails(
+      updateDoc(doc(db, path('players/p1')), { activeTask: null, needsPick: true }),
+    );
+    const batch = writeBatch(db);
+    batch.update(doc(db, path('players/p1')), { activeTask: null, needsPick: true });
+    batch.update(doc(db, path('players/p2')), { activeTask: null, needsPick: true });
+    await assertSucceeds(batch.commit());
+  });
+
+  it('refuses to call off a pair task while switching tasks is off', async () => {
+    await seedPairTask();
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), `turnuses/${T}`), { allowTaskSwitch: false }),
+    );
+    const db = authed('alice');
+    const batch = writeBatch(db);
+    batch.update(doc(db, path('players/p1')), { activeTask: null, needsPick: true });
+    batch.update(doc(db, path('players/p2')), { activeTask: null, needsPick: true });
+    await assertFails(batch.commit());
+  });
+
+  it('lets the initiator tell the invitee of a same-round pick withdrawn before the answer', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), path('taskClaims/1_t1')), {
+        day: 1,
+        taskId: 't1',
+        playerId: 'p1',
+        invitee: 'p2',
+        accepted: false,
+      }),
+    );
+    const db = authed('alice');
+    const withdrawn = pairNotice({ round: 'current' });
+    await assertFails(setDoc(inbox(db, 'p2'), withdrawn));
+    const batch = writeBatch(db);
+    batch.delete(doc(db, path('taskClaims/1_t1')));
+    batch.set(inbox(db, 'p2'), withdrawn);
+    await assertSucceeds(batch.commit());
+  });
+});
+
 describe('reward bids are secret', () => {
   const bid = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
     playerId: 'p1',

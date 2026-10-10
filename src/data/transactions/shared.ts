@@ -1,9 +1,22 @@
-import { type Firestore, increment, type Transaction } from 'firebase/firestore';
+import {
+  doc,
+  type Firestore,
+  increment,
+  serverTimestamp,
+  type Transaction,
+} from 'firebase/firestore';
 
+import type { PairNotice } from '../../domain/pairNotice';
 import { reservationMembers } from '../../domain/reservation';
 import type { Player, Reservation } from '../../domain/types';
 import { invariant } from '../../lib/invariant';
-import { playerDoc, reservationCountsDoc, reservationDoc, turnusDoc } from '../paths';
+import {
+  playerDoc,
+  playerNoticesCol,
+  reservationCountsDoc,
+  reservationDoc,
+  turnusDoc,
+} from '../paths';
 import { parsePlayer } from '../schemas/player';
 import { parseTurnus, type Turnus } from '../schemas/turnus';
 
@@ -38,6 +51,21 @@ export async function readPlayerOrNull(
   if (playerId === null) return null;
   const snap = await tx.get(playerDoc(db, t, playerId));
   return snap.exists() ? parsePlayer(snap.id, snap.data() ?? {}) : null;
+}
+
+/**
+ * Writes each notice into its recipient's inbox (spec 7), in the commit that ends their pair: the
+ * rules accept one only alongside that very change. Writes only: call it after every read.
+ */
+export function writeNotices(
+  tx: Transaction,
+  db: Firestore,
+  t: string,
+  notices: readonly PairNotice[],
+): void {
+  for (const { to, ...notice } of notices) {
+    tx.set(doc(playerNoticesCol(db, t, to)), { ...notice, createdAt: serverTimestamp() });
+  }
 }
 
 /**

@@ -12,8 +12,8 @@ others. One admin action per evening ("day evaluation") settles the day and adva
 No backend, no Cloud Functions. Firestore (+ Anonymous Auth) is the single source of truth;
 all authorization lives in Firestore Security Rules. Designed to fit the free tier.
 
-The app is in real use. The one active build is the notification rework ("In progress" below);
-remaining ideas live in "Not yet built" and as GitHub issues; the durable design lives in this file.
+The app is in real use. Remaining ideas live in "Not yet built" and as GitHub issues; the durable
+design lives in this file.
 
 ## Commands
 
@@ -122,8 +122,16 @@ Hard rules:
   round, a member switching away from a pair task (`pickTaskNow`, or joining another pair via
   `acceptPairPick`) clears the partner's `activeTask` too: `ActiveTask.partnerIds` (defaulted `[]`
   for old docs) names the partner, domain `partnerToRelease` decides, and the
-  `releasesAbandonedPair` rule allows clearing a task only when its single partner no longer holds
-  it after the write. Groups of 3+ are not cascaded.
+  `releasesAbandonedPair` rule allows clearing someone else's task only when its single partner no
+  longer holds it after the write. An accepted current-round pair can also be called off for both
+  from its inbox card (`leavePairTask`): both lose the task and need a pick again, its claim is
+  released, and the rules let a member clear their own pair task only in that same commit and only
+  while switching is allowed (`leavesPairTask`; before, two members clearing each other slipped past
+  the switch setting). Whoever is left behind hears about it: the commit that ends a pair writes a
+  `PairNotice` (domain `pairNotice`: `pairCancelled`, `inviteWithdrawn`, `partnerLeft`) into their
+  `players/{pid}/notices`, and the rules accept such a write only alongside the very change it
+  reports (the reservation gone or replaced, the pending pick deleted, the partner's task cleared)
+  and under the sender's real name. Groups of 3+ are not cascaded.
 - **Task types are synthetic categories.** The three types (solo/pair/group, derived from the
   size interval by `lib/group.taskType`) double as reserved category keys
   `@type:{solo,pair,group}` (`TYPE_KEYS`). The admin's open-day set
@@ -259,18 +267,22 @@ Hard rules:
   tick, so a tick never survives into another round or onto a task the player switched to), so a
   closed dialog or a killed app resumes where it stopped.
 - **Inbox** (`features/inbox`): a bell right of the Exit button opens "Oznámení", a dialog with
-  "Čeká na tebe" (pair invites waiting on the player's answer), "Pozvánky" (the player's other
-  invites while they last: sent ones with the partner's answer, accepted ones; an invite the player
-  declined drops out), then the notices, "Nové" and "Dříve" (for now only the last round's results).
-  Pure `inviteEntries` builds the invites from the own reservation, the received ones and the
-  current round's claims, both kinds and both sides. The `Badge` on the bell counts the waiting
-  invites, partner answers not yet seen here and an unseen round result. A new waiting invite
-  pops up once (`InvitePopup`), only after the round results had their turn and never over another
-  dialog. Read answers and popped invites are kept per device, group and character
-  (`kwest.inbox.read.*`, `kwest.inbox.popped.*`, pruned to what is live); closing the inbox marks
-  what it showed. While the round is locked the cards hide their actions and say why. An accepted
-  current-round pair has no cancel: whoever takes another task ends it for both (as before). There
-  are no cards above the screens any more, and the Profil card for the round results is gone.
+  "Čeká na tebe" (reminders: no task in the current round, no reservation while the next round's
+  categories are open, and for admins the characters awaiting approval; then the pair invites
+  waiting on the player's answer), "Pozvánky" (the player's other invites while they last: sent ones
+  with the partner's answer, accepted ones, each with its cancel; one the player declined drops
+  out), then the notices, "Nové" and "Dříve": the pair notices from the DB, the organizer's coin
+  adjustments (`adjust` entries of the player's ledger), the categories opened for the next round,
+  the bids aiming a punishment at the player (the public `punishTargetCounts`, a count only) and
+  the last round's results. Notices from the current and the previous round stay. Pure
+  `inviteEntries`, `reminderItems` and `noticeItems` build it all; `useInboxModel` feeds them. The
+  `Badge` on the bell counts the reminders, the waiting invites, partner answers not yet seen here
+  and unread notices. A new waiting invite pops up once (`InvitePopup`), only after the round
+  results had their turn and never over another dialog; nothing else pops up. Read state and
+  popped invites are kept per device, group and character (`kwest.inbox.read.*`,
+  `kwest.inbox.popped.*`, pruned to what is live once everything has loaded); closing the inbox
+  marks what it showed, the round results keep their own seen state. While the round is locked the
+  cards hide their actions and say why. There are no cards above the screens any more.
 - **Rules tab on the entry shell only.** The Pravidla tab (`features/rules`, `/enter/rules`) sits
   on the pre-group entry screen; a player in a group reaches it by leaving, and re-entering needs
   no code. The text is generic and never shows a group's own settings. Each rule is one line; a
@@ -319,25 +331,6 @@ Hard rules:
 - **Subscription race:** per-turnus listeners can attach before the just-joined `members/{uid}`
   is visible to rules → permission-denied, which Firestore never retries. Subscriptions are
   gated on confirmed membership and wrapped in `withRetry` for transient denials.
-
-## In progress: notifications (agreed 2026-10-09)
-
-Built in phases, one per session: (1) round-result data, (2) the player's round-result dialog (with
-the new evaluation order), (3) the evaluation wizard and (4) the inbox are **done**; (5) the other
-notices remain. What phase 5 adds, as agreed with the user, all as notices in the inbox (they don't
-pop up; reminders sit in "Čeká na tebe"):
-
-- the organizer adjusted your coins;
-- your pair was cancelled or your partner left the pair task: the transaction that does it writes a
-  notice into the partner's inbox in the DB, read on their next open; needs a rules branch allowing
-  exactly that write;
-- no task in the current round, or no reservation while the next round's categories are open
-  (active reminders);
-- categories opened for the next round;
-- characters awaiting approval (admins only);
-- someone picked you as a punishment target (from the public `punishTargetCounts`).
-
-Not wanted: an "evaluation in progress" notice, organizer messages, challenges, achievements.
 
 ## Not yet built (backlog)
 

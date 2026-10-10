@@ -130,6 +130,8 @@ Když se po vyhodnocení zůstatek liší, zastav se a zjisti proč. Další kol
   - S admin kódem se čtvrtá záložka změní na **Profil+** a na ní přibudou **Zamknout kolo**,
     **Výběr kategorií úkolů**, **Import z tabulky**, **Nastavení turnusu** a **Odhlásit z admina**.
     Na Úkolech a Odměnách se objeví **+**, u čekajících postav **Zamítnout** / **Schválit**.
+  - Na zvonečku vlevo nahoře je číslo. Pod ním v „Čeká na tebe“ stojí „Čekají na schválení: Adam,
+    Bára, Cyril, Omyl“ s **Přejít na Hráče**.
   - A a B mají dál jen **Profil** a nic z toho nevidí.
 - [ ] **3.2** · C — **Nastavení turnusu**. Musí to být **před** schválením hráčů, protože
       počáteční mince se připisují v okamžiku schválení.
@@ -139,10 +141,12 @@ Když se po vyhodnocení zůstatek liší, zastav se a zjisti proč. Další kol
   - Po znovuotevření jsou hodnoty uložené.
 - [ ] **3.3** · C — **Schválit** Adama, Báru a Cyrila, **Zamítnout** Omyl.
   - Všichni: Omyl zmizel. Tři karty mají **100** mincí a chipy „Nemá úkol“ a „Nemá rezervaci“.
+  - C: připomínka „Čekají na schválení“ pod zvonečkem zmizela.
 - [ ] **3.4** · A — Ťukni na Adama.
   - Text „Zadej PIN a přihlas se jako Adam…“. PIN `9999` ukáže „Špatný PIN.“
   - `1111` → **Přihlásit se**: Adam je nahoře, zvýrazněný a s chipem „Ty“, ale jen na A.
   - B si stejně vezme Báru (2222) a C Cyrila (3333).
+  - Každý má na zvonečku 1: „Nemáš úkol na probíhající kolo“ s **Vybrat úkol**, které otevře Úkoly.
   - **Profil**: karta postavy, Statistiky samé nuly, Historie „Zatím žádné transakce.“, „Tvoje
     rezervace na příští kolo“ je „Zatím žádná“.
 - [ ] **3.5** · C — Ťukni na Báru a přihlas se PINem 2222.
@@ -206,8 +210,9 @@ nenahradí další vyhodnocení.
 
 Pozvánky do dvojic jsou taky pod zvonečkem. Nová pozvánka pozvanému jednou sama vyskočí, ale až po
 výsledcích kola a nikdy přes jiný otevřený dialog. Zavřená bez odpovědi čeká v „Čeká na tebe“,
-ostatní pozvánky, dokud platí, jsou v „Pozvánky“. Číslo na zvonečku počítá, co čeká na odpověď a co
-je nového.
+ostatní pozvánky, dokud platí, jsou v „Pozvánky“. Pod zvonečkem jsou i připomínky (bez úkolu, bez
+rezervace, postavy ke schválení) a zprávy (zrušená dvojice, úprava mincí, otevřené kategorie, terč).
+Ty už samy nevyskakují. Číslo na zvonečku počítá, co čeká na odpověď a co je nového.
 
 ## Kolo 1 — úkol na probíhající kolo, rezervace na příští
 
@@ -215,11 +220,15 @@ je nového.
   - Obě kolonky nabízejí Jednotlivci, Dvojice, Skupiny, Hlava, Pohyb, Spolupráce, Tým.
   - Kategorie pro probíhající kolo: ✓ **Jednotlivci**. Kategorie pro příští kolo: ✓ **Pohyb**.
     Zavři.
+  - Všichni mají na zvonečku 3: v „Čeká na tebe“ „Nemáš úkol na probíhající kolo“ a „Nemáš
+    rezervaci na příští kolo“, v „Nové“ „Kategorie na příští kolo jsou otevřené“ a „Pohyb“. Zavři:
+    zpráva se přesune do „Dříve“ a číslo klesne na 2.
 - [ ] **K1.2** · A — Úkoly → ✓ **Jen na probíhající kolo**.
   - Zůstanou jen úkoly pro jednotlivce (S1–S6, H1–H4), bez dvojic a skupin. Filtr pak vypni.
 - [ ] **K1.3** · A, B — Oba otevřete **S1 Dřepy**. A čte „Nevyšla ti rezervace? Vezmi si tenhle
       úkol na probíhající kolo.“ a ťukne **Vzít na probíhající kolo**.
   - A: S1 má chip „Vybraný“. Na Hráčích má Adam „Má úkol“ a kartu „Úkol“ s názvem a popisem.
+    Pod zvonečkem zmizelo „Nemáš úkol na probíhající kolo“.
   - B: tlačítko v otevřeném dialogu zmizí. Když B ťukne ve stejnou chvíli, dostane „Tenhle úkol už
     si v tomhle kole někdo vzal.“ V seznamu má S1 u B i C chip „Zabraný“.
 - [ ] **K1.4** · B — Vezmi si **S2 Běh kolem budovy** na probíhající kolo.
@@ -239,6 +248,7 @@ je nového.
   - S1: „Tenhle úkol už si měl.“
 - [ ] **K1.9** · A — **S5 Kliky** → **Rezervovat na příští kolo**.
   - A: S5 má chip „Rezervováno“. Na Profilu je „Tvoje rezervace na příští kolo: S5 Kliky“.
+    Zvoneček je bez čísla, „Nemáš rezervaci na příští kolo“ zmizelo.
   - B, C: S5 má „Má zájemce“, ale bez jména. Na Hráčích má Adam „Má rezervaci“.
 - [ ] **K1.10** · A — Otevři **S4 Schody**. Stojí tam „Nahradí tvoji rezervaci: S5 Kliky“ →
       **Rezervovat na příští kolo**.
@@ -295,12 +305,12 @@ je nového.
     modrými chipy „Pozvánka“ a „Rezervace na příští kolo“: „Cyril byl(a) pozván(a) na „P1 Tichá
     dohoda““, pod tím popis úkolu, „Čeká na odpověď“ a **Zrušit pro oba**. Zavři.
   - C: hned vyskočí „Pozvánka do dvojice“ s „Adam tě zve na úkol „P1 Tichá dohoda““, popisem,
-    **Odmítnout** a modrým **Přijmout**. Zavři ji ✕ bez odpovědi: na zvonečku je 1 a pod ním v
-    „Čeká na tebe“ stejná pozvánka.
-  - C zavře a znovu spustí aplikaci. Pozvánka už sama nevyskočí, na zvonečku je pořád 1.
+    **Odmítnout** a modrým **Přijmout**. Zavři ji ✕ bez odpovědi: pod zvonečkem v „Čeká na tebe“
+    je stejná pozvánka. Je tam i „Nemáš rezervaci na příští kolo“, kategorie jsou otevřené.
+  - C zavře a znovu spustí aplikaci. Pozvánka už sama nevyskočí, pod zvonečkem pořád čeká.
   - B z toho nevidí nic, jen „Má zájemce“ u P1.
 - [ ] **K2.4** · C — Pod zvonečkem u pozvánky **Odmítnout**.
-  - U C pozvánka zmizí a zvoneček je bez čísla. Odmítnutí se nedá vzít zpět.
+  - U C pozvánka zmizí. Odmítnutí se nedá vzít zpět.
   - A: na zvonečku je 1. Pod ním v „Pozvánky“ karta s modrou tečkou vpravo nahoře, „✗ Odmítnuto“ a
     **Zrušit rezervaci**. Po zavření „Oznámení“ tečka i číslo zmizí.
 - [ ] **K2.5** · A — Otevři P1: „Rezervováno na příští kolo“ → **Zrušit rezervaci**. Pak P1 znovu,
@@ -317,6 +327,8 @@ je nového.
 - [ ] **K2.7** · B — Pod zvonečkem na kartě pozvánky ťukni **Zrušit pro oba**.
   - Dvojice se zruší oběma: pozvánka zmizí u A i B, oba mají „Nemá rezervaci“ a na Profilu „Zatím
     žádná“. U C zmizí zájemce z P1.
+  - A: na zvonečku je v „Nové“ „Dvojice je zrušená“ a „Bára zrušil(a) dvojici na „P1 Tichá
+    dohoda“.“
 - [ ] **K2.8** · A, B — A znovu **P1** s Bárou → **Rezervovat na příští kolo**. Báře pozvánka
       zase vyskočí → **Přijmout**.
   - B otevře P1: „Rezervováno na příští kolo“, „Dvojice se zruší i tvému parťákovi.“ a **Zrušit
@@ -325,6 +337,7 @@ je nového.
       a „Dvojice se zruší i tvému parťákovi.“ → **Rezervovat na příští kolo**.
   - Kdo z dvojice si zarezervuje něco jiného, zruší ji oběma: A už nemá pozvánku pod zvonečkem, má
     „Nemá rezervaci“ a na Profilu „Zatím žádná“. B má rezervaci H1.
+  - A dostane pod zvonečkem další „Dvojice je zrušená“ od Báry.
 - [ ] **K2.10** · B, A — B otevře H1 → **Zrušit rezervaci**. A znovu **P1** s Bárou →
       **Rezervovat na příští kolo**, B v pozvánce, která vyskočí, **Přijmout**.
   - Platí zase stav z K2.6: A i B mají rezervaci P1 a „✓ Přijato“.
@@ -334,6 +347,7 @@ je nového.
   - „U změny mincí doplň poznámku.“
   - S poznámkou „Bonus za úklid“ → **Uložit**: Adam má na všech zařízeních 240. A má v Historii
     „Úprava organizátorem“, „Bonus za úklid“, +40.
+  - A: pod zvonečkem v „Nové“ „Organizátor ti upravil mince“, „Bonus za úklid“ a +40.
   - Stejně přidej Báře (260) a Cyrilovi (280).
 - [ ] **K2.13** · A — **R1 Dezert navíc**. Pole má popisek „Tvůj přihoz (min. 50)“, cena odpovídá
       úpravě z 3.11. Napiš 30 → **Přihodit**.
@@ -346,6 +360,8 @@ je nového.
   - V nabídce jsou Adam a Cyril, ne Bára. Vyber Cyrila, dej 100 → **Přihodit**.
   - Otevři R4 znovu → **Změnit přihoz** na 120.
   - C v dialogu R4 vidí „Zájemců: 1“ bez jména a bez částky.
+  - C: pod zvonečkem „Někdo si tě vybral jako terč“ a „V dražbě na tebe míří přihozy: 1. Kdo to je,
+    prozradí až vyhodnocení, a jen když vyhraje.“
 - [ ] **K2.16** · C — **R3 Výběr hudby** → 80 → **Přihodit**.
 - [ ] **K2.17** · C — **Zamknout kolo** → zaškrtni jen Adama a Báru. Cyril nesplnil.
   - Adam +100, Bára +120, Cyril −50, dole „2 splněno, 1 nesplněno, 0 bez úkolu“ → **Další**.
@@ -379,7 +395,7 @@ je nového.
 - [ ] **K3.2** · C — **P2 Zrcadlo** → parťák Adam → **Rezervovat na příští kolo**. Pozor, ne
       **Vzít na probíhající kolo**, dvojice se teď dají brát i na probíhající kolo.
   - A v pozvánce, která vyskočí, **Přijmout**. Na Profilu má A rezervaci P2 Zrcadlo.
-  - C: na zvonečku je 1, pod ním karta s tečkou a „✓ Přijato“.
+  - C: pod zvonečkem karta s tečkou a „✓ Přijato“.
 - [ ] **K3.3** · B — **P3 Tandem** (+150) → parťák Adam → **Rezervovat na příští kolo**.
   - Adamovi vyskočí pozvánka od Báry. Zavři ji ✕. Pod zvonečkem je v „Čeká na tebe“ pozvánka od
     Báry a v „Pozvánky“ ta od Cyrila s „✓ Přijato“.
@@ -387,6 +403,7 @@ je nového.
   - Hráč nemůže být ve dvou dvojicích zároveň, takže přijetím druhé se ta první zruší, a to oběma.
     Pozvánka od Cyrila u A zmizí. C už nemá pozvánku pod zvonečkem, má „Nemá rezervaci“ a na
     Profilu „Zatím žádná“.
+  - C: pod zvonečkem „Dvojice je zrušená“ a „Adam zrušil(a) dvojici na „P2 Zrcadlo“.“
   - A: Profil ukazuje rezervaci P3 Tandem. V seznamu je „Rezervováno“ u P3 a u P2 už ne.
   - C si schválně nic jiného nerezervuje.
 - [ ] **K3.5** · všichni — Přihoďte na **R2 Přednost u jídla** (min. 60): A 80, B 100, C 60.
@@ -477,8 +494,8 @@ je nového.
   - C: vyskočí „Adam tě zve na úkol „P4 Duet““ s popisem, **Odmítnout** a modrým **Přijmout**.
   - B vidí u P4 chip „Zabraný“, dokud Cyril neodpoví.
 - [ ] **K6.3** · C — **Odmítnout**.
-  - U C pozvánka zmizí. A: na zvonečku je 1, pod ním karta s tečkou a „✗ Odmítnuto“ bez tlačítek.
-    Zůstane tam do konce kola. P4 u B už „Zabraný“ nemá.
+  - U C pozvánka zmizí. A: pod zvonečkem karta s tečkou a „✗ Odmítnuto“ bez tlačítek. Zůstane
+    tam do konce kola. P4 u B už „Zabraný“ nemá.
 - [ ] **K6.4** · A — **P4 Duet** → parťák Bára → **Vzít na probíhající kolo**.
 - [ ] **K6.5** · C — Než Bára odpoví, otevři **P4 Duet**.
   - P4 má chip „Zabraný“ a dialog **Vzít na probíhající kolo** nenabízí, čekající pozvánka úkol
@@ -561,6 +578,14 @@ je nového.
   - B otevře **H4 Origami**. Pod „Chceš jiný úkol?…“ stojí „Tvůj parťák Adam tím o společný úkol
     taky přijde.“ → **Přepnout na tenhle**.
   - Bára má H4, Adam „Nemá úkol“ a P2 už u nikoho nemá „Zabraný“.
+  - A: pod zvonečkem „Společný úkol skončil“ a „Bára opustil(a) „P2 Zrcadlo“, takže ho nemáš ani
+    ty. Vyber si jiný úkol.“
+  - B znovu **P2 Zrcadlo** → parťák Adam → **Vzít na probíhající kolo**, A v pozvánce **Přijmout**.
+    Oba mají pod zvonečkem v „Pozvánky“ u P2 „✓ Přijato“ a **Zrušit pro oba**.
+  - C v nastavení odškrtne **Lze měnit probíhající úkoly**. U A je místo tlačítka „Úkol v
+    probíhajícím kole teď měnit nejde.“ C nastavení zase zaškrtne.
+  - A: **Zrušit pro oba**. Adam i Bára mají „Nemá úkol“, P2 je volný a B má pod zvonečkem
+    „Společný úkol skončil“ od Adama.
 - [ ] **Z.6** · C — Přejmenuj Báru na „Barbora“.
   - Změna se ukáže na všech zařízeních. Pak ji vrať.
 - [ ] **Z.7** · C — U **H2 Básnička** odškrtni **Aktivní** → **Uložit**.

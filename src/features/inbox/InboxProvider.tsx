@@ -1,23 +1,17 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import type { TaskId } from '../../domain/ids';
-import type { Task } from '../../domain/types';
 import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { useOpenDialogCount } from '../../ui/openDialogs';
 import { useRoundResults } from '../rounds';
-import {
-  useCatalogTasks,
-  useMyInvites,
-  useMyPlayer,
-  useMyReservation,
-  useSession,
-  useTaskClaims,
-  useTurnus,
-} from '../session';
+import { useMyPlayer, useSession } from '../session';
 
 import { InboxDialog } from './InboxDialog';
-import { acceptedInviterIds, answerKey, inviteEntries, sortInvites } from './inviteEntries';
+import { answerKey } from './inviteEntries';
 import { InvitePopup } from './InvitePopup';
+import type { NoticeItem } from './noticeItems';
+import type { ReminderItem } from './reminderItems';
+import { useInboxModel } from './useInboxModel';
 
 interface InboxValue {
   /** What waits on the player plus what is new to this device: the number on the bell. */
@@ -33,25 +27,21 @@ function keep(keys: readonly string[], live: readonly string[]): string[] {
 }
 
 /**
- * The player's inbox for the whole game shell (spec 7): the pair invites they are part of, both
- * kinds and both sides, and the last round's results. A new invite opens on its own once, as soon as
- * no other dialog is open and the round's results have had their turn; everything else waits behind
- * the bell. What this device has read and which invites it has already shown are kept per group and
- * character.
+ * The player's inbox for the whole game shell (spec 7): the reminders and pair invites waiting on
+ * them, the invites still in play, and the notices. A new invite opens on its own once, as soon as no
+ * other dialog is open and the round's results have had their turn; everything else waits behind the
+ * bell. What this device has read and which invites it has already shown are kept per group and
+ * character; the round's results keep their own seen state.
  */
 export function InboxProvider({ children }: { children: ReactNode }) {
   const { turnus } = useSession();
   const myPlayer = useMyPlayer();
-  const turnusState = useTurnus();
-  const tasksState = useCatalogTasks();
-  const invitesState = useMyInvites();
-  const mineState = useMyReservation();
-  const claimsState = useTaskClaims();
   const roundResults = useRoundResults();
   const otherDialogs = useOpenDialogCount();
+  const navigate = useNavigate();
+  const model = useInboxModel();
 
-  const myPlayerId = myPlayer?.id ?? null;
-  const scope = `${turnus?.id ?? ''}.${myPlayerId ?? ''}`;
+  const scope = `${turnus?.id ?? ''}.${myPlayer?.id ?? ''}`;
   const [readKeys, setReadKeys] = usePersistentState<readonly string[]>(
     `kwest.inbox.read.${scope}`,
     [],
@@ -63,43 +53,25 @@ export function InboxProvider({ children }: { children: ReactNode }) {
   const [inboxOpen, setInboxOpen] = useState(false);
   const [popupKey, setPopupKey] = useState<string | null>(null);
 
-  const currentDay =
-    turnusState.status === 'ready' && turnusState.data !== null
-      ? turnusState.data.currentDay
-      : null;
-  const loaded =
-    invitesState.status === 'ready' &&
-    mineState.status === 'ready' &&
-    claimsState.status === 'ready';
-  const entries = useMemo(() => {
-    if (myPlayerId === null || currentDay === null) return [];
-    if (invitesState.status !== 'ready' || mineState.status !== 'ready') return [];
-    if (claimsState.status !== 'ready') return [];
-    const tasksById = new Map<TaskId, Task>(
-      tasksState.status === 'ready' ? tasksState.data.map((task) => [task.id, task]) : [],
-    );
-    return inviteEntries({
-      myPlayerId,
-      currentDay,
-      mine: mineState.data,
-      received: invitesState.data,
-      claims: claimsState.data,
-      tasksById,
-    });
-  }, [myPlayerId, currentDay, invitesState, mineState, claimsState, tasksState]);
-
-  const { waiting, active } = sortInvites(entries);
+  const { entries, waiting, active, reminders, notices, answerKeys, loaded } = model;
   const waitingKeys = waiting.map((entry) => entry.key);
-  const answerKeys = active.flatMap((entry) => answerKey(entry) ?? []);
   // A partner's answer to the player's own invite is news until this device has shown it.
   const answeredAnew = active.filter((entry) => {
     const key = answerKey(entry);
     return key !== null && !readKeys.includes(key);
   });
-  const unreadAnswers = answeredAnew.flatMap((entry) => answerKey(entry) ?? []);
   const freshKeys = new Set(answeredAnew.map((entry) => entry.key));
-  const leaveInviterIds = acceptedInviterIds(entries);
-  const count = waiting.length + unreadAnswers.length + (roundResults.pending ? 1 : 0);
+  // The round's results count as read once seen; every other notice once the inbox has shown it.
+  const isUnread = (notice: NoticeItem): boolean =>
+    notice.opens === 'results' ? roundResults.pending : !readKeys.includes(notice.key);
+  const deviceNoticeKeys = notices
+    .filter((notice) => notice.opens !== 'results')
+    .map((notice) => notice.key);
+  const count =
+    reminders.length +
+    waiting.length +
+    answeredAnew.length +
+    notices.filter((notice) => isUnread(notice)).length;
 
   // A new invite opens once on its own, after the round's results and never over another dialog. One
   // whose sender called it off while it was open just closes.
@@ -126,16 +98,23 @@ export function InboxProvider({ children }: { children: ReactNode }) {
   };
 
   const openInbox = useCallback(() => setInboxOpen(true), []);
-  // Whatever the inbox showed counts as seen: the answers are read, and no waiting invite pops up.
+  // Whatever the inbox showed counts as seen: answers and notices are read, and no waiting invite
+  // pops up any more.
   const closeInbox = (): void => {
     setInboxOpen(false);
     if (!loaded) return;
-    setReadKeys(keep([...readKeys, ...unreadAnswers], answerKeys));
+    const live = [...answerKeys, ...deviceNoticeKeys];
+    setReadKeys(keep([...readKeys, ...live], live));
     setPoppedKeys(keep([...poppedKeys, ...waitingKeys], waitingKeys));
   };
-  const openRoundResult = (): void => {
+  const openNotice = (notice: NoticeItem): void => {
     closeInbox();
-    roundResults.open();
+    if (notice.opens === 'results') roundResults.open();
+    else if (notice.opens === 'tasks') void navigate('/tasks');
+  };
+  const followReminder = (reminder: ReminderItem): void => {
+    closeInbox();
+    void navigate(reminder.action.to);
   };
 
   const value = useMemo<InboxValue>(() => ({ count, openInbox }), [count, openInbox]);
@@ -145,18 +124,20 @@ export function InboxProvider({ children }: { children: ReactNode }) {
       {children}
       {inboxOpen && (
         <InboxDialog
+          reminders={reminders}
           waiting={waiting}
           active={active}
           freshKeys={freshKeys}
-          leaveInviterIds={leaveInviterIds}
-          roundResult={roundResults.result}
-          roundResultUnread={roundResults.pending}
-          onOpenRoundResult={openRoundResult}
+          leaveInviterIds={model.leaveInviterIds}
+          notices={notices}
+          isUnread={isUnread}
+          onReminder={followReminder}
+          onNotice={openNotice}
           onClose={closeInbox}
         />
       )}
       {popup !== null && !inboxOpen && (
-        <InvitePopup entry={popup} leaveInviterIds={leaveInviterIds} onClose={closePopup} />
+        <InvitePopup entry={popup} leaveInviterIds={model.leaveInviterIds} onClose={closePopup} />
       )}
     </InboxContext.Provider>
   );

@@ -45,6 +45,9 @@ export const playerLedgerCol = (db: Firestore, t: string, playerId: string) =>
 // A player's account of one evaluated round (spec 6), keyed by that round; written by day evaluation.
 export const playerRoundResultDoc = (db: Firestore, t: string, playerId: string, day: number) =>
   doc(db, 'turnuses', t, 'players', playerId, 'roundResults', String(day));
+// What the other side of a pair left behind tells the player (spec 7); written by that side's commit.
+export const playerNoticesCol = (db: Firestore, t: string, playerId: string) =>
+  collection(db, 'turnuses', t, 'players', playerId, 'notices');
 export const tasksCol = (db: Firestore, t: string) => collection(db, 'turnuses', t, 'tasks');
 export const taskDoc = (db: Firestore, t: string, taskId: string) =>
   doc(db, 'turnuses', t, 'tasks', taskId);

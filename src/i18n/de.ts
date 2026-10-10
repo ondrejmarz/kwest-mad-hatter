@@ -250,7 +250,26 @@ export const de: Dictionary = {
     earlier: 'Früher',
     empty: 'Noch nichts da. Hier erscheinen Einladungen zu Paaren und Rundenergebnisse.',
     inviteTitle: 'Einladung zum Paar',
-    pairTodayNote: 'Wer von euch eine andere Aufgabe nimmt, löst das Paar für beide auf.',
+    coinsAdjusted: 'Der Organisator hat deine Münzen angepasst',
+    pairCancelled: 'Paar aufgelöst',
+    pairCancelledText: '{name} hat das Paar für „{task}“ aufgelöst.',
+    inviteWithdrawn: 'Einladung zurückgezogen',
+    inviteWithdrawnText: '{name} hat die Einladung zu „{task}“ zurückgezogen.',
+    partnerLeft: 'Eure gemeinsame Aufgabe ist vorbei',
+    partnerLeftText:
+      '{name} hat „{task}“ verlassen, also hast du sie auch nicht mehr. Wähle eine andere Aufgabe.',
+    categoriesOpened: 'Die Kategorien für die nächste Runde sind offen',
+    targeted: 'Jemand hat dich als Ziel gewählt',
+    targetedText:
+      'Gebote in der Auktion, die auf dich zielen: {count}. Wer es ist, verrät erst der Rundenabschluss, und nur wenn das Gebot gewinnt.',
+    noTask: 'Du hast keine Aufgabe für die laufende Runde',
+    noTaskText: 'Ohne Aufgabe zahlst du beim Rundenabschluss eine Strafe.',
+    pickTask: 'Aufgabe wählen',
+    noReservation: 'Du hast keine Reservierung für die nächste Runde',
+    noReservationText: 'Die Kategorien für die nächste Runde sind offen.',
+    reserve: 'Reservieren',
+    approvals: 'Warten auf Freigabe: {names}',
+    approvalsText: 'Freigeben oder ablehnen kannst du sie im Tab Spieler.',
   },
   rewards: {
     forms: {

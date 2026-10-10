@@ -2,6 +2,7 @@ import { expectTypeOf, it } from 'vitest';
 import type { z } from 'zod';
 
 import type { LedgerEntry } from '../../../domain/ledger';
+import type { PairNotice } from '../../../domain/pairNotice';
 import type { RoundResult } from '../../../domain/roundResult';
 import type {
   ActiveTask,
@@ -15,6 +16,7 @@ import type {
 } from '../../../domain/types';
 import { rewardSchema, taskSchema } from '../catalog';
 import { ledgerEntrySchema } from '../ledger';
+import { noticeSchema } from '../notice';
 import { activeTaskSchema, playerSchema } from '../player';
 import { purchaseSchema } from '../purchase';
 import { reservationSchema } from '../reservation';
@@ -59,4 +61,11 @@ it('schemas stay compatible with the domain types', () => {
   expectTypeOf<StoredRoundResult>().toExtend<RoundResult>();
   expectTypeOf<RoundResult>().toExtend<StoredRoundResult>();
   expectTypeOf<keyof StoredRoundResult>().toEqualTypeOf<keyof RoundResult>();
+
+  // A stored notice is the pure one less its recipient (the path), plus its id and `createdAt`.
+  type StoredNotice = Omit<z.infer<typeof noticeSchema>, 'id' | 'createdAt'>;
+  type SentNotice = Omit<PairNotice, 'to'>;
+  expectTypeOf<StoredNotice>().toExtend<SentNotice>();
+  expectTypeOf<SentNotice>().toExtend<StoredNotice>();
+  expectTypeOf<keyof StoredNotice>().toEqualTypeOf<keyof SentNotice>();
 });

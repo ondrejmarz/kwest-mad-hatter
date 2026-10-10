@@ -9,6 +9,7 @@ import {
 import { canReserveTask } from '../../domain/eligibility';
 import type { DomainError } from '../../domain/errors';
 import { Day, type PlayerId } from '../../domain/ids';
+import { reservationLeftNotices } from '../../domain/pairNotice';
 import { createReservation, hasAccepted, reservationMembers } from '../../domain/reservation';
 import type { Reservation } from '../../domain/types';
 import { err, ok, type Result } from '../../lib/result';
@@ -17,7 +18,7 @@ import { reservationCountsDoc, reservationDoc, taskDoc } from '../paths';
 import { parseTask } from '../schemas/catalog';
 import { parseReservation } from '../schemas/reservation';
 
-import { dropReservation, readPlayer, readTurnus } from './shared';
+import { dropReservation, readPlayer, readTurnus, writeNotices } from './shared';
 
 /**
  * Reserve a task for the next round (spec 7). Eligibility is decided by the pure domain; the
@@ -29,7 +30,7 @@ import { dropReservation, readPlayer, readTurnus } from './shared';
  * A player holds one reservation at a time, and a pair is done together or not at all. So replacing
  * the player's own pair takes it away from the partner who had accepted, and reserving while
  * committed to someone else's pair (`leaveInviterIds`, from the caller's live invites) cancels that
- * pair for both of its members.
+ * pair for both of its members. Each member left behind hears about it in their inbox.
  */
 export async function reserveTask(
   db: Firestore,
@@ -68,6 +69,12 @@ export async function reserveTask(
     }
 
     for (const other of leaving) dropReservation(tx, db, t, other);
+    writeNotices(tx, db, t, [
+      ...(previous !== null
+        ? reservationLeftNotices(previous, player, turnus.currentDay, built.value)
+        : []),
+      ...leaving.flatMap((other) => reservationLeftNotices(other, player, turnus.currentDay)),
+    ]);
 
     const { createdAt: _placeholder, ...fields } = built.value;
     tx.set(reservationDoc(db, t, playerId), { ...fields, createdAt: serverTimestamp() });

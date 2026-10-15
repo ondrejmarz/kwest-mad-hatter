@@ -8,14 +8,14 @@ import { formatGroupSize, taskType } from '../../../lib/group';
 import { CardTopRight } from '../../../ui/CardTopRight';
 import { Chip } from '../../../ui/Chip';
 import { CoinAmount } from '../../../ui/CoinAmount';
-import { DifficultyDots } from '../../../ui/DifficultyDots';
+import { DifficultyBar } from '../../../ui/DifficultyBar';
 import { EditButton } from '../../../ui/EditButton';
 import { ListCard } from '../../../ui/ListCard';
 
 /**
- * A task card (spec 9.2): the name, the difficulty dots centred on the same line, the coin reward
- * top-right and (for an admin) the edit pencil furthest right; chips (category without its emoji,
- * pair/group, and live status) and the description below. The status chips are the concrete facts the
+ * A task card (spec 9.2), laid out like a reward's: the name, the coin reward top-right and (for an
+ * admin) the edit pencil furthest right; chips (category without its emoji, pair/group, and live
+ * status) and the description below. The difficulty is the bar along the card's right edge. The status chips are the concrete facts the
  * screen computes: who holds it in the current round (mine vs. someone else) and whether it carries a
  * reservation for the next round (mine vs. another player's interest). An inactive task reaches only
  * an admin's list — greyed out with an "inactive" chip, so it can be reopened and reactivated.
@@ -49,7 +49,7 @@ export const TaskCard = memo(function TaskCard({
       {...(onOpen ? { onClick: onOpen } : {})}
       title={localize(task.name, locale)}
       muted={!task.active}
-      topCenter={<DifficultyDots value={task.difficulty} />}
+      edge={<DifficultyBar value={task.difficulty} className="bottom-3 right-1.5 top-3" />}
       topRight={
         <CardTopRight
           coins={<CoinAmount amount={task.coinReward} signed />}

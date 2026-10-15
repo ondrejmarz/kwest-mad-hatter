@@ -5,8 +5,9 @@ import { Button } from '../../../ui/Button';
 
 /**
  * Taking a solo task for the current round (spec 7), shown above the reservation part of the task
- * dialog. A player with no task takes it; one who already holds a task switches to it, with the
- * dialog's warning when that leaves a pair partner without theirs.
+ * dialog. A player with no task takes it; one who already holds a task switches to it. When that
+ * leaves a pair partner without theirs, the button takes the warning colour and the dialog's note
+ * sits right under it.
  */
 export function TakeNowSection({
   switching,
@@ -22,14 +23,18 @@ export function TakeNowSection({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="mb-4 flex flex-col gap-2 border-b border-border pb-4">
+    <div className="mb-4 flex flex-col gap-2">
       <p className="text-sm text-content-muted">
         {switching ? t('tasks.switchNowHint') : t('tasks.takeNowHint')}
       </p>
-      {leavesPairNote}
-      <Button disabled={busy} onClick={onTake}>
+      <Button
+        variant={leavesPairNote !== null ? 'warning' : 'primary'}
+        disabled={busy}
+        onClick={onTake}
+      >
         {switching ? t('tasks.switchNow') : t('tasks.takeNow')}
       </Button>
+      {leavesPairNote}
     </div>
   );
 }

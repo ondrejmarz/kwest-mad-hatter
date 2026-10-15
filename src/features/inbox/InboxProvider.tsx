@@ -5,6 +5,7 @@ import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { useOpenDialogCount } from '../../ui/openDialogs';
 import { useRoundResults } from '../rounds';
 import { useMyPlayer, useSession } from '../session';
+import { focusTaskList, type TaskListFocus } from '../tasks';
 
 import { InboxDialog } from './InboxDialog';
 import { answerKey } from './inviteEntries';
@@ -64,6 +65,8 @@ export function InboxProvider({ children }: { children: ReactNode }) {
   // The round's results count as read once seen; every other notice once the inbox has shown it.
   const isUnread = (notice: NoticeItem): boolean =>
     notice.opens === 'results' ? roundResults.pending : !readKeys.includes(notice.key);
+  // A notice from a round already evaluated shows only until read; its results then stand for it.
+  const shown = notices.filter((notice) => !notice.past || isUnread(notice));
   const deviceNoticeKeys = notices
     .filter((notice) => notice.opens !== 'results')
     .map((notice) => notice.key);
@@ -107,14 +110,20 @@ export function InboxProvider({ children }: { children: ReactNode }) {
     setReadKeys(keep([...readKeys, ...live], live));
     setPoppedKeys(keep([...poppedKeys, ...waitingKeys], waitingKeys));
   };
+  // The task list opens on what the player can take in the round the notice or reminder is about.
+  const showTasks = (focus: TaskListFocus): void => {
+    focusTaskList(focus);
+    void navigate('/tasks');
+  };
   const openNotice = (notice: NoticeItem): void => {
     closeInbox();
     if (notice.opens === 'results') roundResults.open();
-    else if (notice.opens === 'tasks') void navigate('/tasks');
+    else if (notice.opens !== null) showTasks(notice.opens);
   };
   const followReminder = (reminder: ReminderItem): void => {
     closeInbox();
-    void navigate(reminder.action.to);
+    if (reminder.action.opens === 'players') void navigate('/players');
+    else showTasks(reminder.action.opens);
   };
 
   const value = useMemo<InboxValue>(() => ({ count, openInbox }), [count, openInbox]);
@@ -129,7 +138,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
           active={active}
           freshKeys={freshKeys}
           leaveInviterIds={model.leaveInviterIds}
-          notices={notices}
+          notices={shown}
           isUnread={isUnread}
           onReminder={followReminder}
           onNotice={openNotice}

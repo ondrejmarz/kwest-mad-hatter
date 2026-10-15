@@ -129,6 +129,7 @@ export function useInboxModel(): InboxModel {
         received.some(
           (invite) => myPlayerId !== null && invite.responses[myPlayerId] === 'accepted',
         ),
+      currentRoundOpen: (current?.currentDayCategories.length ?? 0) > 0,
       nextRoundOpen: (current?.nextDayCategories.length ?? 0) > 0,
       pendingNames:
         role === 'admin'

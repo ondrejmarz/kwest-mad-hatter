@@ -16,6 +16,7 @@ import { csCollator } from '../../lib/collator';
 import { byNumber, byText } from '../../lib/sort';
 import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { Button } from '../../ui/Button';
+import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
 import { Select } from '../../ui/Select';
 import { Spinner } from '../../ui/Spinner';
@@ -164,7 +165,7 @@ export function RewardsScreen() {
       {rewards.length === 0 ? (
         <EmptyState title={t('nav.rewards')} description={t('rewards.empty')} />
       ) : (
-        <div className="flex flex-col gap-2">
+        <CardGrid>
           {rewards.map((reward) => (
             <RewardCard
               key={reward.id}
@@ -178,7 +179,7 @@ export function RewardsScreen() {
               onEdit={() => setEditing(reward)}
             />
           ))}
-        </div>
+        </CardGrid>
       )}
 
       {editing !== undefined && turnus !== null && (

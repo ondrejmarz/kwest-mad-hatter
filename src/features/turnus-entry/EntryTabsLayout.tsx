@@ -93,8 +93,9 @@ export function EntryTabsLayout() {
   if (role !== null) return <Navigate to="/" replace />;
 
   return (
-    // Mirrors AppLayout: one viewport tall, static header/nav row, only `main` scrolls.
-    <div className="mx-auto flex h-full max-w-lg flex-col bg-surface">
+    // Mirrors AppLayout: one viewport tall, static header/nav row, only `main` scrolls, the header
+    // across the whole window and the content in a capped, centred column.
+    <div className="flex h-full flex-col bg-surface">
       <div className="safe-top z-20 shrink-0 bg-surface-raised">
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-y border-border px-4 py-3">
           {/* The version/© credit fills the left slot here (the leave button's slot in-app). The
@@ -128,7 +129,7 @@ export function EntryTabsLayout() {
         </div>
       </div>
       <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-        <div ref={dragRef} className="min-h-full will-change-transform">
+        <div ref={dragRef} className="mx-auto min-h-full max-w-6xl will-change-transform">
           {/* The add-to-home-screen nudge rides the top of the entry shell, where a player first
               opens the shared link. Renders nothing once installed. */}
           <InstallBanner />

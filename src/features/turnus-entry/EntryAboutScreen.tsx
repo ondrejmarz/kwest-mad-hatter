@@ -15,7 +15,7 @@ export function EntryAboutScreen() {
         <p className="mt-2 text-content-muted">{t('about.intro')}</p>
       </header>
 
-      <div className="flex flex-col gap-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <InfoCard title={t('about.pwaTitle')}>
           <p>{t('about.pwaBody')}</p>
           <Button

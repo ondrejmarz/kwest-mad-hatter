@@ -51,8 +51,9 @@ export function AppLayout() {
   return (
     // The shell is exactly one viewport tall and only `main` scrolls — so the header/nav are a
     // static flex row, not `position: sticky`. On iOS a sticky header rides the rubber-band
-    // overscroll and detaches from the top; taking it out of the scroll container fixes that.
-    <div className="mx-auto flex h-full max-w-lg flex-col bg-surface">
+    // overscroll and detaches from the top; taking it out of the scroll container fixes that. The
+    // header spans the whole window; on a wide screen the content keeps a capped, centred column.
+    <div className="flex h-full flex-col bg-surface">
       {/* Header, offline banner and nav sit above the scroll area, so they never move. */}
       <div className="safe-top z-20 shrink-0 bg-surface-raised">
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-y border-border px-4 py-3">
@@ -63,12 +64,13 @@ export function AppLayout() {
               leaving ? 'header-slot-out' : 'header-slot-in',
             )}
           >
-            {/* Leaving drops back to the turnus picker (spec 3). */}
+            {/* Leaving drops back to the turnus picker (spec 3). Its icon stays level with the
+                content's edge, with the tap area centred on it. */}
             <button
               type="button"
               onClick={handleLeave}
               aria-label={t('common.switchTurnus')}
-              className="tap-target text-content-muted"
+              className="tap-target -ml-3 flex items-center justify-center text-content-muted"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -108,7 +110,7 @@ export function AppLayout() {
           Bottom gap is consistent on every platform, plus the iPhone home-indicator inset. */}
       <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {/* The whole page content tracks a horizontal swipe; the keyed inner springs in on arrival. */}
-        <div ref={dragRef} className="min-h-full will-change-transform">
+        <div ref={dragRef} className="mx-auto min-h-full max-w-6xl will-change-transform">
           <div key={location.pathname} className={swipeInClass}>
             <Outlet />
           </div>

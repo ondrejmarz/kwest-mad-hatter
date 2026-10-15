@@ -52,7 +52,8 @@ export function TurnusPickerScreen() {
   };
 
   return (
-    <section className="flex flex-col gap-6">
+    // A short list to pick from, so it keeps a phone-wide column on a wide screen too.
+    <section className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <header className="text-center">
         {/* Smaller on phones (a long title wraps on a narrow iPhone), full size from sm up. */}
         <h1 className="text-balance text-xl font-bold text-content sm:text-2xl">

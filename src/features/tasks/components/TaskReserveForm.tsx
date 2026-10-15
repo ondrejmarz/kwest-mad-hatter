@@ -5,13 +5,14 @@ import type { LocalizedText, Player } from '../../../domain/types';
 import { useTranslation } from '../../../i18n/LocaleProvider';
 import { localize } from '../../../i18n/localize';
 import { Button } from '../../../ui/Button';
-import { Select } from '../../../ui/Select';
+import { ChoicePills } from '../../../ui/ChoicePills';
 
 /**
- * The reserve part of the task dialog (spec 7): a pair picks its one partner from a dropdown, then
- * either reserves for the next round or — when pairs are open in the current round — invites the
- * partner to take it right away. Solo and group tasks reserve with no partner. Replacing an existing
- * reservation says so up front, with the pair notices the dialog passes in.
+ * The reserve part of the task dialog (spec 7): a pair picks its one partner from the players listed
+ * as pills, then either reserves for the next round or, when pairs are open in the current round,
+ * invites the partner to take it right away. Solo and group tasks reserve with no partner. Replacing
+ * an existing reservation says so up front. When a button costs a partner their pair, it takes the
+ * warning colour and the note that says so sits right under it.
  */
 export function TaskReserveForm({
   isPair,
@@ -28,7 +29,7 @@ export function TaskReserveForm({
   onTakePairToday,
 }: {
   isPair: boolean;
-  /** Who can be invited — never someone who has already had this task. */
+  /** Who can be invited, never someone who has already had this task. */
   partnerCandidates: readonly Player[];
   partnerId: PlayerId | null;
   onPartnerChange: (partnerId: PlayerId | null) => void;
@@ -47,6 +48,8 @@ export function TaskReserveForm({
   const { t, locale } = useTranslation();
   const hasPartners = partnerCandidates.length > 0;
   const partnerMissing = isPair && partnerId === null;
+  // Only a replaced reservation can cancel a pair; the dialog passes the note whenever it would.
+  const reserveCancelsPair = replaces !== null && pairCancelNote !== null;
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
@@ -56,48 +59,46 @@ export function TaskReserveForm({
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       {replaces !== null && canReserve && (
-        <>
-          <p className="text-sm text-content-muted">
-            {t('tasks.replaceHint', { name: localize(replaces, locale) })}
-          </p>
-          {pairCancelNote}
-        </>
+        <p className="text-sm text-content-muted">
+          {t('tasks.replaceHint', { name: localize(replaces, locale) })}
+        </p>
       )}
       {isPair &&
         (!hasPartners ? (
           <p className="text-sm text-content-muted">{t('tasks.noPartners')}</p>
         ) : (
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-content-muted">
-              {t('tasks.choosePartner')}
-            </span>
-            <Select
-              value={partnerId ?? ''}
-              onChange={(event) =>
-                onPartnerChange(event.target.value ? (event.target.value as PlayerId) : null)
-              }
-            >
-              <option value="">{t('tasks.choosePartner')}</option>
-              {partnerCandidates.map((player) => (
-                <option key={player.id} value={player.id}>
-                  {player.name}
-                </option>
-              ))}
-            </Select>
-          </label>
+          <ChoicePills
+            label={t('tasks.choosePartner')}
+            options={partnerCandidates.map((player) => ({ id: player.id, label: player.name }))}
+            selected={partnerId !== null ? [partnerId] : []}
+            max={1}
+            onChange={(selected) => onPartnerChange(selected[0] ?? null)}
+          />
         ))}
       {canPairToday && hasPartners && (
-        <>
-          {leavesPairNote}
-          <Button type="button" disabled={busy || partnerMissing} onClick={onTakePairToday}>
+        <div className="flex flex-col gap-2">
+          <Button
+            type="button"
+            variant={leavesPairNote !== null ? 'warning' : 'primary'}
+            disabled={busy || partnerMissing}
+            onClick={onTakePairToday}
+          >
             {t('tasks.takePairToday')}
           </Button>
-        </>
+          {leavesPairNote}
+        </div>
       )}
       {canReserve && (
-        <Button type="submit" disabled={busy || partnerMissing || (isPair && !hasPartners)}>
-          {t('tasks.reserve')}
-        </Button>
+        <div className="flex flex-col gap-2">
+          <Button
+            type="submit"
+            variant={reserveCancelsPair ? 'warning' : 'primary'}
+            disabled={busy || partnerMissing || (isPair && !hasPartners)}
+          >
+            {t('tasks.reserve')}
+          </Button>
+          {reserveCancelsPair && pairCancelNote}
+        </div>
       )}
     </form>
   );

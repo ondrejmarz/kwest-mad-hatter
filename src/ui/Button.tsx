@@ -2,12 +2,14 @@ import { type ButtonHTMLAttributes } from 'react';
 
 import { cx } from '../lib/cx';
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'warning' | 'danger' | 'ghost';
 type Size = 'default' | 'icon';
 
+/** `warning` is an action with a cost for someone else, in the colour of the note that says so. */
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-accent text-white',
   secondary: 'border border-border bg-surface-raised text-content',
+  warning: 'bg-warning text-white',
   danger: 'bg-danger text-white',
   ghost: 'text-content',
 };

@@ -304,7 +304,10 @@ export const de: Dictionary = {
     placeBid: 'Bieten',
     changeBid: 'Gebot ändern',
     cancelBid: 'Gebot zurückziehen',
-    targetCountHint: 'Ziele wählen (min {min} – max {max})',
+    targetCountHint: 'Ziele wählen: {min} bis {max}',
+    targetCountExact: 'Ziele wählen: {count}',
+    targetsLockedHint:
+      'Auf Durchgestrichene zielen schon so viele Strafen, wie die Regeln erlauben.',
     chooseTarget: 'Ziel wählen',
     noTargets: 'Niemand zum Zielen.',
     targetUsed: 'schon vergeben',

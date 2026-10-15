@@ -8,6 +8,7 @@ import { localize } from '../../i18n/localize';
 import { csCollator } from '../../lib/collator';
 import { taskTypeKey } from '../../lib/group';
 import { usePersistentState } from '../../platform/storage/usePersistentState';
+import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
 import { Spinner } from '../../ui/Spinner';
 import {
@@ -27,6 +28,7 @@ import { TaskCard } from './components/TaskCard';
 import { TaskEditDialog } from './components/TaskEditDialog';
 import { TaskListToolbar } from './components/TaskListToolbar';
 import { takenInRoundBy, taskCategories, taskComparator, type TaskSort } from './taskList';
+import { TASK_LIST_KEYS } from './taskListFocus';
 
 /**
  * Task catalog (spec 9.2): category filter, sort, availability toggles, admin add/edit. Players see
@@ -46,16 +48,17 @@ export function TasksScreen() {
   const countsState = useReservationCounts();
   const isAdmin = role === 'admin';
 
-  const [sort, setSort] = usePersistentState<TaskSort>('kwest.tasks.sort', 'nameAsc');
+  const [sort, setSort] = usePersistentState<TaskSort>(TASK_LIST_KEYS.sort, 'nameAsc');
   // One filter value: '' (all), a task-type key (`@type:*`), or a category tag's `cs` — types and
   // categories share the one dropdown (spec 9.2).
-  const [category, setCategory] = usePersistentState('kwest.tasks.category', '');
+  const [category, setCategory] = usePersistentState(TASK_LIST_KEYS.category, '');
   // Two independent availability filters (spec 9.2): reservable for the next round
   // (`canReserveTask`) and takeable in the current one. The current round covers both paths — a solo
   // grab (`canPickTaskNow`) and a pair invite (`canInitiatePairPick`) — so pairs aren't wrongly
-  // hidden; groups stay reservation-only. Checked together, a task must pass both.
-  const [availToday, setAvailToday] = usePersistentState('kwest.tasks.availToday', false);
-  const [availTomorrow, setAvailTomorrow] = usePersistentState('kwest.tasks.availTomorrow', false);
+  // hidden; groups stay reservation-only. Checked together, a task must pass both. The inbox may set
+  // all three filters before it sends the player here (`focusTaskList`).
+  const [availToday, setAvailToday] = usePersistentState(TASK_LIST_KEYS.availToday, false);
+  const [availTomorrow, setAvailTomorrow] = usePersistentState(TASK_LIST_KEYS.availTomorrow, false);
   const [editing, setEditing] = useState<Task | null | undefined>(undefined);
   const [acting, setActing] = useState<Task | null>(null);
 
@@ -171,7 +174,7 @@ export function TasksScreen() {
       {filtered.length === 0 ? (
         <EmptyState title={t('nav.tasks')} description={t('tasks.empty')} />
       ) : (
-        <div className="flex flex-col gap-2">
+        <CardGrid>
           {filtered.map((task) => (
             <TaskCard
               key={task.id}
@@ -182,7 +185,7 @@ export function TasksScreen() {
               onEdit={() => setEditing(task)}
             />
           ))}
-        </div>
+        </CardGrid>
       )}
 
       {editing !== undefined && turnus !== null && (

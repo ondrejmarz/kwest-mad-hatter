@@ -57,7 +57,7 @@ export const rulesEn: RulesContent = {
           'Under the bell you find:',
           [
             'pair invites waiting for your answer,',
-            'a reminder when you have no task for the current round, or no reservation for the next one while its categories are open,',
+            'a reminder when you have no task for the current round or no reservation for the next, and that round already has categories open,',
             'your other invites while they last, with your partner’s answer,',
             'a note when your partner cancels your pair or invite, or leaves your pair task,',
             'the organizer’s changes to your coins,',
@@ -66,7 +66,7 @@ export const rulesEn: RulesContent = {
             'the last round’s results.',
           ],
           'The organizer also sees the characters waiting for approval here.',
-          'The number on the bell counts what waits on you or is new. A new invite and the round results pop up once on their own, everything else is only under the bell. Notes stay there from this round and the one before. Each device remembers what has been read on it.',
+          'The number on the bell counts what waits on you or is new. A new invite and the round results pop up once on their own, everything else is only under the bell. Notes from the current round stay until it is evaluated. From the round before only unread ones stay, its results sum up the rest. Each device remembers what has been read on it.',
         ],
       },
     },
@@ -113,7 +113,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Coins for tasks',
         blocks: [
-          'Every task has a difficulty (the dots on its card) and a reward based on it. The easiest task pays 100 coins, the hardest 200. The task card shows what it pays.',
+          'Every task has a difficulty (the bar along the right edge of its card, the harder the fuller) and a reward based on it. The easiest task pays 100 coins, the hardest 200. The task card shows what it pays.',
           [
             'A failed task costs the failed-task penalty. It is the same for everyone, whether the task was easy or hard.',
             'A round without a task costs the no-task penalty.',

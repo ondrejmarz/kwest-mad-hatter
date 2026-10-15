@@ -10,12 +10,11 @@ import { localize } from '../../../i18n/localize';
 import { categoryLabel } from '../../../lib/category';
 import { Button } from '../../../ui/Button';
 import { CardLayout } from '../../../ui/CardLayout';
-import { Checkbox } from '../../../ui/Checkbox';
 import { Chip } from '../../../ui/Chip';
+import { ChoicePills } from '../../../ui/ChoicePills';
 import { CoinAmount } from '../../../ui/CoinAmount';
 import { Dialog } from '../../../ui/Dialog';
 import { FormError } from '../../../ui/FormError';
-import { Select } from '../../../ui/Select';
 import { TextInput } from '../../../ui/TextInput';
 
 /**
@@ -62,9 +61,14 @@ export function RewardBidDialog({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // A single-target punishment (exactly one target) picks it from a dropdown — the common case, and
-  // quicker than a one-item checklist. A range still uses checkboxes.
-  const singleTarget = isPunish && reward.minTargets === 1 && reward.maxTargets === 1;
+  // The targets are picked from the players listed as pills: one tap for a single target, up to the
+  // reward's maximum for several. The label says how many it takes.
+  const targetLabel =
+    reward.maxTargets === 1
+      ? t('rewards.chooseTarget')
+      : reward.minTargets === reward.maxTargets
+        ? t('rewards.targetCountExact', { count: reward.maxTargets })
+        : t('rewards.targetCountHint', { min: reward.minTargets, max: reward.maxTargets });
 
   // A target is locked once `maxActivePunishesPerPlayer` bids aim at it. This reward's own current
   // bid (if any) is subtracted, so the buyer can re-pick the targets it already holds here without
@@ -73,16 +77,6 @@ export function RewardBidDialog({
   const isLocked = (id: PlayerId): boolean =>
     (targetCounts[id] ?? 0) - (ownSubmitted.includes(id) ? 1 : 0) >=
     settings.maxActivePunishesPerPlayer;
-
-  const toggleTarget = (id: PlayerId): void => {
-    setTargets((prev) =>
-      prev.includes(id)
-        ? prev.filter((x) => x !== id)
-        : isLocked(id) || prev.length >= reward.maxTargets
-          ? prev
-          : [...prev, id],
-    );
-  };
 
   const withdraw = async (): Promise<void> => {
     if (busy) return;
@@ -103,11 +97,7 @@ export function RewardBidDialog({
       return;
     }
     if (isPunish && (targets.length < reward.minTargets || targets.length > reward.maxTargets)) {
-      setError(
-        singleTarget
-          ? t('rewards.chooseTarget')
-          : t('rewards.targetCountHint', { min: reward.minTargets, max: reward.maxTargets }),
-      );
+      setError(targetLabel);
       return;
     }
     if (busy) return;
@@ -179,49 +169,21 @@ export function RewardBidDialog({
             {isPunish &&
               (candidates.length === 0 ? (
                 <p className="text-sm text-content-muted">{t('rewards.noTargets')}</p>
-              ) : singleTarget ? (
-                <label className="flex flex-col gap-1">
-                  <span className="text-sm font-medium text-content-muted">
-                    {t('rewards.chooseTarget')}
-                  </span>
-                  <Select
-                    value={targets[0] ?? ''}
-                    onChange={(event) =>
-                      setTargets(event.target.value ? [event.target.value as PlayerId] : [])
-                    }
-                  >
-                    <option value="">{t('rewards.chooseTarget')}</option>
-                    {candidates.map((player) => (
-                      <option key={player.id} value={player.id} disabled={isLocked(player.id)}>
-                        {isLocked(player.id)
-                          ? `${player.name} — ${t('rewards.targetUsed')}`
-                          : player.name}
-                      </option>
-                    ))}
-                  </Select>
-                </label>
               ) : (
-                <div className="flex flex-col gap-2">
-                  <span className="text-sm font-medium text-content-muted">
-                    {t('rewards.targetCountHint', {
-                      min: reward.minTargets,
-                      max: reward.maxTargets,
-                    })}
-                  </span>
-                  {candidates.map((player) => (
-                    <Checkbox
-                      key={player.id}
-                      label={
-                        isLocked(player.id)
-                          ? `${player.name} — ${t('rewards.targetUsed')}`
-                          : player.name
-                      }
-                      checked={targets.includes(player.id)}
-                      disabled={isLocked(player.id)}
-                      onChange={() => toggleTarget(player.id)}
-                    />
-                  ))}
-                </div>
+                <ChoicePills
+                  label={targetLabel}
+                  {...(candidates.some((player) => isLocked(player.id))
+                    ? { hint: t('rewards.targetsLockedHint') }
+                    : {})}
+                  options={candidates.map((player) => ({
+                    id: player.id,
+                    label: player.name,
+                    blocked: isLocked(player.id),
+                  }))}
+                  selected={targets}
+                  max={reward.maxTargets}
+                  onChange={setTargets}
+                />
               ))}
             <Button type="submit" disabled={busy || (isPunish && candidates.length === 0)}>
               {mine ? t('rewards.changeBid') : t('rewards.placeBid')}

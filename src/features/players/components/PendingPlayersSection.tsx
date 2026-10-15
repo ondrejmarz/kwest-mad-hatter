@@ -6,6 +6,7 @@ import { rejectPlayer } from '../../../data/transactions/rejectPlayer';
 import type { Player } from '../../../domain/types';
 import { useTranslation } from '../../../i18n/LocaleProvider';
 import { Button } from '../../../ui/Button';
+import { CardGrid } from '../../../ui/CardGrid';
 import { SectionLabel } from '../../../ui/SectionLabel';
 
 /** Pending characters, greyed out; admins approve or reject them (spec 9.1, 9.4). */
@@ -25,7 +26,7 @@ export function PendingPlayersSection({
       <SectionLabel as="h2" className="mb-2">
         {t('players.pending')}
       </SectionLabel>
-      <ul className="flex flex-col gap-2">
+      <CardGrid as="ul">
         {pending.map((player) => (
           <li
             key={player.id}
@@ -35,7 +36,7 @@ export function PendingPlayersSection({
             {isAdmin && <PendingActions playerId={player.id} turnusId={turnusId} />}
           </li>
         ))}
-      </ul>
+      </CardGrid>
     </section>
   );
 }

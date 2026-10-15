@@ -36,8 +36,9 @@ import { TaskReserveForm } from './TaskReserveForm';
  * partner confirms; groups are reservation-only. If this task is already the player's reservation —
  * their own, or a pair they accepted — the dialog offers to cancel it. A pair is done together or
  * not at all, so cancelling or replacing a pair reservation, or switching away from a pair task,
- * cancels it for the partner too; the dialog says so up front. When the turnus forbids swapping a
- * task mid-round, a player who already holds one is told so instead of being offered the swap.
+ * cancels it for the partner too; the dialog says so right under the button that does it. When the
+ * turnus forbids swapping a task mid-round, a player who already holds one is told so instead of
+ * being offered the swap.
  */
 export function TaskActionDialog({
   task,
@@ -175,23 +176,23 @@ export function TaskActionDialog({
               />
             )}
             {switchBlocked && (
-              <p className="mb-4 border-b border-border pb-4 text-sm text-content-muted">
-                {t('tasks.switchDisabled')}
-              </p>
+              <p className="mb-4 text-sm text-content-muted">{t('tasks.switchDisabled')}</p>
             )}
             {mine && current !== null ? (
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-content">{t('tasks.reserved')}</p>
-                {pairCancelNote}
-                <Button
-                  variant="danger"
-                  disabled={busy}
-                  onClick={() =>
-                    void run(() => cancelReservation(db, turnusId, current.playerId, myPlayer.id))
-                  }
-                >
-                  {t('tasks.cancelReservation')}
-                </Button>
+                <div className="flex flex-col gap-2">
+                  <Button
+                    variant="danger"
+                    disabled={busy}
+                    onClick={() =>
+                      void run(() => cancelReservation(db, turnusId, current.playerId, myPlayer.id))
+                    }
+                  >
+                    {t('tasks.cancelReservation')}
+                  </Button>
+                  {pairCancelNote}
+                </div>
               </div>
             ) : eligible.ok || canPairToday ? (
               <TaskReserveForm

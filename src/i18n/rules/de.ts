@@ -58,7 +58,7 @@ export const rulesDe: RulesContent = {
           'Unter der Glocke findest du:',
           [
             'Einladungen zu Paaren, die auf deine Antwort warten,',
-            'eine Erinnerung, wenn du keine Aufgabe für die laufende Runde hast, oder keine Reservierung für die nächste, obwohl ihre Kategorien offen sind,',
+            'eine Erinnerung, wenn du keine Aufgabe für die laufende Runde oder keine Reservierung für die nächste hast und diese Runde schon offene Kategorien hat,',
             'deine übrigen Einladungen, solange sie gelten, samt Antwort des Partners,',
             'eine Nachricht, wenn dein Partner euer Paar oder die Einladung abbricht oder die gemeinsame Aufgabe verlässt,',
             'Änderungen deiner Münzen durch den Organisator,',
@@ -67,7 +67,7 @@ export const rulesDe: RulesContent = {
             'die Ergebnisse der letzten Runde.',
           ],
           'Der Organisator sieht hier außerdem die Figuren, die auf Freigabe warten.',
-          'Die Zahl an der Glocke zählt, was auf dich wartet oder neu ist. Eine neue Einladung und die Rundenergebnisse springen einmal von selbst auf, alles andere findest du nur unter der Glocke. Nachrichten bleiben hier aus dieser und der letzten Runde. Was gelesen ist, merkt sich jedes Gerät für sich.',
+          'Die Zahl an der Glocke zählt, was auf dich wartet oder neu ist. Eine neue Einladung und die Rundenergebnisse springen einmal von selbst auf, alles andere findest du nur unter der Glocke. Nachrichten aus der laufenden Runde bleiben bis zu ihrem Abschluss. Aus der letzten Runde bleiben nur ungelesene, den Rest fassen ihre Ergebnisse zusammen. Was gelesen ist, merkt sich jedes Gerät für sich.',
         ],
       },
     },
@@ -114,7 +114,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Münzen für Aufgaben',
         blocks: [
-          'Jede Aufgabe hat eine Schwierigkeit (die Punkte auf der Karte) und danach eine Belohnung. Die leichteste Aufgabe bringt 100 Münzen, die schwerste 200. Was eine Aufgabe bringt, siehst du auf ihrer Karte.',
+          'Jede Aufgabe hat eine Schwierigkeit (der Balken am rechten Rand der Karte, je schwerer, desto voller) und danach eine Belohnung. Die leichteste Aufgabe bringt 100 Münzen, die schwerste 200. Was eine Aufgabe bringt, siehst du auf ihrer Karte.',
           [
             'Eine nicht geschaffte Aufgabe kostet die Strafe bei Nichterfüllung. Sie ist für alle gleich, egal ob die Aufgabe leicht oder schwer war.',
             'Eine Runde ohne Aufgabe kostet die Strafe ohne Aufgabe.',

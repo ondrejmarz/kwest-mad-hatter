@@ -61,7 +61,7 @@ export const rulesCs: RulesContent = {
           'Pod zvonečkem najdeš:',
           [
             'pozvánky do dvojic, které čekají na tvou odpověď,',
-            'připomínku, když nemáš úkol na probíhající kolo, nebo rezervaci na příští kolo, i když jsou jeho kategorie otevřené,',
+            'připomínku, když nemáš úkol na probíhající kolo nebo rezervaci na příští a to kolo už má otevřené kategorie,',
             'svoje další pozvánky, dokud platí, i s odpovědí parťáka,',
             'zprávu, když parťák zruší vaši dvojici nebo pozvánku, nebo opustí společný úkol,',
             'úpravy tvých mincí od organizátora,',
@@ -70,7 +70,7 @@ export const rulesCs: RulesContent = {
             'výsledky posledního kola.',
           ],
           'Organizátor tu navíc vidí postavy, které čekají na schválení.',
-          'Číslo na zvonečku říká, kolik věcí na tebe čeká nebo je nových. Nová pozvánka a výsledky kola ti jednou samy vyskočí, ostatní najdeš jen pod zvonečkem. Zprávy tu zůstávají z tohoto a z minulého kola. Co už je přečtené, si pamatuje každé zařízení zvlášť.',
+          'Číslo na zvonečku říká, kolik věcí na tebe čeká nebo je nových. Nová pozvánka a výsledky kola ti jednou samy vyskočí, ostatní najdeš jen pod zvonečkem. Zprávy z probíhajícího kola tu zůstanou až do vyhodnocení. Z minulého kola jen ty nepřečtené, zbytek shrnují jeho výsledky. Co už je přečtené, si pamatuje každé zařízení zvlášť.',
         ],
       },
     },
@@ -117,7 +117,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Mince za úkoly',
         blocks: [
-          'Každý úkol má obtížnost (tečky na kartě) a podle ní odměnu. Nejlehčí úkol vynese 100 mincí, nejtěžší 200. Kolik který úkol vynese, vidíš na jeho kartě.',
+          'Každý úkol má obtížnost (pruh u pravého okraje karty, čím těžší, tím je plnější) a podle ní odměnu. Nejlehčí úkol vynese 100 mincí, nejtěžší 200. Kolik který úkol vynese, vidíš na jeho kartě.',
           [
             'Nesplněný úkol stojí pokutu za nesplnění. Je stejná pro všechny, ať byl úkol lehký nebo těžký.',
             'Kolo bez úkolu stojí pokutu bez úkolu.',

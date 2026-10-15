@@ -302,7 +302,10 @@ export const en: Dictionary = {
     placeBid: 'Place bid',
     changeBid: 'Change bid',
     cancelBid: 'Withdraw bid',
-    targetCountHint: 'Pick targets (min {min} – max {max})',
+    targetCountHint: 'Pick targets: {min} to {max}',
+    targetCountExact: 'Pick targets: {count}',
+    targetsLockedHint:
+      'Crossed-out players already have as many punishments aimed at them as the rules allow.',
     chooseTarget: 'Choose a target',
     noTargets: 'No one to target.',
     targetUsed: 'already taken',

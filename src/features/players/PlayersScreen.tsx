@@ -6,6 +6,7 @@ import { byName, csCollator } from '../../lib/collator';
 import { byNumber, byText } from '../../lib/sort';
 import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { Button } from '../../ui/Button';
+import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
 import { Select } from '../../ui/Select';
 import { Spinner } from '../../ui/Spinner';
@@ -129,24 +130,27 @@ export function PlayersScreen() {
         </Button>
       </div>
 
-      {myPlayer && (
-        <PlayerRow
-          player={myPlayer}
-          mine
-          isAdmin={isAdmin}
-          hasReservation={reservedPlayers[myPlayer.id] === true}
-          factFilter={factFilter}
-          {...selectPlayerFacts(purchases, myPlayer.id, currentDay)}
-          onOpen={() => setSelected(myPlayer)}
-          onEdit={() => setEditing(myPlayer)}
-        />
-      )}
-
-      <div className="flex flex-col gap-2">
-        {others.length === 0 && myPlayer === null ? (
-          <EmptyState title={t('nav.players')} description={t('players.empty')} />
-        ) : (
-          others.map((player) => (
+      {others.length === 0 && myPlayer === null ? (
+        <EmptyState title={t('nav.players')} description={t('players.empty')} />
+      ) : (
+        // The own card leads the list, a step apart from the others on a phone; on a wider screen it
+        // simply takes the first place in the grid.
+        <CardGrid>
+          {myPlayer && (
+            <div className="mb-1 md:mb-0">
+              <PlayerRow
+                player={myPlayer}
+                mine
+                isAdmin={isAdmin}
+                hasReservation={reservedPlayers[myPlayer.id] === true}
+                factFilter={factFilter}
+                {...selectPlayerFacts(purchases, myPlayer.id, currentDay)}
+                onOpen={() => setSelected(myPlayer)}
+                onEdit={() => setEditing(myPlayer)}
+              />
+            </div>
+          )}
+          {others.map((player) => (
             <PlayerRow
               key={player.id}
               player={player}
@@ -158,9 +162,9 @@ export function PlayersScreen() {
               onOpen={() => setSelected(player)}
               onEdit={() => setEditing(player)}
             />
-          ))
-        )}
-      </div>
+          ))}
+        </CardGrid>
+      )}
 
       <PendingPlayersSection pending={pending} isAdmin={isAdmin} turnusId={turnusId} />
 

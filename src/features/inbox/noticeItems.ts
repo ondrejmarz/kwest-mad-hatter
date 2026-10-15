@@ -4,6 +4,7 @@ import type { RoundResultDoc } from '../../data/schemas/roundResult';
 import { localize } from '../../i18n/localize';
 import type { Locale, TranslationKey, TranslationParams } from '../../i18n/translate';
 import { summarizeRoundResult } from '../rounds';
+import type { TaskListFocus } from '../tasks';
 
 type Translate = (key: TranslationKey, params?: TranslationParams) => string;
 
@@ -16,8 +17,13 @@ export interface NoticeItem {
   readonly title: string;
   readonly detail: string;
   readonly delta: number | null;
-  /** What tapping it opens: the round results, the task list, or nothing. */
-  readonly opens: 'results' | 'tasks' | null;
+  /** What tapping it opens: the round results, the task list for one round, or nothing. */
+  readonly opens: 'results' | TaskListFocus | null;
+  /**
+   * It happened in a round already evaluated, so it shows only until read: from then on the round's
+   * results stand for that round.
+   */
+  readonly past: boolean;
 }
 
 export interface NoticeSources {
@@ -37,8 +43,9 @@ export interface NoticeSources {
 /**
  * The notices in the player's inbox (spec 7), newest first: the pair notices the other side's commit
  * left, the organizer's coin adjustments, the categories opened for the next round, the bids aiming
- * a punishment at the player, and the last round's results. Notices from this round and the one
- * before stay; older ones drop out, the coin history keeps them.
+ * a punishment at the player, and the last round's results. So everything is about the previous, the
+ * current or the next round: notices from this round stay, those from the round before only until
+ * read (`past`), and older ones drop out; the coin history keeps the adjustments.
  */
 export function noticeItems(sources: NoticeSources, t: Translate, locale: Locale): NoticeItem[] {
   const since = sources.currentDay - 1;
@@ -51,7 +58,8 @@ export function noticeItems(sources: NoticeSources, t: Translate, locale: Locale
       title: t('inbox.categoriesOpened'),
       detail: sources.nextRoundCategories.map(sources.categoryLabel).join(', '),
       delta: null,
-      opens: 'tasks',
+      opens: 'nextRound',
+      past: false,
     });
   }
   if (sources.targetCount > 0) {
@@ -62,6 +70,7 @@ export function noticeItems(sources: NoticeSources, t: Translate, locale: Locale
       detail: t('inbox.targetedText', { count: sources.targetCount }),
       delta: null,
       opens: null,
+      past: false,
     });
   }
   for (const notice of sources.pairNotices) {
@@ -73,7 +82,8 @@ export function noticeItems(sources: NoticeSources, t: Translate, locale: Locale
       title: t(`inbox.${notice.kind}`),
       detail: t(`inbox.${notice.kind}Text`, params),
       delta: null,
-      opens: notice.kind === 'partnerLeft' ? 'tasks' : null,
+      opens: notice.kind === 'partnerLeft' ? 'currentRound' : null,
+      past: notice.day < sources.currentDay,
     });
   }
   for (const entry of sources.ledger) {
@@ -85,6 +95,7 @@ export function noticeItems(sources: NoticeSources, t: Translate, locale: Locale
       detail: entry.note,
       delta: entry.delta,
       opens: null,
+      past: entry.day < sources.currentDay,
     });
   }
   const result = sources.roundResult;
@@ -96,6 +107,7 @@ export function noticeItems(sources: NoticeSources, t: Translate, locale: Locale
       detail: summarizeRoundResult(result, t),
       delta: result.coinsAfter - result.coinsBefore,
       opens: 'results',
+      past: false,
     });
   }
   // Newest first; a notice without a time of its own is about now.

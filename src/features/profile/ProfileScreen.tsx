@@ -85,63 +85,72 @@ export function ProfileScreen() {
   );
 
   return (
-    <section className="flex flex-col gap-3">
-      <section className="rounded-2xl border border-border bg-surface-raised p-4">
-        {myPlayer !== null ? (
-          <>
-            <CardLayout
-              title={myPlayer.name}
-              topRight={<CoinAmount amount={myPlayer.coins} />}
-              chips={
-                <PlayerChips
-                  player={myPlayer}
-                  mine
-                  won={won}
-                  targetedBy={targetedBy}
-                  hasReservation={hasReservation}
-                />
+    // A phone shows one column: the player, stats, history, then the admin block. From a tablet up
+    // there are two, the player and the admin block beside stats and history. The column wrappers
+    // dissolve on a phone (`contents`), so the cards keep that order there.
+    <section className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start">
+      <div className="contents md:flex md:flex-col md:gap-3">
+        <section className="rounded-2xl border border-border bg-surface-raised p-4">
+          {myPlayer !== null ? (
+            <>
+              <CardLayout
+                title={myPlayer.name}
+                topRight={<CoinAmount amount={myPlayer.coins} />}
+                chips={
+                  <PlayerChips
+                    player={myPlayer}
+                    mine
+                    won={won}
+                    targetedBy={targetedBy}
+                    hasReservation={hasReservation}
+                  />
+                }
+              />
+              <div className="mt-3 flex flex-col gap-2">
+                <ProfilePlans player={myPlayer} />
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold text-content">{t('profile.noCharacter')}</p>
+              <p className="mt-1 text-sm text-content-muted">{t('profile.noCharacterHint')}</p>
+              <Button variant="secondary" className="mt-3" onClick={() => navigate('/players')}>
+                {t('profile.goToPlayers')}
+              </Button>
+            </>
+          )}
+        </section>
+
+        {role === 'admin' && (
+          <div className="order-last md:order-none">
+            <Suspense
+              fallback={
+                <div className="flex justify-center py-6">
+                  <Spinner />
+                </div>
               }
-            />
-            <div className="mt-3 flex flex-col gap-2">
-              <ProfilePlans player={myPlayer} />
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="font-semibold text-content">{t('profile.noCharacter')}</p>
-            <p className="mt-1 text-sm text-content-muted">{t('profile.noCharacterHint')}</p>
-            <Button variant="secondary" className="mt-3" onClick={() => navigate('/players')}>
-              {t('profile.goToPlayers')}
-            </Button>
-          </>
+            >
+              <ProfileAdminSection />
+            </Suspense>
+          </div>
         )}
-      </section>
+      </div>
 
-      <ProfileCard
-        title={t('ledger.statsTitle')}
-        action={publicProfiles ? showMore(() => setLeaderboardOpen(true)) : undefined}
-      >
-        <LedgerStats entries={entries} />
-      </ProfileCard>
-
-      <ProfileCard
-        title={t('ledger.historyTitle')}
-        action={historyAvailable ? showMore(() => setHistoryOpen(true)) : undefined}
-      >
-        <LedgerHistory entries={entries} coins={coins} limit={4} />
-      </ProfileCard>
-
-      {role === 'admin' && (
-        <Suspense
-          fallback={
-            <div className="flex justify-center py-6">
-              <Spinner />
-            </div>
-          }
+      <div className="contents md:flex md:flex-col md:gap-3">
+        <ProfileCard
+          title={t('ledger.statsTitle')}
+          action={publicProfiles ? showMore(() => setLeaderboardOpen(true)) : undefined}
         >
-          <ProfileAdminSection />
-        </Suspense>
-      )}
+          <LedgerStats entries={entries} />
+        </ProfileCard>
+
+        <ProfileCard
+          title={t('ledger.historyTitle')}
+          action={historyAvailable ? showMore(() => setHistoryOpen(true)) : undefined}
+        >
+          <LedgerHistory entries={entries} coins={coins} limit={4} />
+        </ProfileCard>
+      </div>
 
       {historyOpen && (
         <LedgerHistoryDialog

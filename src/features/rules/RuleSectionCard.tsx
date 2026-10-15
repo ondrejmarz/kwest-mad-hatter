@@ -21,7 +21,7 @@ export function RuleSectionCard({
     <section
       id={anchor}
       aria-labelledby={`${anchor}-title`}
-      className="scroll-mt-4 rounded-2xl border border-border bg-surface-raised px-4 pt-4 pb-1"
+      className="scroll-mt-4 break-inside-avoid rounded-2xl border border-border bg-surface-raised px-4 pt-4 pb-1"
     >
       <h2 id={`${anchor}-title`} className="pb-3 font-semibold text-content">
         {title}

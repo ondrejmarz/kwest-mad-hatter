@@ -267,15 +267,19 @@ Hard rules:
   tick, so a tick never survives into another round or onto a task the player switched to), so a
   closed dialog or a killed app resumes where it stopped.
 - **Inbox** (`features/inbox`): a bell right of the Exit button opens "Oznámení", a dialog with
-  "Čeká na tebe" (reminders: no task in the current round, no reservation while the next round's
-  categories are open, and for admins the characters awaiting approval; then the pair invites
-  waiting on the player's answer), "Pozvánky" (the player's other invites while they last: sent ones
-  with the partner's answer, accepted ones, each with its cancel; one the player declined drops
-  out), then the notices, "Nové" and "Dříve": the pair notices from the DB, the organizer's coin
+  "Čeká na tebe" (reminders: no task, or no reservation, while that round has a category open, and
+  for admins the characters awaiting approval; then the pair invites waiting on the player's
+  answer), "Pozvánky" (the player's other invites while they last: sent ones with the partner's
+  answer, accepted ones, each with its cancel; one the player declined drops out), then the
+  notices, "Nové" and "Dříve": the pair notices from the DB, the organizer's coin
   adjustments (`adjust` entries of the player's ledger), the categories opened for the next round,
   the bids aiming a punishment at the player (the public `punishTargetCounts`, a count only) and
-  the last round's results. Notices from the current and the previous round stay. Pure
-  `inviteEntries`, `reminderItems` and `noticeItems` build it all; `useInboxModel` feeds them. The
+  the last round's results. Notices from the current round stay; those from the round before only
+  until read (`NoticeItem.past`), then that round's results stand for it, so everything listed is
+  about the previous, the current or the next round. A reminder or notice that leads to the task
+  list first sets its filters to that round's tasks in every category (`focusTaskList`, through
+  `setPersistentValue`, which a mounted `usePersistentState` follows). Pure `inviteEntries`,
+  `reminderItems` and `noticeItems` build it all; `useInboxModel` feeds them. The
   `Badge` on the bell counts the reminders, the waiting invites, partner answers not yet seen here
   and unread notices. A new waiting invite pops up once (`InvitePopup`), only after the round
   results had their turn and never over another dialog; nothing else pops up. Read state and
@@ -325,7 +329,16 @@ Hard rules:
   `src/vite-env.d.ts`), shown on the entry screen's top bar — a quick "which build am I
   running" check.
 - **Layout:** the shell is one viewport tall (`h-full`) with a static header/nav flex row and
-  only `main` scrolling (`overflow-y-auto`) — avoids the iOS rubber-band on a sticky header.
+  only `main` scrolling (`overflow-y-auto`) — avoids the iOS rubber-band on a sticky header. On a
+  wider screen the header and tab bar span the window (the tabs stay together in the middle), the
+  content sits in a centred `max-w-6xl` column, card lists flow into a `CardGrid` (two columns from
+  `md`, three from `xl`), and Profil and the rules split into two columns. Phones are unchanged.
+- **Cards and pickers:** task and reward cards share one layout. A task's difficulty is a
+  `DifficultyBar` along the card's right edge, in its padding, filled from the bottom (the user's
+  pick over dots centred in the title row, which pushed the title aside). Picking players, a pair
+  partner or punishment targets, uses `ui/ChoicePills`, the look of the rules' section shortcuts.
+  In the task dialog a button that costs a partner their pair takes the `warning` colour, with the
+  note that says so right under it.
 - **Admin route** is hardened: the lazy admin chunk import retries a few times (a rejected
   `React.lazy` is cached forever) and sits under a recoverable `AppErrorBoundary`.
 - **Subscription race:** per-turnus listeners can attach before the just-joined `members/{uid}`

@@ -100,7 +100,7 @@ describe('noticeItems', () => {
         title: 'Kategorie na příští kolo jsou otevřené',
         detail: 'POHYB, HLAVA',
         delta: null,
-        opens: 'tasks',
+        opens: 'nextRound',
       },
       {
         key: 'p:4:2',
@@ -138,7 +138,7 @@ describe('noticeItems', () => {
     expect(list.map(({ detail, opens }) => ({ detail, opens }))).toEqual([
       {
         detail: 'Adam opustil(a) „P1 Tichá dohoda“, takže ho nemáš ani ty. Vyber si jiný úkol.',
-        opens: 'tasks',
+        opens: 'currentRound',
       },
       { detail: 'Adam zrušil(a) pozvánku na „P1 Tichá dohoda“.', opens: null },
     ]);
@@ -149,5 +149,16 @@ describe('noticeItems', () => {
       items({ pairNotices: [pairNotice({ day: Day(2) })], ledger: [adjust({ day: Day(2) })] }),
     ).toEqual([]);
     expect(items({ ledger: [adjust({ day: Day(3) })] })).toHaveLength(1);
+  });
+
+  it('marks what happened in the round before as past, but never the standing notices', () => {
+    const list = items({
+      nextRoundCategories: ['pohyb'],
+      targetCount: 1,
+      pairNotices: [pairNotice({ id: 'old', day: Day(3) }), pairNotice({ id: 'new' })],
+      ledger: [adjust({ id: 'old', day: Day(3) }), adjust({ id: 'new' })],
+      roundResult: result,
+    });
+    expect(list.filter((item) => item.past).map((item) => item.key)).toEqual(['n:old', 'c:old']);
   });
 });

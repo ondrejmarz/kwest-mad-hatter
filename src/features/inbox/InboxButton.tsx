@@ -16,8 +16,9 @@ export function InboxButton() {
       type="button"
       onClick={openInbox}
       aria-label={count > 0 ? t('inbox.openCount', { count }) : t('inbox.title')}
+      // Pulled in towards the Exit button beside it, so the two icons read as one group.
       className={cx(
-        'tap-target relative flex items-center justify-center',
+        'tap-target relative -ml-1 flex items-center justify-center',
         count > 0 ? 'text-accent' : 'text-content-muted',
       )}
     >

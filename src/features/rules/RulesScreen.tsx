@@ -57,7 +57,8 @@ export function RulesScreen() {
         ))}
       </nav>
 
-      <div className="flex flex-col gap-3">
+      {/* One column on a phone; from a tablet up the cards flow into two, none split between them. */}
+      <div className="flex flex-col gap-3 md:block md:columns-2 md:gap-3 md:[&>*]:mb-3">
         {RULE_SECTIONS.map((section) => (
           <RuleSectionCard
             key={section.id}

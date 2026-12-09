@@ -187,7 +187,26 @@ Hard rules:
   4-digit PIN** — even the first on an empty character — so nobody grabs the wrong one. **One
   device owns one character:** claiming a new one releases the old (removes this uid via
   `releasesOwnership`); a character may still have several devices. A character can be claimed
-  only after admin approval. (5-try/15-min lockout still deferred.)
+  only after admin approval. (5-try/15-min lockout still deferred.) The device's `ownerIndex` is
+  what lets it act as the character (`hasPlayer`), so the two never part: `releasesOwnership`
+  demands the index stop pointing at the character in the same commit, and an admin releasing a
+  character from all devices (`releasePlayerDevices`) deletes every listed device's index with it.
+  The owner changes the PIN on the profile ("Postava": device count, change PIN, disconnect this
+  device) by proving the current one through a claimAttempt (`changesOwnPin` rule,
+  `changeOwnPin`); an admin sets one without the old (`setPlayerPin`, at the end of the player
+  edit dialog). The PIN is never readable, not even by its owner or an admin.
+- **Group code reset = a new membership generation.** `memberEpoch` on the turnus (default 0) and
+  `epoch` on every members doc (mirrored on `roles`, default 0, so older docs are generation 0).
+  `isMember` counts a membership only in the current generation, and `hasPlayer` requires
+  `isMember`, so a device left behind can neither read nor act through its character. An admin's
+  "Změnit kód skupiny" (`resetGroupCode`) writes the new `playerCode`, bumps `memberEpoch` and
+  carries only their own members/roles docs into it, all in one batch (a dedicated members rule
+  branch). Everyone else, other admins too, must enter the new code; `joinTurnus` joins into the
+  current generation. Characters stay with their devices (the `ownerIndex` survives); the admin code
+  does not change. The client compares its role doc's `epoch` with the turnus
+  (`membershipStatus`): stale drops the role in `SessionProvider` (`codeChanged`), and the entry
+  screen says why and asks for the new code. Server-enforced on purpose: a client-only sign-out
+  would be cosmetic.
 - **Purchase coins deduct atomically** in one transaction (instant balance, no overdraft),
   with rules linking the coin decrease to a matching `purchase`.
 - **Turnus settings** are admin-editable (`startingCoins`, `failPenalty`, `noPickPenalty`,
@@ -300,9 +319,10 @@ Hard rules:
   purchases with their targets). The **players** tab is the roster. The **profile**: the player
   card (task and rewards won, a current-round pair invite, the next round's reservation or the
   pair invite holding it, bids, the count of punishment bids aiming at the player), the stats, the
-  history (a preview of the last three, the rest behind "Zobrazit více"), "Aplikace a skupina" (language, the rules at `/rules`
+  history (a preview of the last three, the rest behind "Zobrazit více"), "Postava" (devices,
+  change PIN, disconnect this device), "Aplikace a skupina" (language, the rules at `/rules`
   inside the shell, installing, leaving the group) and for admins "Organizátor" (import, settings,
-  leaving admin). Round
+  a new group code, leaving admin). Round
   numbers stay out of the UI where they can ("Výsledky minulého kola"); the history keeps them.
 - **Čeká na tebe** (`features/inbox`, on the board): the last round's results until accepted, the
   pair invites waiting on the player's answer (`InviteCard`), then the reminders: no task, or no

@@ -88,6 +88,7 @@ export const rulesDe: RulesContent = {
         title: 'Einer Gruppe beitreten',
         blocks: [
           'Tippe auf dem Startbildschirm unter Gruppen auf deine Gruppe und gib den Code ein. Das reicht einmal, beim nächsten Start lässt dich die App direkt hinein. Im Profil verlässt du die Gruppe mit „Gruppe verlassen“, und zurück kommst du ohne Code.',
+          'Ändert der Organisator den Gruppencode, meldet das alle Geräte von der Gruppe ab. Die App sagt dir warum, du gibst den neuen Code ein und deine Figur bleibt dir.',
           'Tipp: Installiere die App auf dem Startbildschirm, bevor du beitrittst. Auf dem iPhone hat die installierte App einen eigenen Speicher, getrennt von Safari. Wer in Safari beitritt und die App erst danach installiert, muss darin den Code und die PIN der Figur noch einmal eingeben.',
         ],
       },
@@ -99,7 +100,7 @@ export const rulesDe: RulesContent = {
         title: 'Eine neue Figur',
         blocks: [
           'Tippe im Reiter Spieler auf +, gib einen Namen und eine PIN ein. Bis der Organisator die Figur freigibt, wartet sie ausgegraut unter „Wartet auf Freigabe“ und niemand kann sie übernehmen. Mit der Freigabe bekommt sie die Start-Münzen.',
-          'Merk dir deine PIN. Ohne sie kommst du von einem anderen Gerät nicht an deine Figur.',
+          'Merk dir deine PIN. Ohne sie kommst du von einem anderen Gerät nicht an deine Figur. Im Profil änderst du sie, wenn du die aktuelle kennst. Eine vergessene PIN setzt dir der Organisator neu.',
         ],
       },
     },
@@ -113,7 +114,8 @@ export const rulesDe: RulesContent = {
           [
             'Übernimmst du auf einem Gerät eine andere Figur, gibst du die vorherige damit frei.',
             'Deine Figur kann gleichzeitig auf mehreren Geräten sein, etwa auf Handy und Tablet.',
-            'Abmelden kannst du dich auf ihrer Karte mit „Von dieser Figur abmelden“.',
+            'Trennen kannst du sie im Profil oder auf ihrer Karte mit „Figur von diesem Gerät trennen“.',
+            'Im Profil siehst du, auf wie vielen Geräten die Figur angemeldet ist. Mehr als gedacht? Der Organisator kann sie von allen Geräten trennen und ihr eine neue PIN geben.',
           ],
         ],
       },

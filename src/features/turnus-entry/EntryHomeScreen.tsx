@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 
 import { db } from '../../data/firebase';
-import { getMyRole, listTurnuses } from '../../data/repositories/turnus';
+import { getMyMembership, listTurnuses } from '../../data/repositories/turnus';
 import type { Turnus } from '../../data/schemas/turnus';
 import { useTranslation } from '../../i18n/LocaleProvider';
+import { Button } from '../../ui/Button';
 import { MenuRow } from '../../ui/MenuRow';
 import { Section } from '../../ui/Section';
 import { Spinner } from '../../ui/Spinner';
@@ -18,15 +19,20 @@ import { JoinTurnusDialog } from './JoinTurnusDialog';
 /**
  * The entry screen (spec 3a), built like the board: every turnus to pick from (picking one opens
  * the join dialog, or goes straight in on a device that joined it before), then the app menu with
- * the language, the rules, installing and "O aplikaci" (a page of its own, like the rules).
+ * the language, the rules, installing and "O aplikaci" (a page of its own, like the rules). A
+ * device an organizer's code reset signed out lands here with a card that says so and asks for the
+ * new code.
  */
 export function EntryHomeScreen() {
   const { t } = useTranslation();
-  const { uid } = useSession();
+  const { uid, turnus: remembered, codeChanged } = useSession();
   const { beginEnter } = useOutletContext<EntryOutletContext>();
   const [turnuses, setTurnuses] = useState<readonly Turnus[] | null>(null);
-  const [selected, setSelected] = useState<Turnus | null>(null);
+  const [selected, setSelected] = useState<{ turnus: Turnus; codeChanged: boolean } | null>(null);
   const [checking, setChecking] = useState<string | null>(null);
+  // The group a code reset signed this device out of, once the list has it.
+  const signedOutOf =
+    remembered !== null ? turnuses?.find((x) => x.id === remembered.id) : undefined;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -49,11 +55,11 @@ export function EntryHomeScreen() {
     if (uid === null || checking !== null) return;
     setChecking(turnus.id);
     try {
-      const role = await getMyRole(db, turnus.id, uid);
-      if (role !== null) beginEnter(turnus);
-      else setSelected(turnus);
+      const membership = await getMyMembership(db, turnus.id, uid);
+      if (membership.status === 'member') beginEnter(turnus);
+      else setSelected({ turnus, codeChanged: membership.status === 'stale' });
     } catch {
-      setSelected(turnus);
+      setSelected({ turnus, codeChanged: false });
     } finally {
       setChecking(null);
     }
@@ -65,6 +71,20 @@ export function EntryHomeScreen() {
         {/* The add-to-home-screen nudge comes first, where a player first opens the shared link.
             It renders nothing once installed. */}
         <InstallBanner />
+        {codeChanged && signedOutOf !== undefined && (
+          <div className="rounded-card border border-warning/40 bg-surface-raised p-4">
+            <p className="font-semibold text-content">
+              {t('entry.codeChangedTitle', { name: signedOutOf.name })}
+            </p>
+            <p className="mt-1 text-sm text-content-muted">{t('entry.codeChangedBody')}</p>
+            <Button
+              className="mt-3"
+              onClick={() => setSelected({ turnus: signedOutOf, codeChanged: true })}
+            >
+              {t('entry.codeChangedAction')}
+            </Button>
+          </div>
+        )}
         <div>
           <h1 className="text-balance text-lg font-semibold text-content">
             {t('entry.pickTitle')}
@@ -111,9 +131,10 @@ export function EntryHomeScreen() {
 
       {selected !== null && (
         <JoinTurnusDialog
-          turnus={selected}
+          turnus={selected.turnus}
+          codeChanged={selected.codeChanged}
           onClose={() => setSelected(null)}
-          onJoined={() => beginEnter(selected)}
+          onJoined={() => beginEnter(selected.turnus)}
         />
       )}
     </div>

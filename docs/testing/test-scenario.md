@@ -157,8 +157,8 @@ Když se po vyhodnocení zůstatek liší, zastav se a zjisti proč. Další kol
   - Otevře se „Admin přístup“. Se špatným kódem **Odemknout** ukáže „Admin kód není platný.“
   - S admin kódem přibudou na Nástěnce v „Současném kole“ tlačítka **Kategorie** a **Vyhodnotit
     kolo** a pod nimi sekce „Ankety“ s odkazem **Nová anketa** a „Zatím tu není žádná anketa.“
-    Na Profilu je nová sekce „Organizátor“ s **Import z tabulky**, **Nastavení turnusu** a
-    **Odhlásit z admina**. Na Úkolech, Odměnách i Hráčích je vpravo
+    Na Profilu je nová sekce „Organizátor“ s **Import z tabulky**, **Nastavení turnusu**,
+    **Změnit kód skupiny** a **Odhlásit z admina**. Na Úkolech, Odměnách i Hráčích je vpravo
     kulaté **+**, plus přesně uprostřed (i na iPhonu), a na Hráčích u čekajících postav
     **Zamítnout** / **Schválit**.
   - Nástěnka má u ikony číslo a nahoře v „Čeká na tebe“ stojí „Čekají na schválení: Adam, Bára,
@@ -183,13 +183,14 @@ Když se po vyhodnocení zůstatek liší, zastav se a zjisti proč. Další kol
     a Cyril na jednom řádku s „Bez úkolu“.
   - **Profil**: karta postavy a v ní „Tvoje rezervace na příští kolo“ „Zatím žádná“. Pod ní
     Statistiky samé nuly a Historie „Zatím žádné transakce.“ Nadpisy obou sekcí i odkazy
-    **Zobrazit více** stojí nad kartou, ne v ní.
+    **Zobrazit více** stojí nad kartou, ne v ní. Nad „Aplikace a skupina“ je sekce „Postava“:
+    „Přihlášená zařízení“ 1, **Změnit PIN** a červené **Odpojit postavu od tohoto zařízení**.
 - [ ] **3.5** · C — Ťukni na Báru a přihlas se PINem 2222.
   - C má teď „Ty“ u Báry a Cyril ho ztratil. Jedno zařízení drží jednu postavu.
-  - B má Báru pořád. Jedna postava může být na víc zařízeních.
+  - B má Báru pořád. Jedna postava může být na víc zařízeních. B, Profil: „Přihlášená zařízení“ 2.
   - C se vrátí na Cyrila (3333). Na B se nic nezmění.
-  - C ťukne na svou kartu: „Podrobnosti a historii najdeš na svém Profilu.“ a **Odhlásit se od
-    postavy**. Na to zatím neťukej.
+  - C ťukne na svou kartu: „Podrobnosti a historii najdeš na svém Profilu.“ a **Odpojit postavu od
+    tohoto zařízení**. Na to zatím neťukej.
 - [ ] **3.6** · C — **Profil** → **Import z tabulky** → **Úkoly** → vlož celý `tasks.tsv`.
   - Ukáže se „Náhled: 15 nových, 0 úprav“. **Naimportovat** → „Hotovo: 15 nových, 0 úprav.“
   - Vlož to samé znovu: „Náhled: 0 nových, 15 úprav“ → **Naimportovat**.
@@ -710,9 +711,12 @@ nic není, sekce zmizí.
   - C dialog zavře. U A je **Vyhodnotit kolo** zase aktivní a upozornění zmizí.
   - A → Profil → **Odhlásit z admina**: zmizí sekce „Organizátor“, **Kategorie**, **Vyhodnotit
     kolo**, **Nová anketa**, tužky i **+**.
-- [ ] **Z.10** · B — Ťukni na Báru → **Odhlásit se od postavy**.
-  - Profil ukazuje „Nemáš vybranou postavu“. **Přejít na hráče** → Bára → PIN 2222. Karta,
-    statistiky i historie jsou zpátky.
+- [ ] **Z.10** · B — Profil → Postava → **Změnit PIN**.
+  - Současný `1111` a nový `2468` dvakrát → „Současný PIN nesedí.“ Současný `2222`, nový `2468` a
+    `2469` → „Nové PINy se neshodují.“ Současný `2222` a dvakrát `2468` → „PIN je změněný…“.
+  - **Odpojit postavu od tohoto zařízení** → potvrzení s Bárou → **Odpojit**. Profil ukazuje „Nemáš
+    vybranou postavu“. **Přejít na hráče** → Bára → PIN 2222 je „Špatný PIN.“, 2468 projde.
+    Karta, statistiky i historie jsou zpátky. PIN pak stejně vrať na 2222.
 - [ ] **Z.11** · A — Profil → **Odejít ze skupiny**.
   - Lišta dole rychle zajede, otevře se úvodní stránka bez lišty a verze vpravo nahoře sedí s
     nasazenou. Stejnou verzi ukazuje Profil úplně dole.
@@ -744,7 +748,22 @@ nic není, sekce zmizí.
     výsledky: Hory 1, Voda 2, Les 0, „Hlasovali: 3 z 3“, bez jmen.
   - C: ve Starších anketách tužka u večeře → **Smazat anketu** → „Opravdu smazat? Smažou se i
     všechny hlasy.“ → **Ano, smazat**. Večeře zmizí všem, zbude **Starší ankety (1)**.
-- [ ] **Z.16** · Úklid — V konzoli nastav skupině `archived` = `true`.
+- [ ] **Z.16** · C, A — Přístup k postavě. C: Hráči → tužka u Adama.
+  - Dole je „Přístup k postavě“ a „Přihlášená zařízení: 1“. **Nastavit PIN** je zašedlé, dokud
+    pole nemá 4 číslice. `1357` → **Nastavit PIN** → „Postava Adam má nový PIN. Řekni ho hráči.“
+  - **Odpojit ze všech zařízení** → červené potvrzení → **Odpojit** → „Postava Adam je odpojená ze
+    všech zařízení.“ A: Profil hned ukazuje „Nemáš vybranou postavu“. Adam s PINem 1111 je „Špatný
+    PIN.“, s 1357 projde.
+  - C vrátí Adamovi PIN 1111.
+- [ ] **Z.17** · C, A, B — Nový kód skupiny. C: Profil → Organizátor → **Změnit kód skupiny**.
+  - Pole má předvyplněný kód z šesti velkých písmen a číslic. Napiš `ab` (pole ho zvětší na `AB`)
+    → „Kód musí mít aspoň 4 znaky.“ Pak `NOVY01` → **Změnit kód a odhlásit ostatní**.
+  - Dialog ukáže velké `NOVY01`. C zůstává ve skupině, nic se mu nezměnilo.
+  - A i B během chvilky skončí na úvodní stránce s kartou „Kód skupiny … se změnil“ a
+    **Zadat nový kód**. Dialog píše „Organizátor změnil kód skupiny…“. Starý kód je „Neplatný
+    kód.“, `NOVY01` pustí dovnitř a Adam i Bára mají své postavy, mince a historii jako předtím.
+  - Ťukni na skupinu i na zařízení, které jsi předtím nezavřel: bez nového kódu dovnitř nepustí.
+- [ ] **Z.18** · Úklid — V konzoli nastav skupině `archived` = `true`.
   - Skupina zmizí z výběru.
 
 ---

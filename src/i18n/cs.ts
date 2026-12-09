@@ -22,6 +22,8 @@ export const cs = {
     fromCache: 'Zobrazuji uložená data',
   },
   common: {
+    done: 'Hotovo',
+    cancel: 'Zrušit',
     back: 'Zpět',
     loading: 'Načítám…',
     retry: 'Zkusit znovu',
@@ -34,6 +36,11 @@ export const cs = {
     inactive: 'Neaktivní',
   },
   entry: {
+    codeChangedHint: 'Organizátor změnil kód skupiny. Zadej nový kód, který ti dal.',
+    codeChangedTitle: 'Kód skupiny {name} se změnil',
+    codeChangedBody:
+      'Organizátor nastavil nový kód a odhlásil všechna zařízení. Zadej nový kód a tvoje postava na tebe počká.',
+    codeChangedAction: 'Zadat nový kód',
     groupsTitle: 'Skupiny',
     appSection: 'Aplikace',
     pickTitle: 'Na jaké dobrodružství se vydáš?',
@@ -79,6 +86,13 @@ export const cs = {
     },
   },
   admin: {
+    resetCode: 'Změnit kód skupiny',
+    resetCodeHint:
+      'Nový kód nahradí ten současný. Všechna ostatní zařízení, i organizátorů, se ze skupiny odhlásí, dokud ho nezadají. Postavy jim zůstanou. Admin kód se nemění.',
+    newCodeLabel: 'Nový kód skupiny',
+    resetCodeSubmit: 'Změnit kód a odhlásit ostatní',
+    resetCodeDone: 'Hotovo. Ostatní se do skupiny vrátí s tímhle kódem:',
+    codeTooShort: 'Kód musí mít aspoň {min} znaky.',
     unlockTitle: 'Admin přístup',
     unlockHint: 'Admin kód skupiny.',
     unlockSubmit: 'Odemknout',
@@ -217,7 +231,17 @@ export const cs = {
     isTargeted: 'Je terčem',
     targetedByLabel: 'Terčem',
     detailsOnProfile: 'Podrobnosti a historii najdeš na svém Profilu.',
-    unlink: 'Odhlásit se od postavy',
+    unlink: 'Odpojit postavu od tohoto zařízení',
+    accessTitle: 'Přístup k postavě',
+    accessDevices: 'Přihlášená zařízení: {count}',
+    newPinLabel: 'Nový PIN',
+    setPin: 'Nastavit PIN',
+    pinSet: 'Postava {name} má nový PIN. Řekni ho hráči.',
+    releaseDevices: 'Odpojit ze všech zařízení',
+    releaseConfirmBody:
+      'Postava {name} se odpojí ze všech zařízení a hráč se k ní vrátí jen s PINem. Pokud PIN unikl, nastav i nový.',
+    releaseConfirm: 'Odpojit',
+    devicesReleased: 'Postava {name} je odpojená ze všech zařízení.',
   },
   ledger: {
     statsTitle: 'Statistiky',
@@ -487,6 +511,23 @@ export const cs = {
     version: 'Verze {version}',
   },
   profile: {
+    characterSection: 'Postava',
+    devices: 'Přihlášená zařízení',
+    changePin: 'Změnit PIN',
+    changePinHint: 'Zadej současný PIN a pak nový. Zapamatuj si ho, nikde ho neuvidíš.',
+    changePinAdminHint:
+      'Jako organizátor nastavíš PIN i bez toho současného. Zapamatuj si ho, nikde ho neuvidíš.',
+    currentPin: 'Současný PIN',
+    newPin: 'Nový PIN (4 číslice)',
+    repeatPin: 'Nový PIN znovu',
+    changePinSubmit: 'Změnit PIN',
+    pinMismatch: 'Nové PINy se neshodují.',
+    wrongCurrentPin: 'Současný PIN nesedí.',
+    pinChanged: 'PIN je změněný. Postava zůstává přihlášená na všech svých zařízeních.',
+    unlink: 'Odpojit postavu od tohoto zařízení',
+    unlinkBody:
+      'Tohle zařízení přestane hrát za postavu {name}. Zpátky se k ní připojíš jejím PINem mezi hráči.',
+    unlinkConfirm: 'Odpojit',
     noCharacter: 'Nemáš vybranou postavu',
     showMore: 'Zobrazit více',
     pickStat: 'Statistika',

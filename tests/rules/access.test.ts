@@ -811,11 +811,131 @@ describe('character claiming', () => {
   });
 
   it('lets an owner release their own character (no PIN needed to leave)', async () => {
-    await assertSucceeds(updateDoc(doc(authed('carol'), path('players/p4')), { ownerUids: [] }));
+    const db = authed('carol');
+    const batch = writeBatch(db);
+    batch.update(doc(db, path('players/p4')), { ownerUids: [] });
+    batch.delete(doc(db, path('ownerIndex/carol')));
+    await assertSucceeds(batch.commit());
+  });
+
+  it('refuses a release that keeps the device acting as the character', async () => {
+    await assertFails(updateDoc(doc(authed('carol'), path('players/p4')), { ownerUids: [] }));
   });
 
   it('forbids stripping someone else from a character', async () => {
     await assertFails(updateDoc(doc(authed('dan'), path('players/p4')), { ownerUids: [] }));
+  });
+});
+
+describe('character access', () => {
+  const pinDoc = (uid: string, pid: string) =>
+    doc(authed(uid), path(`players/${pid}/private/auth`));
+  const attempt = (uid: string, pin: string) =>
+    setDoc(doc(authed(uid), path(`claimAttempts/${uid}`)), { pin });
+
+  it('lets the owner change the PIN by proving the current one', async () => {
+    await attempt('alice', '1234');
+    await assertSucceeds(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '9876' }));
+    // The new PIN is the one a claim now needs.
+    await attempt('bob', '1234');
+    await assertFails(
+      updateDoc(doc(authed('bob'), path('players/p1')), { ownerUids: ['alice', 'bob'] }),
+    );
+    // Like the app, a used attempt is deleted before the next one (attempts are create-only).
+    await deleteDoc(doc(authed('bob'), path('claimAttempts/bob')));
+    await attempt('bob', '9876');
+    await assertSucceeds(
+      updateDoc(doc(authed('bob'), path('players/p1')), { ownerUids: ['alice', 'bob'] }),
+    );
+  });
+
+  it('refuses a PIN change without the current PIN, or from anyone but the owner', async () => {
+    await assertFails(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '9876' }));
+    await attempt('alice', '0000');
+    await assertFails(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '9876' }));
+    await attempt('bob', '1234');
+    await assertFails(setDoc(pinDoc('bob', 'p1'), { recoveryPin: '9876' }));
+  });
+
+  it('accepts only a 4-digit PIN from the owner', async () => {
+    await attempt('alice', '1234');
+    await assertFails(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '98' }));
+    await assertFails(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '9876', extra: true }));
+  });
+
+  it('lets an admin set any PIN without knowing the old one', async () => {
+    await assertSucceeds(setDoc(pinDoc('admin', 'p1'), { recoveryPin: '5555' }));
+  });
+
+  it('lets an admin release a character from all its devices, and only an admin', async () => {
+    const release = (uid: string) => {
+      const db = authed(uid);
+      const batch = writeBatch(db);
+      batch.update(doc(db, path('players/p1')), { ownerUids: [] });
+      batch.delete(doc(db, path('ownerIndex/alice')));
+      return batch.commit();
+    };
+    await assertFails(release('bob'));
+    await assertSucceeds(release('admin'));
+    // Alice no longer acts as p1.
+    await assertFails(getDocs(collection(authed('alice'), path('players/p1/ledger'))));
+  });
+});
+
+describe('group code reset', () => {
+  const reset = (uid: string, epoch = 1) => {
+    const db = authed(uid);
+    const batch = writeBatch(db);
+    batch.set(doc(db, path('private/config')), { playerCode: 'NEW001' }, { merge: true });
+    batch.update(doc(db, `turnuses/${T}`), { memberEpoch: epoch });
+    batch.update(doc(db, path(`members/${uid}`)), { epoch });
+    batch.update(doc(db, path(`roles/${uid}`)), { epoch });
+    return batch.commit();
+  };
+  const rejoin = async (uid: string, code: string, epoch: number) => {
+    const db = authed(uid);
+    await setDoc(doc(db, path(`joinAttempts/${uid}`)), { code });
+    const batch = writeBatch(db);
+    batch.set(doc(db, path(`members/${uid}`)), { role: 'player', epoch });
+    batch.set(doc(db, path(`roles/${uid}`)), { role: 'player', epoch });
+    return batch.commit();
+  };
+
+  it('lets only an admin reset it', async () => {
+    await assertFails(reset('alice'));
+    await assertSucceeds(reset('admin'));
+  });
+
+  it('signs every other device out, characters included, and keeps the admin in', async () => {
+    await reset('admin');
+    await assertFails(getDoc(doc(authed('alice'), path('players/p1'))));
+    await assertFails(getDocs(collection(authed('alice'), path('players/p1/ledger'))));
+    await assertFails(updateDoc(doc(authed('alice'), path('reservations/p1')), { taskId: 't2' }));
+    await assertSucceeds(getDoc(doc(authed('admin'), path('players/p1'))));
+  });
+
+  it('takes the device back with the new code, its character still on it', async () => {
+    await reset('admin');
+    await assertFails(setDoc(doc(authed('alice'), path('joinAttempts/alice')), { code: 'PLAY01' }));
+    await assertSucceeds(rejoin('alice', 'NEW001', 1));
+    await assertSucceeds(getDocs(collection(authed('alice'), path('players/p1/ledger'))));
+  });
+
+  it('never joins a device into an old generation', async () => {
+    await reset('admin');
+    await assertFails(rejoin('newbie', 'NEW001', 0));
+  });
+
+  it('lets nobody but the resetting admin move their own membership on', async () => {
+    await assertFails(updateDoc(doc(authed('alice'), path('members/alice')), { epoch: 1 }));
+    await reset('admin');
+    await assertFails(updateDoc(doc(authed('alice'), path('members/alice')), { epoch: 1 }));
+  });
+
+  it('keeps the role doc in step with the membership generation', async () => {
+    await assertFails(
+      setDoc(doc(authed('alice'), path('roles/alice')), { role: 'player', epoch: 3 }),
+    );
   });
 });
 

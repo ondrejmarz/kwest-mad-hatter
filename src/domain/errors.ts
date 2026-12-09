@@ -26,6 +26,7 @@ export type DomainError =
   | { readonly code: 'NOT_IN_PAIR' }
   | { readonly code: 'PLAYER_NOT_APPROVED' }
   | { readonly code: 'PLAYER_ALREADY_CLAIMED' }
+  | { readonly code: 'WRONG_PIN' }
   | { readonly code: 'INVALID_CODE' }
   | { readonly code: 'CLAIM_LOCKED_OUT'; readonly retryAfterMs: number }
   | { readonly code: 'REQUIRES_ONLINE' }

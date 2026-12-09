@@ -8,10 +8,18 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
 
+    function turnusRef(t) { return /databases/$(database)/documents/turnuses/$(t); }
     function memberRef(t) {
       return /databases/$(database)/documents/turnuses/$(t)/members/$(uid());
     }
-    function isMember(t) { return signedIn() && exists(memberRef(t)); }
+    // Resetting the group code starts a new membership generation (`memberEpoch` on the turnus), and
+    // a members doc from an earlier one no longer counts: every device has to enter the new code.
+    // Docs from before generations existed carry none, which reads as generation 0.
+    function memberEpoch(t) { return get(turnusRef(t)).data.get('memberEpoch', 0); }
+    function isMember(t) {
+      return signedIn() && exists(memberRef(t))
+        && get(memberRef(t)).data.get('epoch', 0) == memberEpoch(t);
+    }
     function isAdmin(t) { return isMember(t) && get(memberRef(t)).data.role == 'admin'; }
 
     function codes(t) {
@@ -25,7 +33,9 @@ service cloud.firestore {
     function ownerIndexRef(t) {
       return /databases/$(database)/documents/turnuses/$(t)/ownerIndex/$(uid());
     }
-    function hasPlayer(t) { return signedIn() && exists(ownerIndexRef(t)); }
+    // A character acts only through a current membership, so a device the code reset left behind
+    // can't keep playing on its old character either.
+    function hasPlayer(t) { return isMember(t) && exists(ownerIndexRef(t)); }
     function myPlayerId(t) { return get(ownerIndexRef(t)).data.playerId; }
 
     function onlyChanged(fields) {
@@ -148,11 +158,22 @@ service cloud.firestore {
         && pinMatches(t, pid);
     }
     // One device owns one character: claiming a new one releases the old by removing only its
-    // own uid (no PIN needed to leave a character you already hold).
+    // own uid (no PIN needed to leave a character you already hold). The device's ownerIndex must
+    // stop pointing here in the same commit, so no device acts as a character that no longer lists
+    // it, out of sight of an organizer releasing the character from all its devices.
     function releasesOwnership(t, pid) {
       return onlyChanged(['ownerUids'])
         && uid() in resource.data.ownerUids
-        && request.resource.data.ownerUids == resource.data.ownerUids.removeAll([uid()]);
+        && request.resource.data.ownerUids == resource.data.ownerUids.removeAll([uid()])
+        && (!existsAfter(ownerIndexRef(t)) || getAfter(ownerIndexRef(t)).data.playerId != pid);
+    }
+    // The owner may change the character's PIN by proving the current one (a claimAttempt, as for
+    // a claim). Nobody, the owner included, ever reads it back.
+    function changesOwnPin(t, pid) {
+      return hasPlayer(t) && pid == myPlayerId(t) && pinMatches(t, pid)
+        && request.resource.data.keys().hasOnly(['recoveryPin'])
+        && request.resource.data.recoveryPin is string
+        && request.resource.data.recoveryPin.matches('^[0-9]{4}$');
     }
     // A notice in another player's inbox (spec 7) names the round it happened in, a stamp from the
     // server, and its sender under their real name.
@@ -268,29 +289,38 @@ service cloud.firestore {
 
       // Membership is rules-only. Role is derived from which code the joinAttempt matched;
       // the same rule upgrades a player to admin with a valid admin joinAttempt. Stepping DOWN from
-      // admin to player needs no code — reducing your own privileges is always safe (spec 3c).
+      // admin to player needs no code — reducing your own privileges is always safe (spec 3c). A
+      // join always lands in the current generation; the admin who resets the code carries their
+      // own membership into the new one in the same commit, and only them.
       match /members/{u} {
         allow read: if false;
         allow create: if signedIn() && uid() == u && exists(joinAttemptRef(t))
+          && request.resource.data.get('epoch', 0) == memberEpoch(t)
           && ((request.resource.data.role == 'player' && joinCode(t) == codes(t).playerCode)
             || (request.resource.data.role == 'admin' && joinCode(t) == codes(t).adminCode));
         allow update: if signedIn() && uid() == u
           && (
             (exists(joinAttemptRef(t))
+              && request.resource.data.get('epoch', 0) == memberEpoch(t)
               && ((request.resource.data.role == 'player' && joinCode(t) == codes(t).playerCode)
                 || (request.resource.data.role == 'admin' && joinCode(t) == codes(t).adminCode)))
             || (resource.data.role == 'admin'
               && request.resource.data.role == 'player'
               && onlyChanged(['role']))
+            || (isAdmin(t)
+              && onlyChanged(['epoch'])
+              && request.resource.data.epoch == getAfter(turnusRef(t)).data.get('memberEpoch', 0))
           );
         allow delete: if false;
       }
 
-      // Only the owner reads their own role; it must mirror the members doc committed alongside it.
+      // Only the owner reads their own role; it must mirror the members doc committed alongside it,
+      // generation included, so a device can tell it was left behind by a code reset.
       match /roles/{u} {
         allow read: if signedIn() && uid() == u;
         allow create, update: if signedIn() && uid() == u
-          && request.resource.data.role == getAfter(memberRef(t)).data.role;
+          && request.resource.data.role == getAfter(memberRef(t)).data.role
+          && request.resource.data.get('epoch', 0) == getAfter(memberRef(t)).data.get('epoch', 0);
         allow delete: if false;
       }
 
@@ -343,11 +373,13 @@ service cloud.firestore {
         // Reject a pending character (spec 9.4); approved players are never hard-deleted.
         allow delete: if isAdmin(t) && resource.data.status == 'pending';
 
-        // Recovery PIN: unreadable by everyone (even the owner); rules compare it via get().
+        // Recovery PIN: unreadable by everyone (even the owner); rules compare it via get(). An
+        // admin may set a new one (a forgotten PIN); the owner may change it knowing the current one.
         match /private/auth {
           allow read: if false;
           allow create: if isMember(t);
-          allow update, delete: if isAdmin(t);
+          allow update: if isAdmin(t) || changesOwnPin(t, pid);
+          allow delete: if isAdmin(t);
         }
 
         // Coin history (spec 9.1): appended only by admin-run transactions (settlement, auction,

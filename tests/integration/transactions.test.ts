@@ -19,15 +19,19 @@ import { approvePlayer } from '../../src/data/transactions/approvePlayer';
 import { bidReward } from '../../src/data/transactions/bidReward';
 import { cancelPairPick } from '../../src/data/transactions/cancelPairPick';
 import { cancelReservation } from '../../src/data/transactions/cancelReservation';
+import { changeOwnPin } from '../../src/data/transactions/changeOwnPin';
 import { claimPlayer } from '../../src/data/transactions/claimPlayer';
 import { declinePairPick } from '../../src/data/transactions/declinePairPick';
 import { initiatePairPick } from '../../src/data/transactions/initiatePairPick';
 import { joinTurnus } from '../../src/data/transactions/joinTurnus';
 import { leavePairTask } from '../../src/data/transactions/leavePairTask';
 import { pickTaskNow } from '../../src/data/transactions/pickTaskNow';
+import { releasePlayerDevices } from '../../src/data/transactions/releasePlayerDevices';
 import { reserveTask } from '../../src/data/transactions/reserveTask';
+import { resetGroupCode } from '../../src/data/transactions/resetGroupCode';
 import { respondToInvite } from '../../src/data/transactions/respondToInvite';
 import { runRollover } from '../../src/data/transactions/runRollover';
+import { setPlayerPin } from '../../src/data/transactions/setPlayerPin';
 import { Day, PlayerId, RewardId, TaskId } from '../../src/domain/ids';
 import type { RolloverInput } from '../../src/domain/rollover/types';
 import type { ActiveTask, Player, Reward, Task } from '../../src/domain/types';
@@ -268,6 +272,48 @@ describe('claimPlayer', () => {
     expect((await read('players/p2'))?.ownerUids).toEqual(['dan']);
     expect((await read('players/free'))?.ownerUids).toEqual([]);
     expect((await read('ownerIndex/dan'))?.playerId).toBe('p2');
+  });
+});
+
+describe('character access', () => {
+  it('changes the own PIN only with the current one', async () => {
+    await claimPlayer(asDb('dan'), T, 'free', 'dan', '1234');
+    expect(await changeOwnPin(asDb('dan'), T, 'free', 'dan', '0000', '5678')).toEqual({
+      ok: false,
+      error: { code: 'WRONG_PIN' },
+    });
+    expect((await changeOwnPin(asDb('dan'), T, 'free', 'dan', '1234', '5678')).ok).toBe(true);
+    expect((await read('players/free/private/auth'))?.recoveryPin).toBe('5678');
+  });
+
+  it('lets an admin set a PIN and release a character from all its devices', async () => {
+    await claimPlayer(asDb('dan'), T, 'free', 'dan', '1234');
+    await claimPlayer(asDb('eve'), T, 'free', 'eve', '1234');
+    expect((await setPlayerPin(asDb('admin'), T, 'free', '4444')).ok).toBe(true);
+    expect((await releasePlayerDevices(asDb('admin'), T, 'free', ['dan', 'eve'])).ok).toBe(true);
+    expect((await read('players/free'))?.ownerUids).toEqual([]);
+    expect(await read('ownerIndex/dan')).toBeUndefined();
+    expect(await read('ownerIndex/eve')).toBeUndefined();
+    expect((await claimPlayer(asDb('dan'), T, 'free', 'dan', '1234')).ok).toBe(false);
+    expect((await claimPlayer(asDb('dan'), T, 'free', 'dan', '4444')).ok).toBe(true);
+  });
+});
+
+describe('resetGroupCode', () => {
+  it('moves the group to a new code and generation, keeping the admin in', async () => {
+    expect((await resetGroupCode(asDb('admin'), T, 'admin', 'NEW001')).ok).toBe(true);
+    expect((await readTurnus())?.memberEpoch).toBe(1);
+    expect((await read('members/admin'))?.epoch).toBe(1);
+    expect(await read('roles/admin')).toEqual({ role: 'admin', epoch: 1 });
+    expect(await joinTurnus(asDb('alice'), T, 'alice', 'PLAY01')).toEqual({
+      ok: false,
+      error: { code: 'INVALID_CODE' },
+    });
+    expect(await joinTurnus(asDb('alice'), T, 'alice', 'NEW001')).toEqual({
+      ok: true,
+      value: 'player',
+    });
+    expect(await read('roles/alice')).toEqual({ role: 'player', epoch: 1 });
   });
 });
 

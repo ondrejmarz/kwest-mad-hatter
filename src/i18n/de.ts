@@ -20,6 +20,8 @@ export const de: Dictionary = {
     fromCache: 'Zwischengespeicherte Daten',
   },
   common: {
+    done: 'Fertig',
+    cancel: 'Abbrechen',
     back: 'Zurück',
     loading: 'Lädt…',
     retry: 'Erneut versuchen',
@@ -32,6 +34,12 @@ export const de: Dictionary = {
     inactive: 'Inaktiv',
   },
   entry: {
+    codeChangedHint:
+      'Der Organisator hat den Gruppencode geändert. Gib den neuen Code ein, den er dir gegeben hat.',
+    codeChangedTitle: 'Der Code für {name} hat sich geändert',
+    codeChangedBody:
+      'Der Organisator hat einen neuen Code gesetzt und alle Geräte abgemeldet. Gib den neuen Code ein, deine Figur wartet auf dich.',
+    codeChangedAction: 'Neuen Code eingeben',
     groupsTitle: 'Gruppen',
     appSection: 'App',
     pickTitle: 'Welches Abenteuer erwartet dich?',
@@ -77,6 +85,13 @@ export const de: Dictionary = {
     },
   },
   admin: {
+    resetCode: 'Gruppencode ändern',
+    resetCodeHint:
+      'Der neue Code ersetzt den aktuellen. Alle anderen Geräte, auch die der Organisatoren, sind von der Gruppe abgemeldet, bis sie ihn eingeben. Die Figuren bleiben bei ihren Geräten. Der Admin-Code ändert sich nicht.',
+    newCodeLabel: 'Neuer Gruppencode',
+    resetCodeSubmit: 'Code ändern und die anderen abmelden',
+    resetCodeDone: 'Fertig. Alle anderen kommen mit diesem Code zurück in die Gruppe:',
+    codeTooShort: 'Der Code braucht mindestens {min} Zeichen.',
     unlockTitle: 'Admin-Zugang',
     unlockHint: 'Der Admin-Code der Gruppe.',
     unlockSubmit: 'Entsperren',
@@ -217,7 +232,17 @@ export const de: Dictionary = {
     isTargeted: 'Ist Ziel',
     targetedByLabel: 'Ziel',
     detailsOnProfile: 'Deine Statistiken und deinen Verlauf findest du in deinem Profil.',
-    unlink: 'Von dieser Figur abmelden',
+    unlink: 'Figur von diesem Gerät trennen',
+    accessTitle: 'Zugang zur Figur',
+    accessDevices: 'Angemeldete Geräte: {count}',
+    newPinLabel: 'Neue PIN',
+    setPin: 'PIN setzen',
+    pinSet: '{name} hat eine neue PIN. Sag sie dem Spieler.',
+    releaseDevices: 'Von allen Geräten trennen',
+    releaseConfirmBody:
+      '{name} wird von allen Geräten getrennt, zurück geht es nur mit der PIN. Ist die PIN bekannt geworden, setz auch eine neue.',
+    releaseConfirm: 'Trennen',
+    devicesReleased: '{name} ist von allen Geräten getrennt.',
   },
   ledger: {
     statsTitle: 'Statistik',
@@ -494,6 +519,24 @@ export const de: Dictionary = {
     version: 'Version {version}',
   },
   profile: {
+    characterSection: 'Figur',
+    devices: 'Angemeldete Geräte',
+    changePin: 'PIN ändern',
+    changePinHint:
+      'Gib die aktuelle PIN ein, dann die neue. Merk sie dir, sie wird nirgends angezeigt.',
+    changePinAdminHint:
+      'Als Organisator setzt du die PIN auch ohne die aktuelle. Merk sie dir, sie wird nirgends angezeigt.',
+    currentPin: 'Aktuelle PIN',
+    newPin: 'Neue PIN (4 Ziffern)',
+    repeatPin: 'Neue PIN wiederholen',
+    changePinSubmit: 'PIN ändern',
+    pinMismatch: 'Die neuen PINs stimmen nicht überein.',
+    wrongCurrentPin: 'Die aktuelle PIN stimmt nicht.',
+    pinChanged: 'Die PIN ist geändert. Die Figur bleibt auf allen ihren Geräten angemeldet.',
+    unlink: 'Figur von diesem Gerät trennen',
+    unlinkBody:
+      'Dieses Gerät spielt dann nicht mehr als {name}. Mit ihrer PIN kommst du unter den Spielern zurück.',
+    unlinkConfirm: 'Trennen',
     noCharacter: 'Keine Figur ausgewählt',
     showMore: 'Mehr anzeigen',
     pickStat: 'Statistik',

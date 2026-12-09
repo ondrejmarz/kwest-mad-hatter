@@ -20,6 +20,8 @@ export const en: Dictionary = {
     fromCache: 'Showing cached data',
   },
   common: {
+    done: 'Done',
+    cancel: 'Cancel',
     back: 'Back',
     loading: 'Loading…',
     retry: 'Try again',
@@ -32,6 +34,11 @@ export const en: Dictionary = {
     inactive: 'Inactive',
   },
   entry: {
+    codeChangedHint: 'Your organizer changed the group code. Enter the new code they gave you.',
+    codeChangedTitle: 'The code for {name} has changed',
+    codeChangedBody:
+      'Your organizer set a new code and signed every device out. Enter the new code and your character will be waiting for you.',
+    codeChangedAction: 'Enter the new code',
     groupsTitle: 'Groups',
     appSection: 'App',
     pickTitle: 'What adventure awaits you?',
@@ -77,6 +84,13 @@ export const en: Dictionary = {
     },
   },
   admin: {
+    resetCode: 'Change the group code',
+    resetCodeHint:
+      "The new code replaces the current one. Every other device, organizers' too, is signed out of the group until it enters it. Characters stay with their devices. The admin code does not change.",
+    newCodeLabel: 'New group code',
+    resetCodeSubmit: 'Change the code and sign the others out',
+    resetCodeDone: 'Done. Everyone else gets back into the group with this code:',
+    codeTooShort: 'The code needs at least {min} characters.',
     unlockTitle: 'Admin access',
     unlockHint: "The group's admin code.",
     unlockSubmit: 'Unlock',
@@ -215,7 +229,17 @@ export const en: Dictionary = {
     isTargeted: 'Targeted',
     targetedByLabel: 'Targeted',
     detailsOnProfile: 'Your stats and history are on your Profile.',
-    unlink: 'Sign out of this character',
+    unlink: 'Disconnect the character from this device',
+    accessTitle: 'Access to the character',
+    accessDevices: 'Signed-in devices: {count}',
+    newPinLabel: 'New PIN',
+    setPin: 'Set PIN',
+    pinSet: '{name} has a new PIN. Tell the player.',
+    releaseDevices: 'Disconnect from all devices',
+    releaseConfirmBody:
+      '{name} will be disconnected from every device, and the player gets back to it only with the PIN. If the PIN got around, set a new one too.',
+    releaseConfirm: 'Disconnect',
+    devicesReleased: '{name} is disconnected from every device.',
   },
   ledger: {
     statsTitle: 'Statistics',
@@ -489,6 +513,24 @@ export const en: Dictionary = {
     version: 'Version {version}',
   },
   profile: {
+    characterSection: 'Character',
+    devices: 'Signed-in devices',
+    changePin: 'Change PIN',
+    changePinHint:
+      'Enter the current PIN, then the new one. Remember it, it is never shown anywhere.',
+    changePinAdminHint:
+      'As an organizer you set the PIN without the current one. Remember it, it is never shown anywhere.',
+    currentPin: 'Current PIN',
+    newPin: 'New PIN (4 digits)',
+    repeatPin: 'New PIN again',
+    changePinSubmit: 'Change PIN',
+    pinMismatch: "The new PINs don't match.",
+    wrongCurrentPin: 'The current PIN is wrong.',
+    pinChanged: 'The PIN is changed. The character stays signed in on all its devices.',
+    unlink: 'Disconnect the character from this device',
+    unlinkBody:
+      'This device stops playing as {name}. You can get back to the character with its PIN among the players.',
+    unlinkConfirm: 'Disconnect',
     noCharacter: 'No character selected',
     showMore: 'Show more',
     pickStat: 'Statistic',

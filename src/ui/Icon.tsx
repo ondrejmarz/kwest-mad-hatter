@@ -21,7 +21,11 @@ export type IconName =
   | 'chevron'
   | 'back'
   | 'plus'
-  | 'minus';
+  | 'minus'
+  | 'key'
+  | 'unlink'
+  | 'devices'
+  | 'reset';
 
 // Line icons on a 24px grid, drawn with the current text colour (Lucide shapes, ISC licence).
 const PATHS: Record<IconName, ReactNode> = {
@@ -146,6 +150,34 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   minus: <path d="M5 12h14" />,
+  key: (
+    <>
+      <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+      <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+    </>
+  ),
+  unlink: (
+    <>
+      <path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71" />
+      <path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71" />
+      <path d="M8 2v3" />
+      <path d="M2 8h3" />
+      <path d="M16 19v3" />
+      <path d="M19 16h3" />
+    </>
+  ),
+  devices: (
+    <>
+      <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+      <path d="M12 18h.01" />
+    </>
+  ),
+  reset: (
+    <>
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </>
+  ),
 };
 
 /** A line icon in the text colour. Decorative: whatever it sits on carries the accessible name. */

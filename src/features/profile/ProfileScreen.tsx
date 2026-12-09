@@ -20,6 +20,7 @@ import {
   useTurnus,
 } from '../session';
 
+import { CharacterSection } from './CharacterSection';
 import { LeaderboardDialog } from './LeaderboardDialog';
 import { LedgerHistoryDialog } from './LedgerHistoryDialog';
 import { LedgerHistory, LedgerStats } from './ledgerView';
@@ -112,6 +113,12 @@ export function ProfileScreen() {
             </>
           )}
         </section>
+
+        {myPlayer !== null && (
+          <div className="order-last md:order-none">
+            <CharacterSection player={myPlayer} />
+          </div>
+        )}
 
         <Section title={t('profile.appSection')} className="order-last md:order-none">
           <div className="divide-y divide-border rounded-card border border-border bg-surface-raised">

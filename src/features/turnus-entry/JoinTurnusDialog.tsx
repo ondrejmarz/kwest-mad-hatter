@@ -13,14 +13,17 @@ import { useSession } from '../session';
 /**
  * Join a turnus (spec 3a, 11) — the same dialog shape as claiming a character on the roster. The
  * code is verified by the rules (a wrong code is a denied write); on success the caller folds the
- * entry chrome and enters the turnus, so the dialog stays busy rather than resetting.
+ * entry chrome and enters the turnus, so the dialog stays busy rather than resetting. A device an
+ * organizer's code reset signed out (`codeChanged`) is told why it needs a code again.
  */
 export function JoinTurnusDialog({
   turnus,
+  codeChanged = false,
   onClose,
   onJoined,
 }: {
   turnus: Turnus;
+  codeChanged?: boolean;
   onClose: () => void;
   onJoined: () => void;
 }) {
@@ -47,7 +50,9 @@ export function JoinTurnusDialog({
   return (
     <Dialog open onClose={onClose} title={turnus.name}>
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <p className="text-sm text-content-muted">{t('entry.codeHint')}</p>
+        <p className="text-sm text-content-muted">
+          {t(codeChanged ? 'entry.codeChangedHint' : 'entry.codeHint')}
+        </p>
         <TextInput
           label={t('entry.codeLabel')}
           value={code}

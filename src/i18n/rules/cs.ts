@@ -90,6 +90,7 @@ export const rulesCs: RulesContent = {
         title: 'Vstup do skupiny',
         blocks: [
           'Na úvodní obrazovce ťukni v sekci Skupiny na svou skupinu a zadej kód. Stačí to jednou, při dalším spuštění tě aplikace pustí rovnou dovnitř. Ze skupiny odejdeš na Profilu tlačítkem „Odejít ze skupiny“ a zpátky se vrátíš bez kódu.',
+          'Když organizátor změní kód skupiny, odhlásí tím ze skupiny všechna zařízení. Aplikace ti řekne proč, zadáš nový kód a postava ti zůstane.',
           'Tip: Nainstaluj si aplikaci na plochu ještě před vstupem do skupiny. Na iPhonu má nainstalovaná aplikace vlastní paměť, oddělenou od Safari. Kdo vstoupí v Safari a teprve potom aplikaci nainstaluje, musí v ní zadat kód i PIN postavy znovu.',
         ],
       },
@@ -101,7 +102,7 @@ export const rulesCs: RulesContent = {
         title: 'Nová postava',
         blocks: [
           'Na záložce Hráči ťukni na +, zadej jméno a PIN. Dokud postavu organizátor neschválí, čeká šedě v sekci „Čeká na schválení“ a nejde si ji vzít. Schválením dostane postava počáteční mince.',
-          'PIN si zapamatuj. Bez něj se ke své postavě na jiném zařízení nedostaneš.',
+          'PIN si zapamatuj. Bez něj se ke své postavě na jiném zařízení nedostaneš. Na Profilu ho změníš, když znáš ten současný. Zapomenutý PIN ti nastaví organizátor.',
         ],
       },
     },
@@ -115,7 +116,8 @@ export const rulesCs: RulesContent = {
           [
             'Když si na zařízení zabereš jinou postavu, tu předchozí tím pustíš.',
             'Svou postavu můžeš mít zároveň na víc zařízeních, třeba na telefonu i na tabletu.',
-            'Od postavy se odhlásíš na její kartě tlačítkem „Odhlásit se od postavy“.',
+            'Od postavy se odpojíš na Profilu nebo na její kartě tlačítkem „Odpojit postavu od tohoto zařízení“.',
+            'Na Profilu vidíš, na kolika zařízeních je postava přihlášená. Je jich víc, než čekáš? Organizátor ji umí odpojit ze všech zařízení a dát jí nový PIN.',
           ],
         ],
       },

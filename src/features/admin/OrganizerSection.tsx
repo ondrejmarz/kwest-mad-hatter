@@ -8,13 +8,15 @@ import { Section } from '../../ui/Section';
 import { useSession } from '../session';
 
 import { ImportDialog } from './catalog/ImportDialog';
+import { ResetGroupCodeDialog } from './settings/ResetGroupCodeDialog';
 import { SettingsDialog } from './settings/SettingsDialog';
 
-type Which = 'import' | 'settings' | null;
+type Which = 'import' | 'settings' | 'code' | null;
 
 /**
  * "Organizátor" at the end of an admin's profile (spec 9.4): what an organizer needs now and then,
- * the catalog import and the group settings, each opening its dialog, and the self-downgrade. The round's own actions sit on the board, a new poll among the polls. Lives in
+ * the catalog import, the group settings and a new group code, each opening its dialog, and the
+ * self-downgrade. The round's own actions sit on the board, a new poll among the polls. Lives in
  * the admin feature so it stays in the lazy admin chunk.
  */
 export function OrganizerSection() {
@@ -46,11 +48,18 @@ export function OrganizerSection() {
           chevron
           onClick={() => setOpen('settings')}
         />
+        <MenuRow
+          icon="reset"
+          label={t('admin.resetCode')}
+          chevron
+          onClick={() => setOpen('code')}
+        />
         <MenuRow icon="adminOff" label={t('admin.leaveAdmin')} disabled={leaving} onClick={leave} />
       </div>
 
       {open === 'import' && <ImportDialog onClose={close} />}
       {open === 'settings' && <SettingsDialog onClose={close} />}
+      {open === 'code' && <ResetGroupCodeDialog onClose={close} />}
     </Section>
   );
 }

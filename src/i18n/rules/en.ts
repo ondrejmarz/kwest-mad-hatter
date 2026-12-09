@@ -86,6 +86,7 @@ export const rulesEn: RulesContent = {
         title: 'Joining a group',
         blocks: [
           'On the start screen, tap your group under Groups and enter the code. You only do this once, next time the app takes you straight in. You leave the group in Profile with “Leave the group”, and you can come back without the code.',
+          'When the organizer changes the group code, every device is signed out of the group. The app tells you why, you enter the new code and your character is still yours.',
           'Tip: Install the app on your home screen before you join. On an iPhone the installed app keeps its own storage, separate from Safari. If you join in Safari and install afterwards, you have to enter the code and your character’s PIN again in the app.',
         ],
       },
@@ -97,7 +98,7 @@ export const rulesEn: RulesContent = {
         title: 'A new character',
         blocks: [
           'On the Players tab, tap +, enter a name and a PIN. Until the organizer approves the character, it waits greyed out under “Waiting for approval” and nobody can claim it. Once approved, it receives the starting coins.',
-          'Remember your PIN. Without it you can’t reach your character from another device.',
+          'Remember your PIN. Without it you can’t reach your character from another device. You can change it in Profile if you know the current one. The organizer sets a new one if you forget it.',
         ],
       },
     },
@@ -111,7 +112,8 @@ export const rulesEn: RulesContent = {
           [
             'Claiming a different character on a device releases the previous one.',
             'You can have your character on several devices at once, say your phone and a tablet.',
-            'To sign out, use “Sign out of this character” on its card.',
+            'To disconnect, use “Disconnect the character from this device” in Profile or on its card.',
+            'Profile shows how many devices the character is signed in on. More than you expected? The organizer can disconnect it from all of them and give it a new PIN.',
           ],
         ],
       },

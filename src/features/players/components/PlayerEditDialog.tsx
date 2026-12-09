@@ -12,6 +12,8 @@ import { FormError } from '../../../ui/FormError';
 import { Icon } from '../../../ui/Icon';
 import { TextInput } from '../../../ui/TextInput';
 
+import { PlayerAccessSection } from './PlayerAccessSection';
+
 /**
  * Admin edit of a player (spec 9.4): rename, and a coin adjustment that requires a note as a
  * justification (the `adjustCoins` transaction floors the balance). Renaming is a plain write;
@@ -122,6 +124,7 @@ export function PlayerEditDialog({
           {t('players.save')}
         </Button>
       </form>
+      {player.status === 'approved' && <PlayerAccessSection player={player} turnusId={turnusId} />}
     </Dialog>
   );
 }

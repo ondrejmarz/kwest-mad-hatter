@@ -885,3 +885,128 @@ describe('turnus entry', () => {
     await assertFails(setDoc(doc(db, path('members/newbie')), { role: 'admin' }));
   });
 });
+
+describe('polls', () => {
+  // Alice is p1, Bob p2; Dan is a member without a character.
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      const poll = (over: Record<string, unknown>): Record<string, unknown> => ({
+        title: 'Kam?',
+        description: '',
+        options: ['Hory', 'Voda', 'Les'],
+        multiple: false,
+        anonymous: true,
+        deadline: null,
+        closedAt: null,
+        createdAt: serverTimestamp(),
+        ...over,
+      });
+      await setDoc(doc(db, path('polls/anon')), poll({}));
+      await setDoc(doc(db, path('polls/multi')), poll({ multiple: true }));
+      await setDoc(doc(db, path('polls/public')), poll({ anonymous: false }));
+      await setDoc(doc(db, path('polls/closed')), poll({ closedAt: serverTimestamp() }));
+      await setDoc(
+        doc(db, path('polls/expired')),
+        poll({ deadline: new Date(Date.now() - 60_000) }),
+      );
+      await setDoc(doc(db, path('polls/closed/ballots/old')), { choices: [1] });
+    });
+  });
+
+  // The first vote: a fresh ballot and the voter's marker pointing at it, in one commit.
+  const vote = (uid: string, pollId: string, pid: string, ballot: Record<string, unknown>) => {
+    const db = authed(uid);
+    const batch = writeBatch(db);
+    const ballotRef = doc(collection(db, path(`polls/${pollId}/ballots`)));
+    batch.set(ballotRef, ballot);
+    batch.set(doc(db, path(`polls/${pollId}/voters/${pid}`)), { ballotId: ballotRef.id });
+    return { commit: () => batch.commit(), ballotId: ballotRef.id };
+  };
+
+  it('lets members read polls and only admins write them', async () => {
+    await assertSucceeds(getDoc(doc(authed('dan'), path('polls/anon'))));
+    await assertFails(updateDoc(doc(authed('alice'), path('polls/anon')), { closedAt: null }));
+    await assertSucceeds(
+      updateDoc(doc(authed('admin'), path('polls/anon')), { closedAt: serverTimestamp() }),
+    );
+  });
+
+  it('takes a nameless vote in an anonymous poll, once per character', async () => {
+    await assertSucceeds(vote('alice', 'anon', 'p1', { choices: [0] }).commit());
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [1] }).commit());
+  });
+
+  it('refuses a named ballot in an anonymous poll', async () => {
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [0], playerId: 'p1' }).commit());
+  });
+
+  it('refuses a ballot without its marker, or a marker without its ballot', async () => {
+    const db = authed('alice');
+    await assertFails(addBallot(db, 'anon', { choices: [0] }));
+    await assertFails(setDoc(doc(db, path('polls/anon/voters/p1')), { ballotId: 'nothing' }));
+  });
+
+  it('refuses a vote for another character or without one', async () => {
+    await assertFails(vote('alice', 'anon', 'p2', { choices: [0] }).commit());
+    await assertFails(vote('dan', 'anon', 'p3', { choices: [0] }).commit());
+  });
+
+  it('checks the choices against the poll', async () => {
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [] }).commit());
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [0, 1] }).commit());
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [3] }).commit());
+    await assertFails(vote('alice', 'multi', 'p1', { choices: [1, 1] }).commit());
+    await assertSucceeds(vote('alice', 'multi', 'p1', { choices: [0, 2] }).commit());
+  });
+
+  it('makes a public ballot name its voter truthfully', async () => {
+    await assertFails(vote('alice', 'public', 'p1', { choices: [0] }).commit());
+    await assertFails(vote('alice', 'public', 'p1', { choices: [0], playerId: 'p2' }).commit());
+    await assertSucceeds(vote('alice', 'public', 'p1', { choices: [0], playerId: 'p1' }).commit());
+  });
+
+  it('refuses votes once the poll is closed or past its deadline', async () => {
+    await assertFails(vote('alice', 'closed', 'p1', { choices: [0] }).commit());
+    await assertFails(vote('alice', 'expired', 'p1', { choices: [0] }).commit());
+  });
+
+  it('lets a voter change their own ballot only', async () => {
+    const first = vote('alice', 'anon', 'p1', { choices: [0] });
+    await first.commit();
+    const bobs = vote('bob', 'anon', 'p2', { choices: [2] });
+    await bobs.commit();
+    await assertSucceeds(
+      setDoc(doc(authed('alice'), path(`polls/anon/ballots/${first.ballotId}`)), { choices: [1] }),
+    );
+    await assertFails(
+      setDoc(doc(authed('alice'), path(`polls/anon/ballots/${bobs.ballotId}`)), { choices: [1] }),
+    );
+    await assertFails(
+      updateDoc(doc(authed('alice'), path('polls/anon/voters/p1')), { ballotId: 'x' }),
+    );
+  });
+
+  it('shows the ballots after voting, after the end, and to admins', async () => {
+    const ballots = (uid: string, pollId: string) =>
+      getDocs(collection(authed(uid), path(`polls/${pollId}/ballots`)));
+    await assertFails(ballots('alice', 'anon'));
+    await vote('alice', 'anon', 'p1', { choices: [0] }).commit();
+    await assertSucceeds(ballots('alice', 'anon'));
+    await assertFails(ballots('bob', 'anon'));
+    await assertSucceeds(ballots('admin', 'anon'));
+    await assertSucceeds(ballots('dan', 'closed'));
+  });
+
+  it('keeps the voter marker to its owner, while admins can delete it', async () => {
+    await vote('alice', 'anon', 'p1', { choices: [0] }).commit();
+    await assertSucceeds(getDoc(doc(authed('alice'), path('polls/anon/voters/p1'))));
+    await assertFails(getDoc(doc(authed('bob'), path('polls/anon/voters/p1'))));
+    await assertFails(getDoc(doc(authed('admin'), path('polls/anon/voters/p1'))));
+    await assertSucceeds(deleteDoc(doc(authed('admin'), path('polls/anon/voters/p1'))));
+  });
+});
+
+function addBallot(db: ReturnType<typeof authed>, pollId: string, data: Record<string, unknown>) {
+  return setDoc(doc(collection(db, path(`polls/${pollId}/ballots`))), data);
+}

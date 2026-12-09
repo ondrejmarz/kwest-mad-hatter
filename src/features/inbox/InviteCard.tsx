@@ -22,10 +22,11 @@ import { useCatalogTasks, useMyPlayer, usePlayers, useSession, useTurnus } from 
 import { taskErrorKey } from '../tasks';
 
 import type { InviteEntry } from './inviteEntries';
-import { PairInviteCard } from './PairInviteCard';
+import { type InviteFrame, PairInviteCard } from './PairInviteCard';
 
 /**
- * A pair invite in the inbox with what can be done about it (spec 7). The invited player accepts or
+ * A pair invite with what can be done about it (spec 7), on the board while it waits on the player
+ * and in the profile's player card while it lasts. The invited player accepts or
  * declines; a pair, sent or accepted, can be cancelled for both, a pick for the current round by its
  * sender until the partner answers, and then by either member, who both lose the task. While the
  * round is locked, every action waits for it to reopen; with task switching off, so does calling off
@@ -33,14 +34,11 @@ import { PairInviteCard } from './PairInviteCard';
  */
 export function InviteCard({
   entry,
-  isNew = false,
-  framed = true,
+  frame = 'card',
   leaveInviterIds,
 }: {
   entry: InviteEntry;
-  isNew?: boolean;
-  /** False when the card stands alone in a dialog. */
-  framed?: boolean;
+  frame?: InviteFrame;
   /** Who sent the reservation invites this player accepted: accepting this one cancels those pairs. */
   leaveInviterIds: readonly PlayerId[];
 }) {
@@ -159,8 +157,7 @@ export function InviteCard({
       description={task !== undefined ? localize(task.description, locale) : ''}
       answer={entry.answer}
       waitingOnYou={waiting}
-      isNew={isNew}
-      framed={framed}
+      frame={frame}
       note={note}
       actions={actions}
     >

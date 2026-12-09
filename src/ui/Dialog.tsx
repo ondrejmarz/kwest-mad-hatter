@@ -74,7 +74,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-label={title ?? ariaLabel}
-        className="w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface-raised p-5 shadow-lg"
+        className="w-full max-w-lg overflow-y-auto rounded-card border border-border bg-surface-raised p-5 shadow-lg"
         // Cap the panel so the ✕ below it always stays on screen; the panel itself scrolls.
         style={{
           maxHeight: 'calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 6rem)',

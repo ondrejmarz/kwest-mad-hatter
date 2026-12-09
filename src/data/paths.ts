@@ -84,3 +84,16 @@ export const purchasesCol = (db: Firestore, t: string) =>
   collection(db, 'turnuses', t, 'purchases');
 export const purchaseDoc = (db: Firestore, t: string, id: string) =>
   doc(db, 'turnuses', t, 'purchases', id);
+
+// Polls on the board (spec 9.1). A vote is a ballot with an auto id and, in an anonymous poll, no
+// name; the voter's own marker (keyed by player, readable only by them) points at it, so a character
+// votes once and can change the vote, while nobody else can tell whose ballot is whose.
+export const pollsCol = (db: Firestore, t: string) => collection(db, 'turnuses', t, 'polls');
+export const pollDoc = (db: Firestore, t: string, pollId: string) =>
+  doc(db, 'turnuses', t, 'polls', pollId);
+export const pollBallotsCol = (db: Firestore, t: string, pollId: string) =>
+  collection(db, 'turnuses', t, 'polls', pollId, 'ballots');
+export const pollBallotDoc = (db: Firestore, t: string, pollId: string, ballotId: string) =>
+  doc(db, 'turnuses', t, 'polls', pollId, 'ballots', ballotId);
+export const pollVoterDoc = (db: Firestore, t: string, pollId: string, playerId: string) =>
+  doc(db, 'turnuses', t, 'polls', pollId, 'voters', playerId);

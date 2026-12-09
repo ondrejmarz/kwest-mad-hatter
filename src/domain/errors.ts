@@ -28,6 +28,16 @@ export type DomainError =
   | { readonly code: 'PLAYER_ALREADY_CLAIMED' }
   | { readonly code: 'INVALID_CODE' }
   | { readonly code: 'CLAIM_LOCKED_OUT'; readonly retryAfterMs: number }
-  | { readonly code: 'REQUIRES_ONLINE' };
+  | { readonly code: 'REQUIRES_ONLINE' }
+  | { readonly code: 'POLL_TITLE_REQUIRED' }
+  | { readonly code: 'POLL_TOO_FEW_OPTIONS'; readonly min: number }
+  | { readonly code: 'POLL_TOO_MANY_OPTIONS'; readonly max: number }
+  | { readonly code: 'POLL_DUPLICATE_OPTION'; readonly option: string }
+  | { readonly code: 'POLL_DEADLINE_PAST' }
+  | { readonly code: 'POLL_HAS_VOTES' }
+  | { readonly code: 'POLL_CLOSED' }
+  | { readonly code: 'POLL_CHOICE_REQUIRED' }
+  | { readonly code: 'POLL_SINGLE_CHOICE' }
+  | { readonly code: 'POLL_INVALID_CHOICE' };
 
 export type DomainErrorCode = DomainError['code'];

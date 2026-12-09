@@ -8,6 +8,7 @@ import {
   type RuleId,
   type RuleSectionId,
 } from '../../i18n/rules/structure';
+import { BackHeading } from '../../ui/BackHeading';
 
 import { RuleDetailDialog } from './RuleDetailDialog';
 import { RuleSectionCard } from './RuleSectionCard';
@@ -17,11 +18,12 @@ function sectionAnchor(id: RuleSectionId): string {
 }
 
 /**
- * The Pravidla tab (spec 9): every rule as one short line, grouped into sections, with shortcuts to
- * jump between them. A rule that needs more context opens its detail in a dialog, and each detail
- * links on to related rules. The footer says when the text was last checked against the game.
+ * The rules (spec 9): every rule as one short line, grouped into sections, with shortcuts to jump
+ * between them. A rule that needs more context opens its detail in a dialog, and each detail links
+ * on to related rules. The footer says when the text was last checked against the game. Opened
+ * from a menu (the entry screen's, the profile's), so its heading carries the way back there.
  */
-export function RulesScreen() {
+export function RulesScreen({ backTo }: { backTo: string }) {
   const { locale } = useTranslation();
   const content = RULES[locale];
   const [openRule, setOpenRule] = useState<RuleId | null>(null);
@@ -39,18 +41,18 @@ export function RulesScreen() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="text-center">
-        <h1 className="text-xl font-bold text-content sm:text-2xl">{content.title}</h1>
+      <header>
+        <BackHeading title={content.title} backTo={backTo} />
         <p className="mt-2 text-content-muted">{content.intro}</p>
       </header>
 
-      <nav aria-label={content.contents} className="flex flex-wrap justify-center gap-2">
+      <nav aria-label={content.contents} className="flex flex-wrap gap-2">
         {RULE_SECTIONS.map((section) => (
           <button
             key={section.id}
             type="button"
             onClick={() => jumpTo(section.id)}
-            className="rounded-lg border border-border bg-surface-raised px-3 py-1.5 text-sm text-content"
+            className="rounded-full border border-border bg-surface-raised px-3 py-1.5 text-sm text-content"
           >
             {content.sections[section.id].short}
           </button>

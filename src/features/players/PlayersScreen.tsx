@@ -8,6 +8,7 @@ import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { Button } from '../../ui/Button';
 import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
+import { Icon } from '../../ui/Icon';
 import { Select } from '../../ui/Select';
 import { Spinner } from '../../ui/Spinner';
 import {
@@ -45,7 +46,10 @@ function playerComparator(sort: PlayerSort): (a: Player, b: Player) => number {
   }
 }
 
-/** The main screen (spec 9.1): own card, sorted roster, pending section, add + claim + edit. */
+/**
+ * The players (spec 9.1): the own card first, then the sorted roster, the characters waiting for
+ * approval, and adding, claiming and editing a character.
+ */
 export function PlayersScreen() {
   const { t } = useTranslation();
   const { turnus, role } = useSession();
@@ -122,16 +126,15 @@ export function PlayersScreen() {
         <Button
           variant="secondary"
           size="icon"
-          className="shrink-0"
           aria-label={t('players.addPlayer')}
           onClick={() => setCreateOpen(true)}
         >
-          +
+          <Icon name="plus" className="h-5 w-5" />
         </Button>
       </div>
 
       {others.length === 0 && myPlayer === null ? (
-        <EmptyState title={t('nav.players')} description={t('players.empty')} />
+        <EmptyState title={t('players.title')} description={t('players.empty')} />
       ) : (
         // The own card leads the list, a step apart from the others on a phone; on a wider screen it
         // simply takes the first place in the grid.
@@ -182,7 +185,12 @@ export function PlayersScreen() {
         />
       )}
       {editing !== null && (
-        <PlayerEditDialog player={editing} onClose={() => setEditing(null)} turnusId={turnusId} />
+        // The live doc, so the dialog follows what it changes (devices released, a rename).
+        <PlayerEditDialog
+          player={players.find((player) => player.id === editing.id) ?? editing}
+          onClose={() => setEditing(null)}
+          turnusId={turnusId}
+        />
       )}
     </section>
   );

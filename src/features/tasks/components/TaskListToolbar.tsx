@@ -5,6 +5,7 @@ import { categoryLabel } from '../../../lib/category';
 import { TYPE_OPTIONS } from '../../../lib/group';
 import { Button } from '../../../ui/Button';
 import { Checkbox } from '../../../ui/Checkbox';
+import { Icon } from '../../../ui/Icon';
 import { Select } from '../../../ui/Select';
 import { TASK_SORTS, type TaskSort } from '../taskList';
 
@@ -67,14 +68,8 @@ export function TaskListToolbar({
           </Select>
         </div>
         {onAdd !== undefined && (
-          <Button
-            variant="secondary"
-            size="icon"
-            className="shrink-0"
-            aria-label={t('tasks.add')}
-            onClick={onAdd}
-          >
-            +
+          <Button variant="secondary" size="icon" aria-label={t('tasks.add')} onClick={onAdd}>
+            <Icon name="plus" className="h-5 w-5" />
           </Button>
         )}
       </div>

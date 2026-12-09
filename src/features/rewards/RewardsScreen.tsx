@@ -18,6 +18,7 @@ import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { Button } from '../../ui/Button';
 import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
+import { Icon } from '../../ui/Icon';
 import { Select } from '../../ui/Select';
 import { Spinner } from '../../ui/Spinner';
 import {
@@ -153,11 +154,10 @@ export function RewardsScreen() {
           <Button
             variant="secondary"
             size="icon"
-            className="shrink-0"
             aria-label={t('rewards.add')}
             onClick={() => setEditing(null)}
           >
-            +
+            <Icon name="plus" className="h-5 w-5" />
           </Button>
         )}
       </div>

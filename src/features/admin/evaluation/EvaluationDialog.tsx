@@ -42,12 +42,7 @@ export function EvaluationDialog({ onClose }: { onClose: () => void }) {
   const current = turnusState.status === 'ready' ? turnusState.data : null;
 
   return (
-    <Dialog
-      open
-      onClose={onClose}
-      closeOnBackdrop={false}
-      ariaLabel={t('eval.title', { day: current?.currentDay ?? '' })}
-    >
+    <Dialog open onClose={onClose} closeOnBackdrop={false} ariaLabel={t('eval.title')}>
       {current !== null && tasksState.status === 'ready' && rewardsState.status === 'ready' ? (
         <EvaluationWizard
           turnus={current}

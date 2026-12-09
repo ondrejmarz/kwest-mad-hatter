@@ -18,7 +18,7 @@ import { TextInput } from '../../../ui/TextInput';
 
 const FORMS: readonly RewardForm[] = ['reward', 'punish_someone', 'punish_all'];
 const AREA =
-  'min-h-20 w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-content outline-none focus:border-accent';
+  'min-h-20 w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-content outline-none focus:border-accent';
 
 /** Add or edit one reward (spec 9.4). Name, description and each tag are one `cs|en|de` field (like
  * the import), keeping the form short on mobile. `punish_someone` also picks how many players it

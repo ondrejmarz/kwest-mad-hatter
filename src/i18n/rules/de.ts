@@ -39,35 +39,45 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Runden',
         blocks: [
-          'Eine Runde dauert von einem Abschluss bis zum nächsten. Das muss kein Tag sein, ein Tag ist aber empfohlen, weil die Aufgaben im Katalog auf einen ganzen Tag ausgelegt sind. Der Organisator kann trotzdem mehrmals am Tag oder alle paar Tage abschließen, ganz wie ihr es vereinbart.',
+          'Eine Runde dauert von einem Rundenabschluss bis zum nächsten. Meist ist das ein Tag, aber das entscheidet der Organisator.',
           'Während einer Runde:',
           [
             'erledigst du deine Aufgabe für die laufende Runde,',
             'reservierst du eine Aufgabe für die nächste Runde,',
             'bietest du in der Auktion auf Belohnungen.',
           ],
-          'Am Ende der Runde trägt der Organisator ein, wer seine Aufgabe erledigt hat. Die App zahlt die Münzen aus, wertet die Auktion aus, verteilt die Aufgaben für die nächste Runde und startet eine neue Runde.',
+          'Am Ende der Runde trägt der Organisator ein, wer seine Aufgabe erledigt hat. Die App verteilt die Münzen, wertet die Auktion aus, verteilt die Aufgaben für die nächste Runde und startet eine neue Runde.',
         ],
       },
     },
     inbox: {
-      summary: 'Die Glocke oben links zeigt, was auf dich wartet und was neu ist.',
+      summary:
+        'Oben auf der Pinnwand steht unter „Wartet auf dich“, was das Spiel gerade von dir braucht.',
       detail: {
-        title: 'Benachrichtigungen',
+        title: 'Wartet auf dich',
         blocks: [
-          'Unter der Glocke findest du:',
+          'Oben auf der Pinnwand findest du:',
           [
-            'Einladungen zu Paaren, die auf deine Antwort warten,',
-            'eine Erinnerung, wenn du keine Aufgabe für die laufende Runde oder keine Reservierung für die nächste hast und diese Runde schon offene Kategorien hat,',
-            'deine übrigen Einladungen, solange sie gelten, samt Antwort des Partners,',
-            'eine Nachricht, wenn dein Partner euer Paar oder die Einladung abbricht oder die gemeinsame Aufgabe verlässt,',
-            'Änderungen deiner Münzen durch den Organisator,',
-            'die für die nächste Runde geöffneten Kategorien,',
-            'dass in der Auktion eine Strafe auf dich zielt (wer, erfährst du erst beim Rundenabschluss, und nur wenn das Gebot gewinnt),',
-            'die Ergebnisse der letzten Runde.',
+            'die Ergebnisse der letzten Runde, bis du sie annimmst,',
+            'Paar-Einladungen, die auf deine Antwort warten,',
+            'eine Erinnerung, wenn du keine Aufgabe für die laufende Runde oder keine Reservierung für die nächste hast und diese Runde schon offene Kategorien hat. Hat dich dein Partner darum gebracht, sagt die Erinnerung warum,',
+            'Umfragen, in denen du noch nicht abgestimmt hast.',
           ],
-          'Der Organisator sieht hier außerdem die Figuren, die auf Freigabe warten.',
-          'Die Zahl an der Glocke zählt, was auf dich wartet oder neu ist. Eine neue Einladung und die Rundenergebnisse springen einmal von selbst auf, alles andere findest du nur unter der Glocke. Nachrichten aus der laufenden Runde bleiben bis zu ihrem Abschluss. Aus der letzten Runde bleiben nur ungelesene, den Rest fassen ihre Ergebnisse zusammen. Was gelesen ist, merkt sich jedes Gerät für sich.',
+          'Der Organisator sieht hier außerdem Figuren, die auf Freigabe warten.',
+          'Wie viele das sind, zeigt die Zahl auf dem Symbol der Pinnwand in der unteren Leiste. Die Ergebnisse erledigst du mit „Annehmen“, eine Einladung mit deiner Antwort und eine Erinnerung, indem du tust, worum sie bittet, oder mit „Ausblenden“. Was du ausgeblendet oder angenommen hast, merkt sich jedes Gerät für sich.',
+        ],
+      },
+    },
+    polls: {
+      summary:
+        'Der Organisator kann auf der Pinnwand eine Umfrage starten. Jede freigegebene Figur stimmt einmal ab.',
+      detail: {
+        title: 'Umfragen',
+        blocks: [
+          'Umfragen stehen auf der Pinnwand unter Aktuelle Runde. Abgestimmt wird in den Details der Umfrage (die Schaltfläche „Details“), wo du auch die Ergebnisse findest. Solange die Umfrage läuft, kannst du deine Stimme ändern.',
+          'Es stimmt die Figur ab, nicht das Gerät. Der Organisator legt fest, ob man eine oder mehrere Antworten wählt, ob die Umfrage anonym ist und ob die Abstimmung ein Ende hat.',
+          'Die Ergebnisse siehst du, sobald du selbst abgestimmt hast oder die Umfrage vorbei ist. Der Organisator sieht sie die ganze Zeit, in einer anonymen Umfrage weiß aber auch er nicht, wer wie gestimmt hat.',
+          'Umfragen bewegen keine Münzen, und abstimmen kannst du auch in einer gesperrten Runde. Beendete Umfragen findest du unter dem Link Frühere Umfragen.',
         ],
       },
     },
@@ -77,7 +87,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Einer Gruppe beitreten',
         blocks: [
-          'Tippe im Reiter Gruppen auf deine Gruppe und gib den Code ein. Das reicht einmal, beim nächsten Start lässt dich die App direkt hinein. Mit dem Symbol links im Kopfbereich verlässt du die Gruppe, und zurück kommst du ohne Code.',
+          'Tippe auf dem Startbildschirm unter Gruppen auf deine Gruppe und gib den Code ein. Das reicht einmal, beim nächsten Start lässt dich die App direkt hinein. Im Profil verlässt du die Gruppe mit „Gruppe verlassen“, und zurück kommst du ohne Code.',
           'Tipp: Installiere die App auf dem Startbildschirm, bevor du beitrittst. Auf dem iPhone hat die installierte App einen eigenen Speicher, getrennt von Safari. Wer in Safari beitritt und die App erst danach installiert, muss darin den Code und die PIN der Figur noch einmal eingeben.',
         ],
       },
@@ -99,7 +109,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Deine Figur',
         blocks: [
-          'Tippe in der Liste Spieler auf deine Figur und übernimm sie mit ihrer PIN. Die PIN brauchst du nur einmal, damit niemand aus Versehen eine fremde Figur nimmt. Dein Gerät merkt sich danach, dass du als diese Figur angemeldet bist.',
+          'Tippe im Reiter Spieler auf deine Figur und übernimm sie mit ihrer PIN. Die PIN brauchst du nur einmal, damit niemand aus Versehen eine fremde Figur nimmt. Dein Gerät merkt sich danach, dass du als diese Figur angemeldet bist.',
           [
             'Übernimmst du auf einem Gerät eine andere Figur, gibst du die vorherige damit frei.',
             'Deine Figur kann gleichzeitig auf mehreren Geräten sein, etwa auf Handy und Tablet.',
@@ -177,22 +187,14 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Die Regel des Ärmeren',
         blocks: [
-          'Reservieren mehrere Spieler dieselbe Aufgabe für die nächste Runde, bekommt sie der mit weniger Münzen. So hilft das Spiel denen, bei denen es bisher nicht so gut lief.',
-          'Es zählt der Stand nach dem Rundenabschluss, also schon mit der Belohnung oder Strafe für die Aufgabe der endenden Runde und nach dem Bezahlen der in der Auktion gewonnenen Belohnungen. Das ist der Stand, den nach dem Rundenabschluss alle sehen, nicht der während der Runde.',
-          'Wollen zwei Spieler die Aufgabe, gewinnt der mit dem niedrigeren Stand.',
+          'Reservieren mehrere Spieler dieselbe Aufgabe für die nächste Runde, bekommt sie der mit weniger Münzen. So hilft das Spiel denen, die bisher weniger Glück hatten.',
+          'Es zählt der Stand nach dem ganzen Rundenabschluss, also schon mit den Münzen für die Aufgabe der endenden Runde und nach dem Bezahlen der in der Auktion gewonnenen Belohnungen.',
           {
             example:
-              'Beispiel: Nach der Abrechnung hat Adam 200 Münzen und Bára 250. Bára zahlt dann in der Auktion 100 für eine Belohnung, und ihr bleiben 150. Die Aufgabe bekommt Bára.',
+              'Beispiel: Nach der Abrechnung hat Adam 200 Münzen und Bára 250. Bára zahlt dann in der Auktion 100, es bleiben ihr 150. Die Aufgabe bekommt Bára.',
           },
-          'Für ein Paar zählt der Stand seines ärmeren Mitglieds.',
-          {
-            example:
-              'Beispiel: Adam (300) und Bára (150) haben als Paar 150. Sie schlagen Cyril (200) und Dana (250), die 200 haben.',
-          },
-          'Bei Gruppenaufgaben tritt nicht Gruppe gegen Gruppe an, sondern die Spieler kämpfen um die Plätze in der Gruppe. Melden sich mehr an, als Plätze da sind, bekommen sie die Ärmsten.',
-          'Haben beide Seiten gleich viel, gewinnt die frühere Reservierung. Bei einem Paar zählt, wann der Einladende reserviert hat, nicht wann der Partner angenommen hat. Wer eine Reservierung storniert und neu reserviert, bekommt eine neue Zeit.',
-          'Stimmt auch die Zeit überein, entscheidet eine feste Reihenfolge im System, nie der Zufall. Dieselbe Lage geht also immer gleich aus. In der Praxis kommt das fast nie vor.',
-          'Wer die Aufgabe nicht bekommt, bleibt in der nächsten Runde ohne Aufgabe.',
+          'Für ein Paar zählt der Stand seines ärmeren Mitglieds. Bei einer Gruppenaufgabe bekommen die Ärmsten der Angemeldeten die Plätze.',
+          'Bei gleichem Stand gewinnt die frühere Reservierung. Bei einem Paar zählt, wann der Initiator reserviert hat. Wer storniert und neu reserviert, bekommt eine neue Zeit.',
         ],
       },
     },
@@ -213,13 +215,12 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Für die laufende Runde nehmen',
         blocks: [
-          'Tippe bei einer Aufgabe auf „Für die laufende Runde nehmen“. Das geht nur bei Aufgaben aus Kategorien, die für die laufende Runde offen sind, und die sich in dieser Runde noch niemand genommen hat. Vergebene Aufgaben haben den Chip „Vergeben“. Tippt ihr zu zweit gleichzeitig, bekommt sie nur einer.',
+          'Tippe bei einer Aufgabe auf „Für die laufende Runde nehmen“. Das geht nur bei Aufgaben aus Kategorien, die für die laufende Runde offen sind und die in dieser Runde noch niemand genommen hat. Tippen zwei gleichzeitig, bekommt sie nur einer.',
           [
-            'Eine Einzel-Aufgabe gehört sofort dir.',
-            'Ein Paar startest du mit einer Einladung, und ihr bekommt die Aufgabe beide, sobald dein Partner annimmt. Solange die Einladung wartet, ist die Aufgabe für alle anderen vergeben. Lehnt der Partner ab, wird sie wieder frei.',
+            'Eine Einzelaufgabe gehört sofort dir.',
+            'Ein Paar startest du mit einer Einladung, und ihr bekommt die Aufgabe beide, sobald dein Partner annimmt. Solange die Einladung wartet, ist die Aufgabe für alle anderen vergeben. Lehnt dein Partner ab, wird sie wieder frei.',
             'Eine Gruppenaufgabe kann man nicht für die laufende Runde nehmen, nur reservieren.',
           ],
-          'Eine für die laufende Runde genommene Aufgabe wird genauso abgerechnet wie eine reservierte.',
         ],
       },
     },
@@ -229,7 +230,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Aufgabe tauschen',
         blocks: [
-          'Öffne eine andere freie Aufgabe und tippe auf „Zu dieser wechseln“. Deine bisherige Aufgabe wird für die anderen frei und zählt für dich nicht als erledigt.',
+          'Öffne eine andere freie Aufgabe und tippe auf „Zu dieser wechseln“, bei einer Paar-Aufgabe auf „Für die laufende Runde nehmen“ und lade einen Partner ein. Deine bisherige Aufgabe wird für die anderen frei und zählt für dich nicht als erledigt.',
           'Der Organisator kann das Tauschen ausschalten. Wer schon eine Aufgabe hat, kann sie dann nicht tauschen und auch kein Paar für die laufende Runde starten oder annehmen. Wer keine Aufgabe hat, kann sich immer eine nehmen.',
           'Achtung: Verlässt du eine Paar-Aufgabe, verliert sie auch dein Partner.',
         ],
@@ -240,14 +241,13 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Paar-Einladungen',
         blocks: [
-          'Wähle bei einer Paar-Aufgabe einen Partner und tippe auf „Für die nächste Runde reservieren“ oder „Für die laufende Runde nehmen“. Deinem Partner springt die Einladung mit „Annehmen“ und „Ablehnen“ auf. Schließt er sie ohne Antwort, wartet sie unter der Glocke in „Wartet auf dich“. Die Antwort lässt sich nicht zurücknehmen. Solange die Einladung gilt, seht ihr sie beide unter der Glocke in „Einladungen“, samt Antwort.',
+          'Wähle bei einer Paar-Aufgabe einen Partner und tippe auf „Für die nächste Runde reservieren“ oder „Für die laufende Runde nehmen“. Deinem Partner springt die Einladung mit „Annehmen“ und „Ablehnen“ auf und wartet auf ihn in „Wartet auf dich“. Eine Antwort lässt sich nicht zurücknehmen.',
+          'Eine Einladung, die du verschickt hast, siehst du auf deiner Karte im Profil samt Antwort deines Partners. Dein Partner sieht sie dort, sobald er sie angenommen hat.',
           [
-            'Einladen kannst du nur jemanden, der diese Aufgabe noch nicht gemacht hat.',
-            'Du kannst mehrere Einladungen bekommen, aber nur eine annehmen. Nimmst du eine weitere an, wird das vorherige Paar abgebrochen, und zwar für beide.',
-            'Nimmst du eine Einladung an, wird deine eigene Reservierung storniert.',
-            'Eine Einladung für die nächste Runde, die der Partner bis zum Rundenabschluss nicht annimmt, verfällt. Dann bekommt keiner von euch die Aufgabe.',
+            'Du kannst mehrere Einladungen bekommen, aber nur eine für jede Runde annehmen. Nimmst du eine weitere an, wird die frühere storniert, für euch beide.',
+            'Nimmst du eine Einladung für die nächste Runde an, wird deine eigene Reservierung storniert.',
+            'Eine Einladung für die nächste Runde, die dein Partner bis zum Rundenabschluss nicht annimmt, verfällt. Dann bekommt keiner von euch die Aufgabe.',
           ],
-          'Bei der Regel des Ärmeren zählt für ein Paar der Stand des Ärmeren von euch.',
         ],
       },
     },
@@ -256,15 +256,15 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Zusammen oder gar nicht',
         blocks: [
-          'Das Paar wird für euch beide abgebrochen, wenn einer von euch:',
+          'Ein Paar wird für euch beide storniert, wenn einer von euch:',
           [
             'auf „Für beide abbrechen“ tippt oder die Reservierung storniert,',
             'eine andere Aufgabe reserviert,',
             'ein anderes Paar annimmt,',
             'in der laufenden Runde zu einer anderen Aufgabe wechselt.',
           ],
-          'Die App warnt dich immer vorher, und dein Partner erfährt es unter der Glocke. Für Gruppenaufgaben gilt das nicht: Geht einer, behalten die anderen die Aufgabe.',
-          'Ein Paar für die laufende Runde brichst du unter der Glocke mit „Für beide abbrechen“ ab. Dann hat keiner von euch die Aufgabe, und jeder wählt eine andere. Hat der Organisator den Aufgabenwechsel ausgeschaltet, geht das nicht.',
+          'Im Dialog der Aufgabe warnt dich die App vorher, das Annehmen einer anderen Einladung storniert das Paar aber ohne Warnung. „Wartet auf dich“ sagt deinem Partner dann, warum er keine Aufgabe oder Reservierung hat.',
+          'Ein Paar für die laufende Runde brichst du auf deiner Karte im Profil mit „Für beide abbrechen“ ab, außer der Organisator hat das Tauschen von Aufgaben ausgeschaltet. Für Gruppenaufgaben gilt nichts davon: Geht einer, behalten die anderen die Aufgabe.',
         ],
       },
     },
@@ -274,18 +274,12 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Gruppenaufgaben',
         blocks: [
-          'Eine Gruppenaufgabe hat eine Spannweite an Spielern, etwa 3 bis 4. Du lädst niemanden ein, jeder reserviert die Aufgabe selbst. Wie viele sich bisher angemeldet haben, zeigt die Karte der Aufgabe.',
-          'Beim Rundenabschluss:',
-          [
-            'sind es weniger als das Minimum, fällt die Gruppe aus und niemand bekommt die Aufgabe,',
-            'liegt die Zahl in der Spannweite, bekommen alle die Aufgabe,',
-            'sind es mehr als das Maximum, bekommen die Ärmsten die Plätze (bei Gleichstand die frühere Reservierung) und die übrigen bleiben ohne Aufgabe.',
-          ],
+          'Eine Gruppenaufgabe hat eine Spannweite an Spielern, etwa 3 bis 4. Jeder reserviert sie selbst, und die Karte der Aufgabe zeigt, wie viele andere sich bisher angemeldet haben.',
+          'Kommen beim Rundenabschluss weniger als das Minimum zusammen, verfällt die Gruppe und niemand bekommt die Aufgabe. Sind es mehr als das Maximum, bekommen die Ärmsten die Plätze und die übrigen bleiben ohne Aufgabe.',
           {
             example:
-              'Beispiel: Fünf Spieler mit 120, 90, 300, 90 und 200 Münzen reservieren eine Aufgabe für 3 bis 4 Spieler. Sie bekommen die mit 90, 90, 120 und 200. Der mit 300 bleibt ohne Aufgabe.',
+              'Beispiel: Fünf Leute mit 120, 90, 300, 90 und 200 Münzen reservieren eine Aufgabe für 3 bis 4 Spieler. Die mit 90, 90, 120 und 200 bekommen sie. Der Spieler mit 300 bleibt ohne Aufgabe.',
           },
-          'Auf deiner Karte siehst du dann, mit wem du in der Gruppe bist.',
         ],
       },
     },
@@ -295,7 +289,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Verdeckte Auktion',
         blocks: [
-          'Der Preis auf der Karte einer Belohnung ist der Startpreis, also das niedrigste mögliche Gebot. Du kannst mehr bieten und so deine Chancen erhöhen. Wer wie viel geboten hat, sieht bis zum Rundenabschluss niemand. Bei einer Belohnung sieht man nur die Zahl der Interessenten. Danach zeigen dir die Rundenergebnisse, wer die Belohnung gewonnen hat und für wie viel.',
+          'Der Preis auf der Karte einer Belohnung ist der Startpreis, also das niedrigste mögliche Gebot. Du kannst mehr bieten und so deine Chancen erhöhen. Wer wie viel geboten hat, sieht bis zum Rundenabschluss niemand außer den Organisatoren. Bei einer Belohnung sieht man nur die Zahl der Interessenten. Danach zeigen dir die Rundenergebnisse, wer die Belohnung gewonnen hat und für wie viel.',
           'Bis die Runde gesperrt wird, kannst du dein Gebot ändern oder zurückziehen. Deine Gebote siehst du in deinem Profil.',
           'Bei gleichen Geboten gewinnt das frühere. Änderst du ein Gebot, rückt seine Zeit auf den Moment der Änderung.',
         ],
@@ -318,7 +312,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Limit für Belohnungen',
         blocks: [
-          'Das Limit legt der Organisator fest, standardmäßig ist es 1 Belohnung pro Runde. Hast du es erreicht, geht kein weiteres Gebot, bis du eines zurückziehst.',
+          'Das Limit legt der Organisator fest. Hast du es erreicht, geht kein weiteres Gebot, bis du eines zurückziehst.',
           'Das Limit gilt auch für Gewinne. Würdest du mehr Belohnungen gewinnen als erlaubt, gehen die weiteren an das nächsthöhere Gebot. Alle Formen zählen, Belohnungen wie Strafen.',
         ],
       },
@@ -329,8 +323,8 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Eine gewonnene Belohnung',
         blocks: [
-          'Wer was gewonnen hat, sehen nach dem Rundenabschluss alle. Auf der Karte des Gewinners steht „Hat eine Belohnung“, und wen eine Strafe trifft, der bekommt den Chip „Ist Ziel“. Das bleibt bis zum nächsten Rundenabschluss auf den Karten und im Transaktionsverlauf für immer.',
-          'Die Belohnung oder Strafe selbst organisieren die Organisatoren. Die App hält nur fest, wer was gewonnen hat.',
+          'Wer was gewonnen hat, sehen nach dem Rundenabschluss alle auf der Pinnwand unter „Wer hat was gewonnen“. Auf der Karte des Gewinners erscheint „Hat eine Belohnung“, und das Ziel einer Strafe für jemanden bekommt den Chip „Ist Ziel“. Auf den Karten bleibt das bis zum nächsten Rundenabschluss, die Belohnung bleibt dem Gewinner auch im Transaktionsverlauf.',
+          'Um die Belohnung oder Strafe selbst kümmern sich die Organisatoren. Die App hält nur fest, wer was gewonnen hat.',
         ],
       },
     },
@@ -361,28 +355,23 @@ export const rulesDe: RulesContent = {
     },
     targetLimit: {
       summary:
-        'Ein Spieler kann pro Runde nur begrenzt oft Ziel sein. Wer ausgebucht ist, steht in der Auswahl als „schon vergeben“.',
+        'Ein Spieler kann pro Runde nur begrenzt oft Ziel sein. Wer voll ist, ist in der Auswahl durchgestrichen.',
       detail: {
         title: 'Limit für Ziele',
         blocks: [
-          'Das Limit legt der Organisator fest, standardmäßig kann jeder pro Runde Ziel von höchstens einer Strafe sein. Für Strafen für alle gilt es nicht.',
-          'Während der Runde: Zielen so viele Gebote auf einen Spieler, wie das Limit erlaubt, können neue Gebote ihn nicht wählen. Er wird wieder frei, sobald eines dieser Gebote sein Ziel ändert oder zurückgezogen wird. Ein Gebot, das ihn schon hat, behält ihn.',
-          'Beim Rundenabschluss werden die Ziele neu verteilt, angefangen beim höchsten gewinnenden Gebot:',
-          [
-            'der Gewinner bekommt seine gewählten Ziele, solange sie das Limit noch nicht erreicht haben,',
-            'Ziele, die das Limit erreicht haben, fallen weg,',
-            'bleiben so weniger Ziele als das Minimum, wird mit den Spielern aufgefüllt, die am seltensten Ziel sind. Die Reihenfolge beim Auffüllen wechselt jede Runde, damit es nicht immer dieselben trifft.',
-          ],
+          'Das Limit legt der Organisator fest. Für eine Strafe für alle gilt es nicht.',
+          'Zielen so viele Gebote auf einen Spieler, wie das Limit erlaubt, können neue Gebote ihn nicht wählen. Er wird frei, sobald eines dieser Gebote sein Ziel ändert oder zurückgezogen wird. Ein Gebot, das ihn schon hat, behält ihn.',
+          'Beim Rundenabschluss wird das Limit erneut geprüft, beginnend beim höchsten gewinnenden Gebot. Fehlt einem Gewinner dadurch ein Ziel, wird es aus den Spielern ergänzt, die am seltensten Ziel sind.',
         ],
       },
     },
     lockedRound: {
       summary:
-        'Sperrt der Organisator die Runde, friert alles ein. Aufgaben, Reservierungen, Einladungen und Gebote lassen sich dann nicht ändern.',
+        'Sperrt der Organisator die Runde, lassen sich Aufgaben, Reservierungen, Einladungen und Gebote nicht mehr ändern.',
       detail: {
         title: 'Eine gesperrte Runde',
         blocks: [
-          'Der Organisator sperrt die Runde, wenn er mit dem Abschluss beginnt, und sie bleibt nur bis zum Ende des Abschlusses gesperrt. In der Zeit kann niemand Aufgaben nehmen oder ändern, reservieren, Reservierungen stornieren, auf Einladungen antworten, bieten oder Gebote zurückziehen. Die Runde bleibt genau so, wie der Organisator sie abschließt.',
+          'Der Organisator sperrt die Runde, wenn er mit dem Abschluss beginnt, und sie bleibt nur bis zum Ende des Abschlusses gesperrt. In der Zeit kann niemand Aufgaben nehmen oder ändern, reservieren, Reservierungen stornieren, auf Einladungen antworten, bieten oder Gebote zurückziehen. Umfragen laufen weiter. Die Runde bleibt genau so, wie der Organisator sie abschließt.',
         ],
       },
     },
@@ -400,7 +389,6 @@ export const rulesDe: RulesContent = {
               'Neue Runde: Reservierungen werden zu Aufgaben, und gewonnene Belohnungen gelten.',
             ],
           },
-          'Über umstrittene Aufgaben entscheiden also die Stände, die nach dem Rundenabschluss alle sehen. Wer in der Auktion etwas gewinnt, bezahlt es, bevor die Aufgaben verteilt werden, und ist dadurch ärmer.',
         ],
       },
     },
@@ -410,16 +398,8 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Rundenergebnisse',
         blocks: [
-          'Gleich nach dem Rundenabschluss zeigt dir die App, was in der Runde passiert ist:',
-          [
-            'ob der Organisator deine Aufgabe anerkannt hat und wie viele Münzen sie dir gebracht oder gekostet hat,',
-            'ob deine Reservierung für die nächste Runde geklappt hat und wenn nicht, warum,',
-            'wie jedes deiner Gebote ausgegangen ist,',
-            'ob dich die Strafe von jemandem trifft,',
-            'deinen Stand vor und nach der Runde.',
-          ],
-          'Die Ergebnisse erscheinen nur einmal. Danach findest du sie unter der Glocke, bis die Ergebnisse der nächsten Runde sie ersetzen.',
-          'Verlierst du eine Auktion, siehst du, wer die Belohnung gewonnen hat und für wie viel. Gewinnst du, erfährst du nicht, wer sonst noch geboten hat. Bei Aufgaben ist es genauso: wer eine bekommt, erfährt nur, wie viele andere sie wollten, nicht wer.',
+          'Gleich nach dem Rundenabschluss zeigt dir die App, wie deine Aufgabe, deine Reservierung für die nächste Runde und jedes Gebot ausgegangen sind, ob dich jemandes Strafe trifft und wie sich dein Stand verändert hat. Hat die Reservierung nicht geklappt, sagt sie auch warum.',
+          'Verlierst du eine Auktion, siehst du, wer die Belohnung gewonnen hat und für wie viel. Gewinnst du, erfährst du nicht, wer sonst geboten hat. Bei Aufgaben ist es genauso: Wer eine Aufgabe bekommt, erfährt nur, wie viele andere sie wollten.',
         ],
       },
     },
@@ -432,9 +412,9 @@ export const rulesDe: RulesContent = {
           [
             'Wer seine Reservierung gewonnen hat, hat eine Aufgabe für die neue Runde, bei Paaren und Gruppen mit den Namen der Partner.',
             'Wer nicht, hat „Keine Aufgabe“ und kann sich eine freie Aufgabe nehmen.',
-            'Die Kategorien der nächsten Runde werden zu denen der neuen Runde. Das Angebot für die Runde danach öffnet der Organisator wieder.',
-            'Reservierungen und Gebote werden gelöscht, du startest die nächste Runde von vorn.',
-            'Belohnungen und Ziele der vorigen Runde verschwinden von den Karten. Im Transaktionsverlauf bleiben sie.',
+            'Die Kategorien der nächsten Runde werden zu den Kategorien der neuen Runde. Das Angebot für die nächste Runde öffnet der Organisator neu.',
+            'Reservierungen und Gebote werden gelöscht, für die nächste Runde reservierst und bietest du neu.',
+            'Belohnungen und Ziele der vorigen Runde verschwinden von den Karten. Die gewonnene Belohnung bleibt dem Gewinner im Transaktionsverlauf.',
           ],
         ],
       },
@@ -446,10 +426,10 @@ export const rulesDe: RulesContent = {
         title: 'Profil',
         blocks: [
           [
-            'Deine Karte: Aufgabe, Reservierung, Gebote und gewonnene Belohnungen.',
-            'Statistiken: erledigte Aufgaben, gewonnene Belohnungen, verdiente und ausgegebene Münzen. Verdient zählt nur Münzen für erledigte Aufgaben, ausgegeben nur Münzen für gewonnene Belohnungen. Strafen und Anpassungen durch den Organisator stehen im Verlauf.',
-            'Transaktionsverlauf: jede Belohnung für eine Aufgabe, jede Strafe, jede gewonnene Belohnung und jede Anpassung durch den Organisator, mit deinem Stand nach jeder Änderung. Der ganze Verlauf („Mehr anzeigen“) beginnt mit dem Anfangsstand.',
-            'Öffentliche Profile: Schaltet der Organisator sie ein, zeigt „Mehr anzeigen“ bei Statistik die fünf besten Spieler jeder Statistik. Gleiches Ergebnis heißt gleicher Platz. Bist du nicht dabei, siehst du statt des Fünften dich selbst und deinen Platz. Im ganzen Transaktionsverlauf kannst du dann jeden Spieler auswählen.',
+            'Deine Karte: was du in der laufenden Runde hast, was du für die nächste vorbereitet hast, und deine Gebote.',
+            'Statistik: erledigte Aufgaben, gewonnene Belohnungen, verdiente und ausgegebene Münzen. Verdient zählt nur Münzen für erledigte Aufgaben, ausgegeben nur Münzen für gewonnene Belohnungen.',
+            'Transaktionsverlauf: jede Änderung deiner Münzen mit dem Stand danach.',
+            'Öffentliche Profile: schaltet der Organisator sie ein, zeigt „Mehr anzeigen“ unter Statistik die besten Spieler, und im ganzen Verlauf kannst du jeden Spieler wählen.',
           ],
         ],
       },
@@ -492,6 +472,7 @@ export const rulesDe: RulesContent = {
           'Schaltet der Organisator öffentliche Profile ein, sehen alle die Statistiken und den Transaktionsverlauf. Deine Rundenergebnisse bleiben deine.',
           'Wer eine Auktion verliert, sieht nach dem Rundenabschluss das Siegergebot.',
           'Eine Paar-Einladung seht nur ihr beide.',
+          'In einer anonymen Umfrage sieht niemand, wer wie gestimmt hat. In einer öffentlichen sieht es der Organisator die ganze Zeit, die anderen, sobald sie abgestimmt haben, und nach dem Ende der Umfrage alle.',
         ],
       },
     },

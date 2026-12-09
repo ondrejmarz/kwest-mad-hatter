@@ -40,7 +40,7 @@ export function ListCard({
   const className = cx(
     // Uniform padding so nested content (the player's fact cards) sits the same distance from every
     // edge, not a tighter gap top/bottom than the sides.
-    'relative w-full rounded-xl border p-4 text-left',
+    'relative w-full rounded-card border p-4 text-left',
     highlighted ? 'border-accent bg-accent/5' : 'border-border bg-surface-raised',
     onClick !== undefined && 'tap-target cursor-pointer',
     muted && 'opacity-60',

@@ -1,11 +1,11 @@
 /**
- * The shape of the Pravidla tab (spec 9): sections in reading order, the rules in each, and the
+ * The shape of the rules screen (spec 9): sections in reading order, the rules in each, and the
  * related rules a detail links to. The text lives per locale next to this file, so the three
  * languages can't drift apart in order or links. Files in this folder import each other with a
  * `.ts` extension so `npm run rules:wiki` can load them under plain Node.
  */
 export const RULE_SECTIONS = [
-  { id: 'basics', rules: ['goal', 'rounds', 'inbox'] },
+  { id: 'basics', rules: ['goal', 'rounds', 'inbox', 'polls'] },
   { id: 'character', rules: ['joinGroup', 'newCharacter', 'claimCharacter'] },
   { id: 'tasks', rules: ['taskCoins', 'taskTypes', 'categories', 'onceOnly'] },
   { id: 'reservations', rules: ['reserve', 'poorerRule', 'noTask'] },
@@ -25,7 +25,8 @@ export type RuleId = (typeof RULE_SECTIONS)[number]['rules'][number];
 /** Related rules offered at the bottom of a rule's detail, in order. Each target has a detail. */
 export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
   rounds: ['evaluationOrder'],
-  inbox: ['pairInvite', 'roundResults'],
+  inbox: ['pairInvite', 'roundResults', 'polls'],
+  polls: ['whoSeesWhat'],
   taskTypes: ['pairInvite', 'groupTasks'],
   reserve: ['poorerRule'],
   poorerRule: ['groupTasks', 'noTask'],
@@ -47,4 +48,4 @@ export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
  * rules, list what changed since:
  * `git log --oneline <commit>..HEAD -- src/domain src/data/transactions firestore.rules`
  */
-export const RULES_CHECKED_AT = { commit: '2474a0c', date: '2026-10-11' } as const;
+export const RULES_CHECKED_AT = { commit: 'fc01816', date: '2026-12-09' } as const;

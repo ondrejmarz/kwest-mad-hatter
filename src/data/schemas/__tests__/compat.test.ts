@@ -3,6 +3,7 @@ import type { z } from 'zod';
 
 import type { LedgerEntry } from '../../../domain/ledger';
 import type { PairNotice } from '../../../domain/pairNotice';
+import type { Ballot, Poll } from '../../../domain/poll';
 import type { RoundResult } from '../../../domain/roundResult';
 import type {
   ActiveTask,
@@ -18,6 +19,7 @@ import { rewardSchema, taskSchema } from '../catalog';
 import { ledgerEntrySchema } from '../ledger';
 import { noticeSchema } from '../notice';
 import { activeTaskSchema, playerSchema } from '../player';
+import { ballotSchema, pollSchema } from '../poll';
 import { purchaseSchema } from '../purchase';
 import { reservationSchema } from '../reservation';
 import { rewardBidSchema } from '../rewardBid';
@@ -68,4 +70,13 @@ it('schemas stay compatible with the domain types', () => {
   expectTypeOf<StoredNotice>().toExtend<SentNotice>();
   expectTypeOf<SentNotice>().toExtend<StoredNotice>();
   expectTypeOf<keyof StoredNotice>().toEqualTypeOf<keyof SentNotice>();
+
+  expectTypeOf<Poll>().toExtend<z.infer<typeof pollSchema>>();
+  expectTypeOf<keyof z.infer<typeof pollSchema>>().toEqualTypeOf<keyof Poll>();
+
+  // A stored ballot is the pure one plus its doc id.
+  type StoredBallot = Omit<z.infer<typeof ballotSchema>, 'id'>;
+  expectTypeOf<StoredBallot>().toExtend<Ballot>();
+  expectTypeOf<Ballot>().toExtend<StoredBallot>();
+  expectTypeOf<keyof StoredBallot>().toEqualTypeOf<keyof Ballot>();
 });

@@ -126,9 +126,7 @@ export function EvaluationWizard({
   return (
     <div className="flex flex-col gap-4">
       <div ref={topRef} className="flex scroll-mt-5 flex-col gap-3">
-        <h2 className="text-lg font-semibold text-content">
-          {t('eval.title', { day: turnus.currentDay })}
-        </h2>
+        <h2 className="text-lg font-semibold text-content">{t('eval.title')}</h2>
         <WizardSteps steps={STEPS.map((key) => t(key))} current={step} />
       </div>
 
@@ -150,10 +148,7 @@ export function EvaluationWizard({
       ) : step === 1 ? (
         <AuctionStep auctions={outcome.preview.auctions} />
       ) : (
-        <ReservationStep
-          rows={reservationRows(outcome.results, names, t, locale)}
-          day={turnus.currentDay + 1}
-        />
+        <ReservationStep rows={reservationRows(outcome.results, names, t, locale)} />
       )}
 
       <FormError message={error} />

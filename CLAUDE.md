@@ -19,6 +19,8 @@ design lives in this file.
 
 - `npm run dev` — Vite + Firestore/Auth emulators + seed, all at once.
 - `npm run dev:cloud` — Vite against a real Firebase project (needs `.env`).
+- `npm run seed:round` — with `npm run dev` running, fills the `demo` group with a round in play
+  (a dozen players, pairs and a group, rewards won, bids, polls; every PIN `0000`) for screenshots.
 - `npm run verify` — lint + typecheck + unit tests + build. Run before proposing a commit.
 - `npm run test:unit` / `npm run test:watch` — Vitest unit tests.
 - `npm run test:rules` — Firestore rules tests inside the emulator (needs a JRE).
@@ -69,7 +71,7 @@ Hard rules:
 - **Manual E2E scenario:** `docs/testing/test-scenario.md` walks the whole game on three devices
   with exact expected balances (test catalog in `docs/testing/*.tsv`). New or changed user-facing
   behaviour extends it in the step where players meet it, keeping the balance table in sync.
-- **Rules text:** the Pravidla tab reads `src/i18n/rules/` (shared structure + cs/en/de text). A
+- **Rules text:** the rules screen reads `src/i18n/rules/` (shared structure + cs/en/de text). A
   change to game behaviour updates the rules in all three languages in the same commit and bumps
   `RULES_CHECKED_AT` (its doc comment has the `git log` that lists what changed since). Plain
   text only: no bold, no dashes as punctuation (a test enforces it). The wiki page is generated,
@@ -100,8 +102,9 @@ Hard rules:
   reservation, and placing, changing or withdrawing a bid are all blocked. The UI hides the
   frozen actions rather than offering ones the rules would reject. The lock lives exactly as long as the evaluation dialog
   (`EvaluationDialog` locks on mount, unlocks on unmount), so if the evaluating device dies with
-  it open the round would stay locked forever: Profil+ therefore offers an explicit
-  "Odemknout kolo" whenever the round is locked and no evaluation dialog is open on this device.
+  it open the round would stay locked forever: the board's round card therefore offers an admin an
+  explicit "Odemknout kolo" whenever the round is locked and no evaluation dialog is open on this
+  device.
 - **Reservations and bids are secret.** During the day only the public interest count is
   visible; who won a contested task or reward is revealed at evaluation.
 - **Task sizes: solo, pair, group.** A task has `minPlayers`/`maxPlayers`, counting everyone:
@@ -124,7 +127,7 @@ Hard rules:
   for old docs) names the partner, domain `partnerToRelease` decides, and the
   `releasesAbandonedPair` rule allows clearing someone else's task only when its single partner no
   longer holds it after the write. An accepted current-round pair can also be called off for both
-  from its inbox card (`leavePairTask`): both lose the task and need a pick again, its claim is
+  from its invite card on the profile (`leavePairTask`): both lose the task and need a pick again, its claim is
   released, and the rules let a member clear their own pair task only in that same commit and only
   while switching is allowed (`leavesPairTask`; before, two members clearing each other slipped past
   the switch setting). Whoever is left behind hears about it: the commit that ends a pair writes a
@@ -151,7 +154,8 @@ Hard rules:
   (`schemas/taskClaim.holdsTask`), and the next claim simply overwrites it (a rules update branch
   that acts as a create). A claim whose holders have all moved on may be deleted by anyone
   (`claimAbandoned` rule; `acceptPairPick` releases the members' old claims), so a left task never
-  stays blocked. Both invite kinds live in the inbox (below) as one `PairInviteCard`. Task-action
+  stays blocked. Both invite kinds show as one `PairInviteCard`: on the board while they wait on
+  the player's answer, in the profile's player card while they last (see "Čeká na tebe"). Task-action
   failures map to their own message (`features/tasks/taskErrorKey`), never a blanket "offline".
 - **Rewards are a sealed-bid auction.** Min price = starting bid, players may bid higher, only
   the interest _count_ is public. One sealed bid per (player, reward), keyed
@@ -252,8 +256,9 @@ Hard rules:
   `RoundResultDialog` up the first time a device sees it (`kwest.results.seen.{turnus}.{player}`),
   but only once no other `Dialog` is open (`ui/openDialogs` counts them), so it never lands on top
   of what the player is doing. `describeRoundResult` turns it into lines (verdict, coins, plain
-  reasons); the inbox lists it with `summarizeRoundResult` and reopens it until the next
-  evaluation. Its `pending` flag (not yet seen here) holds back the inbox's own pop-ups.
+  reasons); the board's "Čeká na tebe" lists it with `summarizeRoundResult` and opens it again until
+  the player accepts it ("Přijmout", there or in the dialog; `kwest.results.accepted.{turnus}.{player}`).
+  Its `pending` flag (not yet seen here) holds back the invite pop-up.
 - **Evaluation wizard** (`features/admin/evaluation/EvaluationWizard`): three steps in the order
   the evaluation runs, each showing the same `resolveRollover` result the transaction writes. Step
   one ticks who completed (`completionList` puts pair and group partners side by side and players
@@ -266,30 +271,82 @@ Hard rules:
   the ticks persist per device (`kwest.eval.ticks.{turnus}`: the round plus a `player/task` key per
   tick, so a tick never survives into another round or onto a task the player switched to), so a
   closed dialog or a killed app resumes where it stopped.
-- **Inbox** (`features/inbox`): a bell right of the Exit button opens "Oznámení", a dialog with
-  "Čeká na tebe" (reminders: no task, or no reservation, while that round has a category open, and
-  for admins the characters awaiting approval; then the pair invites waiting on the player's
-  answer), "Pozvánky" (the player's other invites while they last: sent ones with the partner's
-  answer, accepted ones, each with its cancel; one the player declined drops out), then the
-  notices, "Nové" and "Dříve": the pair notices from the DB, the organizer's coin
-  adjustments (`adjust` entries of the player's ledger), the categories opened for the next round,
-  the bids aiming a punishment at the player (the public `punishTargetCounts`, a count only) and
-  the last round's results. Notices from the current round stay; those from the round before only
-  until read (`NoticeItem.past`), then that round's results stand for it, so everything listed is
-  about the previous, the current or the next round. A reminder or notice that leads to the task
-  list first sets its filters to that round's tasks in every category (`focusTaskList`, through
-  `setPersistentValue`, which a mounted `usePersistentState` follows). Pure `inviteEntries`,
-  `reminderItems` and `noticeItems` build it all; `useInboxModel` feeds them. The
-  `Badge` on the bell counts the reminders, the waiting invites, partner answers not yet seen here
-  and unread notices. A new waiting invite pops up once (`InvitePopup`), only after the round
-  results had their turn and never over another dialog; nothing else pops up. Read state and
-  popped invites are kept per device, group and character (`kwest.inbox.read.*`,
-  `kwest.inbox.popped.*`, pruned to what is live once everything has loaded); closing the inbox
-  marks what it showed, the round results keep their own seen state. While the round is locked the
-  cards hide their actions and say why. There are no cards above the screens any more.
-- **Rules tab on the entry shell only.** The Pravidla tab (`features/rules`, `/enter/rules`) sits
-  on the pre-group entry screen; a player in a group reaches it by leaving, and re-entering needs
-  no code. The text is generic and never shows a group's own settings. Each rule is one line; a
+- **Navigation (variant B).** No header: five icon tabs in a floating bar over the bottom
+  (Nástěnka `/board`, Úkoly, Odměny, Hráči `/players`, Profil; `ui/NavBar` over `ui/TabBar`,
+  `ui/Icon`), each screen opening with its own heading that scrolls away with it (`AppLayout`; a
+  long press on it is the hidden admin unlock). The bar is rounded, inset from the screen's edges
+  like the cards and see-through (`.glass-bar`: translucent surface + backdrop blur), the iOS tab
+  bar's shape. A horizontal swipe on a tab's content moves between tabs
+  (`platform/gestures/useHorizontalSwipe`): the screen follows the finger and fades a little;
+  past a third of the width or on a flick it keeps going at the thrown speed and fades out, and
+  only then does the tab change, the next screen gliding in from the other side (`swipe-in-*`, no
+  overshoot); short of that it eases back. The thrown screen waits faded out until the layout
+  effect of the new route resets it (`settleSwipe`), so nothing flashes. The
+  current tab's icon takes the accent colour under a short accent line that slides from tab to tab
+  (no pill behind the icon); a screen that is no tab (the rules) lights none. The **entry screen**
+  (`features/turnus-entry`, `/enter`) has no tab bar: a header with the app name left and the
+  version and © right, then sections like the board's, "Skupiny" (the groups to join) and
+  "Aplikace" (language, rules, installing, "O aplikaci"). Both menus share
+  `features/app-menu/AppMenuRows`. The rules (`features/rules`, `/enter/rules` or `/rules`) and
+  "O aplikaci" (`/enter/about`, what the app does as inner cards, then the contact) are pages of
+  their own, headed by `ui/BackHeading`: a back arrow to where they were opened from. Each
+  screen is built from `ui/Section` blocks:
+  the heading and its links ("Zobrazit více", "Nová anketa") above the card, never inside it. The
+  **board** (`features/board`): "Čeká na tebe", "Současné kolo" (two tiles one above the other,
+  "Současné kategorie" and "Příští kategorie", the categories open for each round, each leading to
+  the task list for that round, plus the admin's "Kategorie" and "Vyhodnotit kolo" from
+  the lazy admin chunk), the polls, "Kdo co dělá" (tasks
+  with their players, those without a task last) and "Kdo co získal" (the last evaluation's
+  purchases with their targets). The **players** tab is the roster. The **profile**: the player
+  card (task and rewards won, a current-round pair invite, the next round's reservation or the
+  pair invite holding it, bids, the count of punishment bids aiming at the player), the stats, the
+  history (a preview of the last three, the rest behind "Zobrazit více"), "Aplikace a skupina" (language, the rules at `/rules`
+  inside the shell, installing, leaving the group) and for admins "Organizátor" (import, settings,
+  leaving admin). Round
+  numbers stay out of the UI where they can ("Výsledky minulého kola"); the history keeps them.
+- **Čeká na tebe** (`features/inbox`, on the board): the last round's results until accepted, the
+  pair invites waiting on the player's answer (`InviteCard`), then the reminders: no task, or no
+  reservation, while that round has a category open, each with the reason when the partner turned
+  the invite down or a pair notice from the DB says the pair ended (`reasonFor` in
+  `useInboxModel`; a reservation the partner declined counts as none), the open polls the
+  character has not voted in, and for admins the characters awaiting approval. Every reminder can
+  be hidden ("Skrýt"), keyed by its round, poll, people or reason so a new one shows again
+  (`kwest.inbox.hidden.*`, pruned to what is live). A poll reminder opens that poll
+  (`PollsProvider.openPoll`); one that leads to the task list first sets its filters to that
+  round's tasks in every category (`focusTaskList`, through `setPersistentValue`, which a mounted
+  `usePersistentState` follows). With nothing left the section is gone; the board's tab icon
+  counts it (`InboxProvider.count`). A new waiting invite pops up once (`InvitePopup`), only after
+  the round results had their turn and never over another dialog (`kwest.inbox.popped.*`). What
+  the old bell's inbox also listed lives elsewhere now: open categories on the board, coin
+  adjustments in the history, the punishment count and the player's other invites on the profile
+  card, ended polls under "Starší ankety". While the round is locked the cards hide their actions
+  and say why.
+- **Polls (`features/polls`).** The polls sit on the **Nástěnka** (en Board, de Pinnwand), under
+  the round card. An admin creates one from the polls' heading ("Nová anketa"): a question, an optional description, 2 to 10 options
+  (`MAX_POLL_OPTIONS`, also hard-wired in the rules), single or multiple choice, anonymous or public,
+  an optional deadline. While it runs the admin may edit it (options, choice type and anonymity only
+  until the first vote) or end it by hand (`closedAt`); a finished poll never reopens
+  (`validatePollDraft`), and deleting it deletes its votes. Data: `polls/{p}`, the ballots
+  `polls/{p}/ballots/{autoId}` (`choices` as option positions, plus `playerId` only in a public
+  poll) and a marker `polls/{p}/voters/{playerId}` holding the character's `ballotId`, readable only
+  by that character's devices, not even by admins, so an anonymous ballot can't be traced back. The
+  rules create ballot and marker in one commit (`getAfter`/`existsAfter`), let a vote change only
+  through the marker, check the deadline against `request.time`, and show the ballots to admins,
+  to whoever voted, and to everyone once the poll is over: results after your own vote. Counts are
+  tallied on the client (`domain/poll.tallyPoll`), no counter doc. A character votes, not a device,
+  and may change the vote while the poll runs; `dayLocked` doesn't block polls and nothing moves
+  coins. The open polls share one scroll-snap row (`BoardPolls`: one at a time, the next peeking
+  in, no pager), which on a phone bleeds to the screen's edges so a neighbour is cut by the screen,
+  and starts on the first poll the player hasn't voted in. Each is a `PollSummary` card of one
+  height (the row stretches them to the tallest; long text is clamped): question, kind (a chip
+  for single or multiple answers), deadline, the own vote or that it is missing, and "Detail",
+  which opens the full `PollCard` in the same dialog a reminder opens (vote, results with the own
+  choice ticked, change of vote). Finished polls wait behind "Starší
+  ankety", where the results stay folded behind a link. The poll clock (`usePollClock`)
+  jumps at the next deadline and on returning to the foreground instead of ticking.
+- **Rules on the entry screen and in the profile.** The rules (`features/rules`) open from the
+  entry screen's menu at `/enter/rules`; in a group the same screen opens from the profile at
+  `/rules`, inside the shell with no tab lit. The text is generic and never shows a group's own settings. Each rule is one line; a
   rule with more to say opens a dialog, and a detail links to related rules (`RULE_LINKS`).
 - **Inactive catalog items stay visible to admins.** Players see only active tasks and rewards; an
   admin also sees the inactive ones, greyed out (`ListCard muted`) with a "Neaktivní" chip and
@@ -303,7 +360,7 @@ Hard rules:
   IconKitchen and drop the files in to update. SW registration only runs on a real
   browser/HTTPS; the sandboxed in-app preview browser blocks it.
 - **Install prompt / add to home screen:** a dismissible `InstallBanner` on the entry screen
-  (`EntryTabsLayout`), hidden once running standalone (`display-mode: standalone` + iOS
+  (`EntryHomeScreen`) and a "Nainstalovat aplikaci" row in both app menus (`AppMenuRows`), both hidden once running standalone (`display-mode: standalone` + iOS
   `navigator.standalone`; iPadOS-as-Mac disambiguated by touch points). Chrome/Chromium's
   `beforeinstallprompt` is captured at module load by a React-free store
   (`platform/install/beforeInstallPrompt`), so it survives firing before React mounts; Chrome no
@@ -319,6 +376,10 @@ Hard rules:
   runtime `<meta theme-color>` changes, so a fixed colour can't be darkened for dark mode;
   changing this needs a reinstall / WebAPK refetch. (`display: standalone` can't do a
   transparent status bar on Android — that's an iOS-only feature.)
+- **iOS top blur:** since iOS 26 WebKit blurs whatever sits under the status bar of an installed
+  web app (its "scroll pocket"), which smeared whatever sat at the top. An opaque
+  `position: fixed` strip at the very top (`ui/StatusBarCap`, in the page's colour) turns it off. WebKit hit-tests that strip, so it must stay opaque and must not get
+  `pointer-events: none`. It is a WebKit heuristic: recheck after a major iOS update.
 - **iOS input-zoom fix:** a `@media (pointer: coarse)` rule pins form controls to 16px
   `!important` so focusing a `text-sm` field no longer zooms the page.
 - **Dark mode** swaps the CSS token values under `@media (prefers-color-scheme: dark)` in
@@ -326,21 +387,36 @@ Hard rules:
   `.select-caret` replaces the native `<select>` arrow (which stayed invisible on iOS dark).
 - **App version** is a build timestamp: `vite.config.ts` computes `YYYY.MM.DD.HHmm` at
   config-eval and injects it as the `__APP_VERSION__` global (declared in
-  `src/vite-env.d.ts`), shown on the entry screen's top bar — a quick "which build am I
-  running" check.
-- **Layout:** the shell is one viewport tall (`h-full`) with a static header/nav flex row and
-  only `main` scrolling (`overflow-y-auto`) — avoids the iOS rubber-band on a sticky header. On a
-  wider screen the header and tab bar span the window (the tabs stay together in the middle), the
-  content sits in a centred `max-w-6xl` column, card lists flow into a `CardGrid` (two columns from
-  `md`, three from `xl`), and Profil and the rules split into two columns. Phones are unchanged.
+  `src/vite-env.d.ts`), shown in the entry screen's header and at the end of the profile — a quick
+  "which build am I running" check.
+- **Layout:** the shell is one viewport tall (`h-full`) with only `main` scrolling
+  (`overflow-y-auto`). The tab bar floats over the bottom of the scrolling area, absolute inside a
+  box that never scrolls (never `position: fixed` or sticky, which ride the iOS rubber-band),
+  partly inside the home-indicator inset (`.nav-float`); `main` pads its end (`.pb-nav`) so the
+  last content scrolls out from under it. It rises in on entering a group and drops away on
+  leaving (`bottom-nav-in`/`-out`). `ui/ScrollFade` blurs and fades what leaves the screen, at the
+  top once a screen is scrolled and at the bottom (over Android's system bar or the home
+  indicator) while more is below; a passive scroll listener and a ResizeObserver flip one
+  attribute, no re-render. Both shells have both. On a wider screen the tab bar stays `max-w-md`
+  in the middle, the content sits in a
+  centred `max-w-6xl` column,
+  card lists flow into a `CardGrid` (two columns from `md`, three from `xl`), and the board, Profil
+  and the rules split into two columns. Phones are unchanged.
+- **Corners:** one radius family, taken from the tab bar. Every outer surface (card, dialog, the
+  bar) is `rounded-card` (1.75rem, a token in `tailwind.config.ts`); a card inside a card is
+  `rounded-xl`, the outer radius minus the padding, so the corners run parallel; controls
+  (buttons, fields, selects, chips, pills) are capsules (`rounded-full`); a textarea is
+  `rounded-2xl`. An icon button holds an SVG `Icon`, never a text glyph like "+" (iOS fonts set it
+  below the centre).
 - **Cards and pickers:** task and reward cards share one layout. A task's difficulty is a
   `DifficultyBar` along the card's right edge, in its padding, filled from the bottom (the user's
   pick over dots centred in the title row, which pushed the title aside). Picking players, a pair
   partner or punishment targets, uses `ui/ChoicePills`, the look of the rules' section shortcuts.
   In the task dialog a button that costs a partner their pair takes the `warning` colour, with the
   note that says so right under it.
-- **Admin route** is hardened: the lazy admin chunk import retries a few times (a rejected
-  `React.lazy` is cached forever) and sits under a recoverable `AppErrorBoundary`.
+- **Admin chunk** is hardened: the board's round actions and the profile's organizer list load
+  lazily through `platform/lazyWithRetry`, which retries the import a few times (a rejected
+  `React.lazy` is cached forever), under a recoverable `AppErrorBoundary`.
 - **Subscription race:** per-turnus listeners can attach before the just-joined `members/{uid}`
   is visible to rules → permission-denied, which Firestore never retries. Subscriptions are
   gated on confirmed membership and wrapped in `withRetry` for transient denials.
@@ -352,7 +428,7 @@ Planned rework, confirmed with the user, not yet scheduled.
 1. **Gated turnus creation.** Only the owner may create a group; mechanism undecided
    (super-admin flag, creation code, or hand-editing the DB). Needs the `turnuses` create rule
    (currently `if false`). Decide the gate before building.
-2. **Organizer manual.** The player rules shipped (the Pravidla tab and the generated wiki page).
+2. **Organizer manual.** The player rules shipped (the rules screen and the generated wiki page).
    A manual for organizers (creating a group in the console, categories, evaluation, settings,
    the hidden admin unlock) is still to write.
 3. **Secret achievements.** Hidden achievements earned by in-app actions, with a turnus setting

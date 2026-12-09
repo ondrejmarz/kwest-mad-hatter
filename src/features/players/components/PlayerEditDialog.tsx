@@ -9,12 +9,13 @@ import { Button } from '../../../ui/Button';
 import { CoinAmount } from '../../../ui/CoinAmount';
 import { Dialog } from '../../../ui/Dialog';
 import { FormError } from '../../../ui/FormError';
+import { Icon } from '../../../ui/Icon';
 import { TextInput } from '../../../ui/TextInput';
 
 /**
  * Admin edit of a player (spec 9.4): rename, and a coin adjustment that requires a note as a
  * justification (the `adjustCoins` transaction floors the balance). Renaming is a plain write;
- * a coin change requires being online.
+ * a coin change requires being online. Below the form, the character's access (PIN, devices).
  */
 export function PlayerEditDialog({
   player,
@@ -89,7 +90,7 @@ export function PlayerEditDialog({
               aria-pressed={sign === -1}
               onClick={() => setSign(-1)}
             >
-              −
+              <Icon name="minus" className="h-5 w-5" />
             </Button>
             <Button
               size="icon"
@@ -98,7 +99,7 @@ export function PlayerEditDialog({
               aria-pressed={sign === 1}
               onClick={() => setSign(1)}
             >
-              +
+              <Icon name="plus" className="h-5 w-5" />
             </Button>
             <div className="flex-1">
               <TextInput

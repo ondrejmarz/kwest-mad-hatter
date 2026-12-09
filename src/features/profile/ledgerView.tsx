@@ -31,9 +31,10 @@ export function LedgerStats({ entries }: { entries: readonly LedgerEntryDoc[] })
 }
 
 /**
- * The coin history. `limit` shows only the most recent N entries (the profile-card preview);
- * omitting it shows every entry with the opening-balance row on top (the full-view dialog). Running
- * balances are always computed over the whole ledger, so a truncated preview still reads true.
+ * The coin history. `limit` shows only the most recent N entries (the profile preview, which says
+ * nothing about the older ones: "Zobrazit více" opens them); omitting it shows every entry with the
+ * opening-balance row on top (the full-view dialog). Running balances are always computed over the
+ * whole ledger, so a truncated preview still reads true.
  */
 export function LedgerHistory({
   entries,
@@ -56,7 +57,6 @@ export function LedgerHistory({
     return { entry, balance: running };
   });
   const rows = limit !== undefined ? allRows.slice(-limit) : allRows;
-  const truncated = limit !== undefined && allRows.length > rows.length;
 
   if (allRows.length === 0) {
     return <p className="py-2 text-sm text-content-muted">{t('ledger.empty')}</p>;
@@ -70,7 +70,6 @@ export function LedgerHistory({
           <CoinAmount amount={opening} />
         </li>
       )}
-      {truncated && <li className="py-1 text-center text-xs text-content-muted">…</li>}
       {rows.map(({ entry, balance }) => {
         const { primary, secondary } = describeEntry(entry, t, locale);
         return (

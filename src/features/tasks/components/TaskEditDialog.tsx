@@ -20,7 +20,7 @@ import { TextInput } from '../../../ui/TextInput';
 
 const DIFFICULTIES = [1, 2, 3, 4, 5, 6];
 const AREA =
-  'min-h-20 w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-content outline-none focus:border-accent';
+  'min-h-20 w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-content outline-none focus:border-accent';
 
 /**
  * Add or edit one task (spec 9.4). Name, description and each category tag are written in one field

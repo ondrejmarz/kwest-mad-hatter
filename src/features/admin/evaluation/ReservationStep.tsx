@@ -9,11 +9,11 @@ import type { ReservationRow } from './reservationRows';
  * the next round, smallest balance first, so the poorer rule can be seen at work. Nothing to
  * decide here either; finishing writes it all.
  */
-export function ReservationStep({ rows, day }: { rows: readonly ReservationRow[]; day: number }) {
+export function ReservationStep({ rows }: { rows: readonly ReservationRow[] }) {
   const { t } = useTranslation();
   return (
     <section>
-      <h3 className="text-sm font-medium text-content">{t('eval.reservationsTitle', { day })}</h3>
+      <h3 className="text-sm font-medium text-content">{t('eval.reservationsTitle')}</h3>
       <p className="pb-2 text-xs text-content-muted">{t('eval.reservationsHint')}</p>
       <ul>
         {rows.map((row) => (

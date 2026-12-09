@@ -16,14 +16,18 @@ import { OutcomeRow } from './OutcomeRow';
 /**
  * The player's account of the round evaluated last (spec 6): their task, what became of their
  * reservation for the round now running, their bids and the punishments landing on them, with the
- * balance before and after. Without a task in the running round it offers a way to take one.
+ * balance before and after. Without a task in the running round it offers a way to take one, and
+ * until the player accepts the results, a way to do that.
  */
 export function RoundResultDialog({
   result,
   onClose,
+  onAccept,
 }: {
   result: RoundResult;
   onClose: () => void;
+  /** Until the player accepts the results, the dialog offers it, which takes them off the board. */
+  onAccept?: () => void;
 }) {
   const { t, locale } = useTranslation();
   const navigate = useNavigate();
@@ -35,7 +39,7 @@ export function RoundResultDialog({
     <Dialog
       open
       onClose={onClose}
-      title={t('results.title', { day: result.day })}
+      title={t('results.title')}
       action={<CoinAmount amount={result.coinsAfter - result.coinsBefore} signed />}
     >
       <p className="-mt-2 text-sm text-content-muted">
@@ -49,7 +53,7 @@ export function RoundResultDialog({
         <OutcomeRow item={view.task} />
       </ResultSection>
 
-      <ResultSection label={t('results.reservationSection', { day: result.day + 1 })}>
+      <ResultSection label={t('results.reservationSection')}>
         <OutcomeRow item={view.reservation} />
         {view.lapsedInvites.map((line) => (
           <p key={line} className="pb-2 text-sm text-content-muted">
@@ -85,6 +89,12 @@ export function RoundResultDialog({
           <p className="py-2 text-sm text-content-muted">{t('results.notTargeted')}</p>
         )}
       </ResultSection>
+
+      {onAccept !== undefined && (
+        <Button className="mt-4 w-full" onClick={onAccept}>
+          {t('inbox.accept')}
+        </Button>
+      )}
     </Dialog>
   );
 }

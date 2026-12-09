@@ -215,6 +215,40 @@ service cloud.firestore {
              .affectedKeys().hasOnly([myPlayerId(t)]);
     }
 
+    // Polls. A poll is open until closed by hand or until its deadline passes on the
+    // server's clock.
+    function pollRef(t, p) {
+      return /databases/$(database)/documents/turnuses/$(t)/polls/$(p);
+    }
+    function voterRef(t, p, pid) {
+      return /databases/$(database)/documents/turnuses/$(t)/polls/$(p)/voters/$(pid);
+    }
+    function pollOpen(poll) {
+      return poll.get('closedAt', null) == null
+        && (poll.get('deadline', null) == null || request.time < poll.deadline);
+    }
+    // The requester's character has voted in the poll.
+    function hasVoted(t, p) {
+      return hasPlayer(t) && exists(voterRef(t, p, myPlayerId(t)));
+    }
+    // A ballot names one or more of the poll's options by position (at most ten, so the first N of
+    // 0..9), each once, only one in a single choice poll, while the poll is open. An anonymous
+    // poll's ballot holds nothing else; a public one also names its voter, truthfully.
+    function validBallot(t, p) {
+      let poll = get(pollRef(t, p)).data;
+      let b = request.resource.data;
+      return pollOpen(poll)
+        && b.choices is list
+        && b.choices.size() >= 1
+        && (poll.multiple == true || b.choices.size() == 1)
+        && b.choices.toSet().size() == b.choices.size()
+        && b.choices.toSet().hasOnly([0, 1, 2, 3, 4, 5, 6, 7, 8, 9][0:poll.options.size()])
+        && ((poll.anonymous == true && b.keys().hasOnly(['choices']))
+          || (poll.anonymous == false
+            && b.keys().hasOnly(['choices', 'playerId'])
+            && b.playerId == myPlayerId(t)));
+    }
+
     // Global catalog templates — read-only for clients; copied into a turnus by admins.
     match /catalogTasks/{id} { allow read: if signedIn(); allow write: if false; }
     match /catalogRewards/{id} { allow read: if signedIn(); allow write: if false; }
@@ -448,6 +482,39 @@ service cloud.firestore {
               && resource.data.get('declined', false) == true
               && request.resource.data.playerId == myPlayerId(t)
               && request.resource.data.get('declined', false) == false);
+      }
+
+      // Polls on the board: every member reads them, only admins write them.
+      match /polls/{p} {
+        allow read: if isMember(t);
+        allow write: if isAdmin(t);
+
+        // A vote is a ballot under a fresh id. It is created together with the voter's own marker
+        // pointing at it, once per character, and afterwards only rewritten through that marker. The
+        // ballots show only to those who voted, to everyone once the poll is over, and to admins all
+        // along; an anonymous ballot carries no name, so they reveal counts only.
+        match /ballots/{b} {
+          allow read: if isAdmin(t) || hasVoted(t, p) || !pollOpen(get(pollRef(t, p)).data);
+          allow create: if hasPlayer(t) && validBallot(t, p)
+            && !exists(voterRef(t, p, myPlayerId(t)))
+            && getAfter(voterRef(t, p, myPlayerId(t))).data.ballotId == b;
+          allow update: if hasPlayer(t) && validBallot(t, p)
+            && get(voterRef(t, p, myPlayerId(t))).data.ballotId == b;
+          allow delete: if isAdmin(t);
+        }
+
+        // Which ballot is the voter's: readable by them alone (not even admins, or an anonymous poll
+        // would not be), written once in the commit that creates the ballot it names. Admins delete
+        // them with the poll, by player id, without reading them.
+        match /voters/{pid} {
+          allow read: if hasPlayer(t) && pid == myPlayerId(t);
+          allow create: if hasPlayer(t) && pid == myPlayerId(t)
+            && request.resource.data.keys().hasOnly(['ballotId'])
+            && !exists(/databases/$(database)/documents/turnuses/$(t)/polls/$(p)/ballots/$(request.resource.data.ballotId))
+            && existsAfter(/databases/$(database)/documents/turnuses/$(t)/polls/$(p)/ballots/$(request.resource.data.ballotId));
+          allow update: if false;
+          allow delete: if isAdmin(t);
+        }
       }
 
       // Owned rewards: created by day evaluation, which runs as admin. Members

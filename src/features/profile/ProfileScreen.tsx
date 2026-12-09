@@ -1,47 +1,46 @@
-import { lazy, Suspense, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useTranslation } from '../../i18n/LocaleProvider';
+import { lazyWithRetry } from '../../platform/lazyWithRetry';
 import { Button } from '../../ui/Button';
 import { CardLayout } from '../../ui/CardLayout';
 import { CoinAmount } from '../../ui/CoinAmount';
+import { MenuRow } from '../../ui/MenuRow';
+import { Section } from '../../ui/Section';
 import { Spinner } from '../../ui/Spinner';
+import { AppMenuRows } from '../app-menu';
 import { PlayerChips, selectPlayerFacts } from '../players';
-import { useMyPlayer, usePurchases, useReservationCounts, useSession, useTurnus } from '../session';
+import {
+  useMyPlayer,
+  usePurchases,
+  useReservationCounts,
+  useSession,
+  useShell,
+  useTurnus,
+} from '../session';
 
 import { LeaderboardDialog } from './LeaderboardDialog';
 import { LedgerHistoryDialog } from './LedgerHistoryDialog';
 import { LedgerHistory, LedgerStats } from './ledgerView';
-import { ProfileCard } from './ProfileCard';
 import { ProfilePlans } from './ProfilePlans';
 import { usePlayerLedger } from './useLedgers';
 
-// The admin block (`Profil+`) is lazily loaded so only admin devices pull the admin chunk. The
-// dynamic import retries a few times — React caches a lazy rejection forever, so a transient
-// network/service-worker blip would otherwise wedge the section until a full reload.
-const ProfileAdminSection = lazy(async () => {
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
-    try {
-      return { default: (await import('../admin')).ProfileAdminSection };
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw lastError;
-});
+// The organizer's list comes from the admin chunk, so only admin devices load it.
+const OrganizerSection = lazyWithRetry(async () => (await import('../admin')).OrganizerSection);
 
 /**
- * The player's own profile (spec 9.1) — one player card (identity + the plan cards, same shape as a
- * roster row plus the secret reservation/bids), then stats and a coin-history preview that opens the
- * full log. Available even without a character (a nudge to pick one in Hráči, zeroed stats, empty
- * history). When an admin turns on public profiles, the stats get a "Zobrazit více" leaderboard and
- * the full history a picker for any player's; admin actions fold in as `Profil+`.
+ * The player's own profile (spec 9.1): the player card (identity, then what they do this round and
+ * have lined up for the next, the secret parts included), the stats and a coin-history preview that
+ * opens the full log, then the app and the group (language, rules, installing, leaving) and, for an
+ * organizer, their own list. Available even without a character (a nudge to pick one among the
+ * players, zeroed stats, empty history). When an admin turns on public profiles, the stats get a
+ * leaderboard and the full history a picker for any player's.
  */
 export function ProfileScreen() {
   const { t } = useTranslation();
   const { turnus, role } = useSession();
+  const { beginLeave } = useShell();
   const navigate = useNavigate();
   const myPlayer = useMyPlayer();
   const turnusState = useTurnus();
@@ -77,20 +76,13 @@ export function ProfileScreen() {
       ? countsState.data.players[myPlayer.id] === true
       : false;
 
-  // A plain text link (no `tap-target`, which is 44px tall) so a section doesn't grow when it appears.
-  const showMore = (onClick: () => void) => (
-    <button type="button" onClick={onClick} className="shrink-0 text-sm font-medium text-accent">
-      {t('profile.showMore')}
-    </button>
-  );
-
   return (
-    // A phone shows one column: the player, stats, history, then the admin block. From a tablet up
-    // there are two, the player and the admin block beside stats and history. The column wrappers
-    // dissolve on a phone (`contents`), so the cards keep that order there.
-    <section className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start">
-      <div className="contents md:flex md:flex-col md:gap-3">
-        <section className="rounded-2xl border border-border bg-surface-raised p-4">
+    // A phone shows one column: the player, stats, history, then the app and the organizer's list.
+    // From a tablet up there are two, the player and the lists beside stats and history. The column
+    // wrappers dissolve on a phone (`contents`), and `order-last` moves the lists down there.
+    <div className="flex flex-col gap-6 md:grid md:grid-cols-2 md:items-start">
+      <div className="contents md:flex md:flex-col md:gap-6">
+        <section className="rounded-card border border-border bg-surface-raised p-4">
           {myPlayer !== null ? (
             <>
               <CardLayout
@@ -121,6 +113,13 @@ export function ProfileScreen() {
           )}
         </section>
 
+        <Section title={t('profile.appSection')} className="order-last md:order-none">
+          <div className="divide-y divide-border rounded-card border border-border bg-surface-raised">
+            <AppMenuRows rulesPath="/rules" />
+            <MenuRow icon="leave" label={t('profile.leave')} danger onClick={beginLeave} />
+          </div>
+        </Section>
+
         {role === 'admin' && (
           <div className="order-last md:order-none">
             <Suspense
@@ -130,27 +129,43 @@ export function ProfileScreen() {
                 </div>
               }
             >
-              <ProfileAdminSection />
+              <OrganizerSection />
             </Suspense>
           </div>
         )}
       </div>
 
-      <div className="contents md:flex md:flex-col md:gap-3">
-        <ProfileCard
+      <div className="contents md:flex md:flex-col md:gap-6">
+        <Section
           title={t('ledger.statsTitle')}
-          action={publicProfiles ? showMore(() => setLeaderboardOpen(true)) : undefined}
+          actions={
+            publicProfiles
+              ? [{ label: t('profile.showMore'), onClick: () => setLeaderboardOpen(true) }]
+              : []
+          }
         >
-          <LedgerStats entries={entries} />
-        </ProfileCard>
+          <div className="rounded-card border border-border bg-surface-raised p-4">
+            <LedgerStats entries={entries} />
+          </div>
+        </Section>
 
-        <ProfileCard
+        <Section
           title={t('ledger.historyTitle')}
-          action={historyAvailable ? showMore(() => setHistoryOpen(true)) : undefined}
+          actions={
+            historyAvailable
+              ? [{ label: t('profile.showMore'), onClick: () => setHistoryOpen(true) }]
+              : []
+          }
         >
-          <LedgerHistory entries={entries} coins={coins} limit={4} />
-        </ProfileCard>
+          <div className="rounded-card border border-border bg-surface-raised px-4 py-2">
+            <LedgerHistory entries={entries} coins={coins} limit={3} />
+          </div>
+        </Section>
       </div>
+
+      <p className="order-last text-center text-xs tabular-nums text-content-muted md:col-span-2">
+        {t('about.version', { version: __APP_VERSION__ })}
+      </p>
 
       {historyOpen && (
         <LedgerHistoryDialog
@@ -166,6 +181,6 @@ export function ProfileScreen() {
           onClose={() => setLeaderboardOpen(false)}
         />
       )}
-    </section>
+    </div>
   );
 }

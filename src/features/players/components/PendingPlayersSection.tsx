@@ -30,7 +30,7 @@ export function PendingPlayersSection({
         {pending.map((player) => (
           <li
             key={player.id}
-            className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-surface px-4 py-2"
+            className="flex items-center justify-between gap-3 rounded-card border border-dashed border-border bg-surface px-4 py-2"
           >
             <span className="truncate text-content-muted">{player.name}</span>
             {isAdmin && <PendingActions playerId={player.id} turnusId={turnusId} />}

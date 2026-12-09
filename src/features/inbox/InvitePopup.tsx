@@ -7,7 +7,7 @@ import type { InviteEntry } from './inviteEntries';
 
 /**
  * A new pair invite, opened on its own the first time this device sees it (spec 7), so it can be
- * answered right away. Closed unanswered, it waits in the inbox.
+ * answered right away. Closed unanswered, it waits on the board.
  */
 export function InvitePopup({
   entry,
@@ -21,7 +21,7 @@ export function InvitePopup({
   const { t } = useTranslation();
   return (
     <Dialog open onClose={onClose} title={t('inbox.inviteTitle')}>
-      <InviteCard entry={entry} framed={false} leaveInviterIds={leaveInviterIds} />
+      <InviteCard entry={entry} frame="none" leaveInviterIds={leaveInviterIds} />
     </Dialog>
   );
 }

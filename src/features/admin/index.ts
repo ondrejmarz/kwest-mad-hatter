@@ -1,1 +1,2 @@
-export { ProfileAdminSection } from './ProfileAdminSection';
+export { OrganizerSection } from './OrganizerSection';
+export { RoundAdminActions } from './RoundAdminActions';

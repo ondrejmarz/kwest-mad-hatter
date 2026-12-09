@@ -1,16 +1,12 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
+import { BoardScreen } from '../features/board';
 import { PlayersScreen } from '../features/players';
 import { ProfileScreen } from '../features/profile';
 import { RewardsScreen } from '../features/rewards';
 import { RulesScreen } from '../features/rules';
 import { TasksScreen } from '../features/tasks';
-import {
-  EntryAboutScreen,
-  EntryContactScreen,
-  EntryTabsLayout,
-  TurnusPickerScreen,
-} from '../features/turnus-entry';
+import { AboutScreen, EntryHomeScreen, EntryLayout } from '../features/turnus-entry';
 
 import { AppLayout } from './AppLayout';
 import { RouteError } from './ErrorBoundary';
@@ -19,16 +15,17 @@ import { GameProviders } from './providers/GameProviders';
 
 export const router = createBrowserRouter([
   {
-    // The pre-turnus shell: a tabbed picker (Skupiny / Pravidla / Kontakt / Aplikace). The layout
-    // itself gates — a device that already belongs to its remembered turnus is sent straight in.
+    // The pre-turnus shell: the group picker with its app menu, and the rules opened from it. The
+    // layout itself gates — a device that already belongs to its remembered turnus is sent straight in.
     path: '/enter',
-    element: <EntryTabsLayout />,
+    element: <EntryLayout />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <TurnusPickerScreen /> },
-      { path: 'rules', element: <RulesScreen /> },
-      { path: 'contact', element: <EntryContactScreen /> },
-      { path: 'about', element: <EntryAboutScreen /> },
+      { index: true, element: <EntryHomeScreen /> },
+      { path: 'rules', element: <RulesScreen backTo="/enter" /> },
+      { path: 'about', element: <AboutScreen /> },
+      // The old Kontakt tab lives on the "O aplikaci" page now.
+      { path: '*', element: <Navigate to="/enter" replace /> },
     ],
   },
   {
@@ -42,13 +39,16 @@ export const router = createBrowserRouter([
           {
             element: <AppLayout />,
             children: [
-              { index: true, element: <Navigate to="/players" replace /> },
-              { path: 'players', element: <PlayersScreen /> },
+              { index: true, element: <Navigate to="/board" replace /> },
+              { path: 'board', element: <BoardScreen /> },
               { path: 'tasks', element: <TasksScreen /> },
               { path: 'rewards', element: <RewardsScreen /> },
-              // Admin actions live on Profil+ (an admin-only section of the profile), lazily loaded
-              // there — there is no separate admin route anymore.
+              { path: 'players', element: <PlayersScreen /> },
+              // The organizer's actions sit where they are used (the round on the board, the rest
+              // at the end of the profile), lazily loaded there; there is no admin route.
               { path: 'profile', element: <ProfileScreen /> },
+              // The rules, reached from the profile; the same screen as the entry tab.
+              { path: 'rules', element: <RulesScreen backTo="/profile" /> },
             ],
           },
         ],

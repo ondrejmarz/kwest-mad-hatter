@@ -14,7 +14,7 @@ import { cx } from '../../../lib/cx';
 import { Button } from '../../../ui/Button';
 
 const AREA =
-  'min-h-32 w-full rounded-xl border border-border bg-surface px-3 py-2 font-mono text-xs text-content outline-none focus:border-accent';
+  'min-h-32 w-full rounded-2xl border border-border bg-surface px-4 py-3 font-mono text-xs text-content outline-none focus:border-accent';
 
 /** TSV import with a live preview (spec 10): counts of new vs. updated before applying. */
 export function CatalogImport({

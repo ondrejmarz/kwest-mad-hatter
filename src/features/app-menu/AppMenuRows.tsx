@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { useInstallPrompt } from '../../platform/install/useInstallPrompt';
@@ -15,6 +15,7 @@ import { InstallInstructionsDialog } from '../install';
 export function AppMenuRows({ rulesPath }: { rulesPath: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const install = useInstallPrompt();
   const [helpOpen, setHelpOpen] = useState(false);
   const canInstall = !install.isStandalone && !install.installed;
@@ -26,7 +27,7 @@ export function AppMenuRows({ rulesPath }: { rulesPath: string }) {
         icon="rules"
         label={t('profile.rules')}
         chevron
-        onClick={() => void navigate(rulesPath)}
+        onClick={() => void navigate(rulesPath, { state: { from: pathname } })}
       />
       {canInstall && (
         <MenuRow

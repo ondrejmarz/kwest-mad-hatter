@@ -302,7 +302,14 @@ Hard rules:
   overshoot); short of that it eases back. The thrown screen waits faded out until the layout
   effect of the new route resets it (`settleSwipe`), so nothing flashes. The
   current tab's icon takes the accent colour under a short accent line that slides from tab to tab
-  (no pill behind the icon); a screen that is no tab (the rules) lights none. The **entry screen**
+  (no pill behind the icon); a screen that is no tab (the rules) lights none. **Back** (Android's
+  button or gesture) follows a short history: the board is home and any other tab sits right above
+  it (leaving the board pushes, moving among the others replaces; `features/session/tabMove`), so
+  back from a tab returns to the board and back from the board leaves the app. Everything that leads
+  to a tab goes through `useTabNavigate`, never a plain `navigate`. An open `Dialog` pushes an entry
+  of its own (`ui/backLayers`), so back closes the top dialog first and the screen stays; a dialog
+  closed in the app takes its entry back off. A page with a back arrow (`ui/BackHeading`) steps back
+  when its opener passed `state.from`. The **entry screen**
   (`features/turnus-entry`, `/enter`) has no tab bar: a header with the app name left and the
   version and © right, then sections like the board's, "Skupiny" (the groups to join) and
   "Aplikace" (language, rules, installing, "O aplikaci"). Both menus share

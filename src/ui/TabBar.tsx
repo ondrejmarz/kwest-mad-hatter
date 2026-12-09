@@ -19,9 +19,16 @@ export interface TabItem {
  * its edges. Icons only, so no language crowds it; each tab names itself to a screen reader and in
  * a tooltip. The current tab's icon takes the accent colour and a short line sits over it, sliding
  * from tab to tab, so a swipe between screens reads as one movement. A screen that is no tab (the
- * rules) lights none. Presentational: it takes resolved items, and the shell places it.
+ * rules) lights none. Presentational: it takes resolved items, and the shell places it. With
+ * `onSelect` a tap goes through the shell (which keeps the history short) instead of the link.
  */
-export function TabBar({ items }: { items: readonly TabItem[] }) {
+export function TabBar({
+  items,
+  onSelect,
+}: {
+  items: readonly TabItem[];
+  onSelect?: (to: string) => void;
+}) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const active = items.findIndex((item) => item.to === pathname);
@@ -52,6 +59,18 @@ export function TabBar({ items }: { items: readonly TabItem[] }) {
               key={item.to}
               to={item.to}
               end
+              onClick={(event) => {
+                // A modified click still opens the link the browser's way (a new tab, a window).
+                const plain =
+                  event.button === 0 &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey;
+                if (onSelect === undefined || !plain) return;
+                event.preventDefault();
+                onSelect(item.to);
+              }}
               title={item.label}
               aria-label={
                 badge > 0 ? t('nav.withCount', { label: item.label, count: badge }) : item.label

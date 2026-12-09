@@ -1,5 +1,4 @@
 import { Suspense, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { lazyWithRetry } from '../../platform/lazyWithRetry';
@@ -18,6 +17,7 @@ import {
   useSession,
   useShell,
   useTurnus,
+  useTabNavigate,
 } from '../session';
 
 import { CharacterSection } from './CharacterSection';
@@ -42,7 +42,7 @@ export function ProfileScreen() {
   const { t } = useTranslation();
   const { turnus, role } = useSession();
   const { beginLeave } = useShell();
-  const navigate = useNavigate();
+  const navigate = useTabNavigate();
   const myPlayer = useMyPlayer();
   const turnusState = useTurnus();
   const purchasesState = usePurchases();

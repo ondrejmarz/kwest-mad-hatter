@@ -1,12 +1,11 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import type { PlayerId } from '../../domain/ids';
 import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { useOpenDialogCount } from '../../ui/openDialogs';
 import { usePolls } from '../polls';
 import { useRoundResults } from '../rounds';
-import { useMyPlayer, useSession } from '../session';
+import { useMyPlayer, useSession, useTabNavigate } from '../session';
 import { focusTaskList } from '../tasks';
 
 import type { InviteEntry } from './inviteEntries';
@@ -49,7 +48,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
   const roundResults = useRoundResults();
   const { openPoll } = usePolls();
   const otherDialogs = useOpenDialogCount();
-  const navigate = useNavigate();
+  const navigate = useTabNavigate();
   const model = useInboxModel();
 
   const scope = `${turnus?.id ?? ''}.${myPlayer?.id ?? ''}`;

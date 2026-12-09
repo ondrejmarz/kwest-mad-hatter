@@ -1,5 +1,4 @@
 import { type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import type { RoundResult } from '../../domain/roundResult';
 import { useTranslation } from '../../i18n/LocaleProvider';
@@ -8,7 +7,7 @@ import { Button } from '../../ui/Button';
 import { CoinAmount } from '../../ui/CoinAmount';
 import { Dialog } from '../../ui/Dialog';
 import { SectionLabel } from '../../ui/SectionLabel';
-import { useMyPlayer } from '../session';
+import { useMyPlayer, useTabNavigate } from '../session';
 
 import { describeRoundResult } from './describeRoundResult';
 import { OutcomeRow } from './OutcomeRow';
@@ -30,7 +29,7 @@ export function RoundResultDialog({
   onAccept?: () => void;
 }) {
   const { t, locale } = useTranslation();
-  const navigate = useNavigate();
+  const navigate = useTabNavigate();
   const myPlayer = useMyPlayer();
   const view = describeRoundResult(result, t, locale);
   const needsTask = myPlayer !== null && myPlayer.activeTask === null;

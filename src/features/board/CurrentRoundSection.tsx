@@ -1,11 +1,10 @@
 import { Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { lazyWithRetry } from '../../platform/lazyWithRetry';
 import { Chip } from '../../ui/Chip';
 import { Section } from '../../ui/Section';
-import { useSession, useTurnus } from '../session';
+import { useSession, useTurnus, useTabNavigate } from '../session';
 import { focusTaskList, type TaskListFocus } from '../tasks';
 
 import { useCategoryLabel } from './useCategoryLabel';
@@ -21,7 +20,7 @@ const RoundAdminActions = lazyWithRetry(async () => (await import('../admin')).R
 export function CurrentRoundSection() {
   const { t } = useTranslation();
   const { role } = useSession();
-  const navigate = useNavigate();
+  const navigate = useTabNavigate();
   const turnusState = useTurnus();
   const labelOf = useCategoryLabel();
   const current = turnusState.status === 'ready' ? turnusState.data : null;

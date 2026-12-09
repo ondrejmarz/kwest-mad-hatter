@@ -1,9 +1,9 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 
 import { AdminUnlockGesture } from '../features/admin/unlock/AdminUnlockGesture';
 import { useInbox } from '../features/inbox';
-import { type ShellContext, useSession } from '../features/session';
+import { type ShellContext, useSession, useTabNavigate } from '../features/session';
 import { useTranslation } from '../i18n/LocaleProvider';
 import type { TranslationKey } from '../i18n/translate';
 import { cx } from '../lib/cx';
@@ -29,11 +29,14 @@ export function AppLayout() {
   const { switchTurnus } = useSession();
   const { count } = useInbox();
   const location = useLocation();
-  const navigate = useNavigate();
+  const goToTab = useTabNavigate();
 
   const mainRef = useRef<HTMLElement>(null);
   const dragRef = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
+  // The tab a swipe is heading to and from which side, so it glides in from there. Cleared once it
+  // has, and by a tap on the tab bar, which only switches.
+  const [arrival, setArrival] = useState<{ path: string; dir: SwipeDirection } | null>(null);
 
   // Every screen shares the one scrolling `main`, so a new screen would open at the scroll offset
   // the last one was left at, its heading out of sight. Each one starts at the top instead. A screen
@@ -53,8 +56,9 @@ export function AppLayout() {
       dir === 'next' ? currentIndex >= 0 && currentIndex < tabs.length - 1 : currentIndex > 0,
     onCommit: (dir) => {
       const target = tabs[currentIndex + (dir === 'next' ? 1 : -1)];
-      // The destination learns it arrived via a swipe so it can glide in from that side.
-      if (target) navigate(target, { state: { swipe: dir } });
+      if (target === undefined) return;
+      setArrival({ path: target, dir });
+      goToTab(target);
     },
   });
 
@@ -69,7 +73,15 @@ export function AppLayout() {
     [switchTurnus],
   );
 
-  const swipeDir = (location.state as { swipe?: SwipeDirection } | null)?.swipe;
+  const selectTab = useCallback(
+    (to: string) => {
+      setArrival(null);
+      goToTab(to);
+    },
+    [goToTab],
+  );
+
+  const swipeDir = arrival?.path === location.pathname ? arrival.dir : undefined;
   const swipeInClass =
     swipeDir === 'next' ? 'swipe-in-right' : swipeDir === 'prev' ? 'swipe-in-left' : undefined;
   const heading = titleKey(location.pathname);
@@ -93,7 +105,13 @@ export function AppLayout() {
         >
           {/* The whole page content tracks a horizontal swipe; the keyed inner glides in on arrival. */}
           <div ref={dragRef} className="mx-auto min-h-full max-w-6xl will-change-transform">
-            <div key={location.pathname} className={swipeInClass}>
+            <div
+              key={location.pathname}
+              className={swipeInClass}
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget) setArrival(null);
+              }}
+            >
               {heading !== null && (
                 <h1 className="mb-4 text-2xl font-bold text-content">
                   {/* A long press on the heading reveals the hidden admin unlock (spec 3c). */}
@@ -113,7 +131,7 @@ export function AppLayout() {
             leaving ? 'bottom-nav-out' : 'bottom-nav-in',
           )}
         >
-          <NavBar boardBadge={count} />
+          <NavBar boardBadge={count} onSelect={selectTab} />
         </div>
       </div>
     </div>

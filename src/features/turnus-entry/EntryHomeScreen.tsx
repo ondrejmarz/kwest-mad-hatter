@@ -124,7 +124,7 @@ export function EntryHomeScreen() {
             icon="about"
             label={t('about.title')}
             chevron
-            onClick={() => void navigate('/enter/about')}
+            onClick={() => void navigate('/enter/about', { state: { from: '/enter' } })}
           />
         </div>
       </Section>

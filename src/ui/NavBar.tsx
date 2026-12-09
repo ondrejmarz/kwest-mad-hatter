@@ -26,7 +26,13 @@ export function navItems(): readonly NavItem[] {
 }
 
 /** The in-app tab bar. The board's icon carries the number of things waiting on the player. */
-export function NavBar({ boardBadge }: { boardBadge: number }) {
+export function NavBar({
+  boardBadge,
+  onSelect,
+}: {
+  boardBadge: number;
+  onSelect: (to: string) => void;
+}) {
   const { t } = useTranslation();
   const items = navItems().map((item) => ({
     to: item.to,
@@ -34,5 +40,5 @@ export function NavBar({ boardBadge }: { boardBadge: number }) {
     icon: item.icon,
     ...(item.to === '/board' ? { badge: boardBadge } : {}),
   }));
-  return <TabBar items={items} />;
+  return <TabBar items={items} onSelect={onSelect} />;
 }

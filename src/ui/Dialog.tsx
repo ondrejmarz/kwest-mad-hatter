@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 
 import { useTranslation } from '../i18n/LocaleProvider';
 
+import { useBackLayer } from './backLayers';
+import { Icon } from './Icon';
 import { trackOpenDialog } from './openDialogs';
 
 /**
@@ -13,7 +15,8 @@ import { trackOpenDialog } from './openDialogs';
  * header (never the whole header) instead of overflowing, and scrolls inside itself; the ✕ stays put
  * right beneath it. The page behind is locked so only the dialog scrolls (spec 15.8). An `action`
  * sits top right, level with the title, like a profile card's header. A dialog holding work that a
- * stray tap must not throw away turns off `closeOnBackdrop`, leaving the ✕ and Escape.
+ * stray tap must not throw away turns off `closeOnBackdrop`, leaving the ✕ and Escape. The system
+ * back (Android's back button) closes it too, the top one first, without leaving the screen below.
  */
 export function Dialog({
   open,
@@ -38,6 +41,7 @@ export function Dialog({
   const { t } = useTranslation();
   // Counted apart from the key handler below, which re-binds whenever a caller passes a new onClose.
   useEffect(() => (open ? trackOpenDialog() : undefined), [open]);
+  useBackLayer(open, onClose);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent): void => {
@@ -97,9 +101,9 @@ export function Dialog({
         type="button"
         aria-label={t('common.close')}
         onClick={onClose}
-        className="mt-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface-raised text-lg leading-none text-content-muted shadow-lg"
+        className="mt-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface-raised text-content-muted shadow-lg"
       >
-        ✕
+        <Icon name="close" className="h-5 w-5" />
       </button>
     </div>,
     document.body,

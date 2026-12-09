@@ -138,6 +138,14 @@ Když se po vyhodnocení zůstatek liší, zastav se a zjisti proč. Další kol
     novou. Každá se otevře nahoře, i když byla předchozí odrolovaná.
   - Na delší obrazovce odroluj dolů. Co mizí nahoře, se rozmaže a vytratí. Dole kolem lišty se
     obsah rozmazává, dokud je co rolovat, a konec obrazovky se dá vyrolovat nad lištu.
+- [ ] **1.7** · A — Zpět na Androidu (tlačítko i gesto).
+  - Ťukni postupně na Úkoly, Odměny a Hráče. Zpět vrátí na Nástěnku, ne na předchozí záložku.
+    Swipem je to stejné.
+  - Profil → **Pravidla hry** → ťukni na pravidlo, které otevře dialog. Zpět zavře dialog a
+    pravidla zůstanou. Další zpět vrátí na Profil, další na Nástěnku a na Nástěnce zpět aplikaci
+    zavře. Šipka vlevo od nadpisu pravidel vede taky na Profil a zpět pak na Nástěnku.
+  - Dialog zavřený křížkem nebo ťuknutím vedle nenechá v historii nic: další zpět jde rovnou o
+    obrazovku dál.
 
 ## Fáze 2 — Postavy
 

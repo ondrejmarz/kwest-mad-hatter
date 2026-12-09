@@ -13,3 +13,4 @@ export {
 } from './ReservationProvider';
 export { useMyPlayer } from './useMyPlayer';
 export { type ShellContext, useShell } from './shellContext';
+export { useTabNavigate } from './useTabNavigate';

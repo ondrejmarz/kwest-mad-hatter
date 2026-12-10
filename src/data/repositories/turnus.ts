@@ -9,7 +9,7 @@ import {
   parseTurnus,
   type Turnus,
 } from '../schemas/turnus';
-import { subscribeDoc, type Subscription } from '../subscriptions';
+import { subscribeDoc, subscribeQuery, type Subscription } from '../subscriptions';
 
 export const subscribeTurnus = (
   db: Firestore,
@@ -53,4 +53,22 @@ export async function listTurnuses(db: Firestore): Promise<readonly Turnus[]> {
   return snap.docs
     .map((docSnap) => parseTurnus(docSnap.id, docSnap.data({ serverTimestamps: 'estimate' })))
     .filter((turnus): turnus is Turnus => turnus !== null);
+}
+
+/** Every group, the hidden and archived ones too, for the app owner's list (spec 2). */
+export const subscribeAllTurnuses = (
+  db: Firestore,
+  onState: (state: Subscription<readonly Turnus[]>) => void,
+): (() => void) => subscribeQuery(turnusesCol(db), parseTurnus, onState);
+
+/**
+ * The group an invite link names by its slug (spec 2), hidden or not: an organizer may be invited
+ * into a group the owner has not opened to players yet.
+ */
+export async function findTurnusBySlug(db: Firestore, slug: string): Promise<Turnus | null> {
+  const snap = await getDocs(query(turnusesCol(db), where('slug', '==', slug)));
+  const docSnap = snap.docs[0];
+  return docSnap === undefined
+    ? null
+    : parseTurnus(docSnap.id, docSnap.data({ serverTimestamps: 'estimate' }));
 }

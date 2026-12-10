@@ -25,6 +25,16 @@ export const joinAttemptDoc = (db: Firestore, t: string, uid: string) =>
   doc(db, 'turnuses', t, 'joinAttempts', uid);
 export const claimAttemptDoc = (db: Firestore, t: string, uid: string) =>
   doc(db, 'turnuses', t, 'claimAttempts', uid);
+// Every membership, read only by the group's organizers and the owner (the list of organizers).
+export const membersCol = (db: Firestore, t: string) => collection(db, 'turnuses', t, 'members');
+// One-time organizer invites, keyed by their code (spec 2).
+export const organizerInvitesCol = (db: Firestore, t: string) =>
+  collection(db, 'turnuses', t, 'organizerInvites');
+export const organizerInviteDoc = (db: Firestore, t: string, code: string) =>
+  doc(db, 'turnuses', t, 'organizerInvites', code);
+
+// The app owner role (spec 2): one doc per owner uid, created by hand in the console.
+export const ownerDoc = (db: Firestore, uid: string) => doc(db, 'owners', uid);
 
 // `uid -> playerId` reverse index so rules can resolve "my player" without a query.
 export const ownerIndexDoc = (db: Firestore, t: string, uid: string) =>

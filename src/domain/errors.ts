@@ -28,6 +28,13 @@ export type DomainError =
   | { readonly code: 'PLAYER_ALREADY_CLAIMED' }
   | { readonly code: 'WRONG_PIN' }
   | { readonly code: 'INVALID_CODE' }
+  | { readonly code: 'GROUP_NAME_REQUIRED' }
+  | { readonly code: 'GROUP_NAME_TOO_LONG'; readonly max: number }
+  | { readonly code: 'GROUP_SLUG_INVALID' }
+  | { readonly code: 'GROUP_SLUG_TAKEN' }
+  | { readonly code: 'GROUP_CODE_TOO_SHORT'; readonly min: number }
+  | { readonly code: 'GROUP_CODE_INVALID' }
+  | { readonly code: 'GROUP_SETTINGS_INVALID' }
   | { readonly code: 'CLAIM_LOCKED_OUT'; readonly retryAfterMs: number }
   | { readonly code: 'REQUIRES_ONLINE' }
   | { readonly code: 'POLL_TITLE_REQUIRED' }

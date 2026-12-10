@@ -4,7 +4,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { BoardScreen } from '../features/board';
 import { ClaimPlayerScreen, CreatePlayerScreen, PlayersScreen } from '../features/players';
 import { PollDetailScreen, PollEditorScreen, PollHistoryScreen } from '../features/polls';
-import { PlayerHistoryScreen, ProfileScreen } from '../features/profile';
+import { ChangePinScreen, PlayerHistoryScreen, ProfileScreen } from '../features/profile';
 import { RewardBidScreen, RewardEditScreen, RewardsScreen } from '../features/rewards';
 import { RulesScreen } from '../features/rules';
 import {
@@ -155,6 +155,7 @@ export const router = createBrowserRouter([
                 ),
               },
               { path: 'profile', element: <ProfileScreen /> },
+              { path: 'profile/pin', element: <ChangePinScreen /> },
               // The organizer's menu on the profile.
               {
                 path: 'profile/import',

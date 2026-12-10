@@ -66,7 +66,7 @@ export function GroupDetailDialog({
         <p className="text-sm text-content-muted">
           {t(group.archived ? 'owner.archivedHint' : 'owner.openHint')}
         </p>
-        <div className="divide-y divide-border rounded-xl border border-border">
+        <div className="divide-y divide-border rounded-xl border border-border bg-surface">
           <MenuRow
             icon="players"
             label={

@@ -37,7 +37,7 @@ export function InviteList({
   return (
     <div className="flex flex-col gap-2">
       <SectionLabel as="h3">{t('organizers.invites')}</SectionLabel>
-      <ul className="divide-y divide-border rounded-xl border border-border">
+      <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
         {invites.map((invite) => (
           <li key={invite.code} className="flex min-h-[56px] items-center gap-3 px-3 py-2">
             <div className="min-w-0 flex-1">

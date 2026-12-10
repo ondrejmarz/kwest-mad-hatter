@@ -192,10 +192,11 @@ Hard rules:
   what lets it act as the character (`hasPlayer`), so the two never part: `releasesOwnership`
   demands the index stop pointing at the character in the same commit, and an admin releasing a
   character from all devices (`releasePlayerDevices`) deletes every listed device's index with it.
-  The owner changes the PIN on the profile ("Postava": device count, change PIN, disconnect this
-  device) by proving the current one through a claimAttempt (`changesOwnPin` rule,
-  `changeOwnPin`); an admin sets one without the old (`setPlayerPin`, on the player's
-  "Přístup k postavě" screen). The PIN is never readable, not even by its owner or an admin.
+  The owner changes the PIN from the profile ("Postava": device count, change PIN on its own
+  screen `/profile/pin`, disconnect this device) by proving the current one through a
+  claimAttempt (`changesOwnPin` rule, `changeOwnPin`); an admin sets one without the old
+  (`setPlayerPin`, on the player's "Přístup k postavě" screen). The PIN is never readable, not
+  even by its owner or an admin.
 - **Character names are unique in a group**, approved and pending alike, compared with
   `Intl.Collator('cs', { sensitivity: 'base' })` so case and accents don't count
   (`domain/playerName.isNameTaken`). Checked on creating (`CreatePlayerScreen`) and renaming
@@ -397,14 +398,14 @@ Hard rules:
   card (task and rewards won, a current-round pair invite, the next round's reservation or the
   pair invite holding it, bids, the count of punishment bids aiming at the player), the stats, the
   history (a preview of the last three, the rest behind "Zobrazit více"), "Postava" (devices,
-  change PIN, disconnect this device), "Aplikace a skupina" (language, the rules at `/rules`
-  inside the shell, installing, leaving the group) and for admins "Organizátor", a screen each
-  under `/profile/`: "Import z tabulky", "Nastavení skupiny", "Mince více hráčům"
+  "Změnit PIN" at `/profile/pin`, disconnect this device), "Aplikace a skupina" (language, the
+  rules at `/rules` inside the shell, installing, leaving the group) and for admins "Organizátor", a
+  screen each under `/profile/`: "Import z tabulky", "Nastavení skupiny", "Mince více hráčům"
   (`BulkCoinsScreen`: the approved players as `ChoicePills` with "Vybrat všechny" and "Zrušit
   výběr", then the same coin fields), "Organizátoři" and "Pozvat organizátora" (panels from
   `features/organizers`, which the owner's page shows in dialogs), "Změnit kód skupiny", then
-  leaving admin. Round
-  numbers stay out of the UI where they can ("Výsledky minulého kola"); the history keeps them.
+  leaving admin. Round numbers stay out of the UI where they can ("Výsledky minulého kola"); the
+  history keeps them.
 - **Čeká na tebe** (`features/inbox`, on the board): the last round's results until accepted, the
   pair invites waiting on the player's answer (`InviteCard`), then the reminders: no task, or no
   reservation, while that round has a category open, each with the reason when the partner turned
@@ -506,10 +507,11 @@ Hard rules:
   and the rules split into two columns. Phones are unchanged.
 - **Corners:** one radius family, taken from the tab bar. Every outer surface (card, dialog, the
   bar) is `rounded-card` (1.75rem, a token in `tailwind.config.ts`); a card inside a card is
-  `rounded-xl`, the outer radius minus the padding, so the corners run parallel; controls
-  (buttons, fields, selects, chips, pills) are capsules (`rounded-full`); a textarea is
-  `rounded-2xl`. An icon button holds an SVG `Icon`, never a text glyph like "+" (iOS fonts set it
-  below the centre).
+  `rounded-xl`, the outer radius minus the padding, so the corners run parallel, and a list of rows
+  inside a card or dialog (the action sheet's actions, the organizers) sits on the darker
+  `bg-surface` so it never melts into the card; controls (buttons, fields, selects, chips, pills)
+  are capsules (`rounded-full`); a textarea is `rounded-2xl`. An icon button holds an SVG `Icon`,
+  never a text glyph like "+" (iOS fonts set it below the centre).
 - **Cards and pickers:** task and reward cards share one layout. A task's difficulty is a
   `DifficultyBar` along the card's right edge, in its padding, filled from the bottom (the user's
   pick over dots centred in the title row, which pushed the title aside). Picking players, a pair

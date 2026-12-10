@@ -823,8 +823,10 @@ nic není, sekce zmizí.
   - A → Profil → **Odhlásit z admina**: zmizí sekce „Organizátor“, **Kategorie**, **Vyhodnotit
     kolo**, **Nová anketa**, **+** i organizátorské akce v nabídkách karet.
 - [ ] **Z.10** · B — Profil → Postava → **Změnit PIN**.
+  - Otevře se samostatná obrazovka se šipkou zpět, ne dialog.
   - Současný `1111` a nový `2468` dvakrát → „Současný PIN nesedí.“ Současný `2222`, nový `2468` a
     `2469` → „Nové PINy se neshodují.“ Současný `2222` a dvakrát `2468` → „PIN je změněný…“.
+    **Hotovo** vrátí na Profil.
   - **Odpojit postavu od tohoto zařízení** → potvrzení s Bárou → **Odpojit**. Profil ukazuje „Nemáš
     vybranou postavu“. **Přejít na hráče** → Bára → PIN 2222 je „Špatný PIN.“, 2468 projde.
     Karta, statistiky i historie jsou zpátky. PIN pak stejně vrať na 2222.
@@ -890,7 +892,8 @@ nic není, sekce zmizí.
   - „Kód neplatí. Pozvánka mohla vypršet nebo ji už někdo použil.“ B organizátorem není.
 - [ ] **Z.20** · C — Profil → Organizátor → **Organizátoři**.
   - Samostatná obrazovka: Cyril s chipem „Ty“ a bez **Odebrat**, Adam s „Organizátorem od …“ a
-    **Odebrat**. Pod seznamem žádná další věta. Sekce „Nepoužité pozvánky“ chybí.
+    **Odebrat**. Seznam má tmavší podklad než karta kolem, jako akce v nabídce karty. Pod seznamem
+    žádná další věta. Sekce „Nepoužité pozvánky“ chybí.
   - Vrať se, vytvoř další pozvánku a znovu otevři **Organizátoři**: v „Nepoužitých pozvánkách“ je s
     „Platí do …“. **Zrušit** ji odebere.
   - U Adama **Odebrat**: „Adam přijde o práva organizátora a ve skupině zůstane jako hráč…“ →

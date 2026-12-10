@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 
 import { db } from '../../data/firebase';
-import { getMyMembership, listTurnuses } from '../../data/repositories/turnus';
+import { findTurnusBySlug, getMyMembership, listTurnuses } from '../../data/repositories/turnus';
 import type { Turnus } from '../../data/schemas/turnus';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
@@ -14,14 +14,16 @@ import { InstallBanner } from '../install';
 import { useSession } from '../session';
 
 import type { EntryOutletContext } from './EntryLayout';
+import { readInviteLink } from './inviteLink';
 import { JoinTurnusDialog } from './JoinTurnusDialog';
 
 /**
  * The entry screen (spec 3a), built like the board: every turnus to pick from (picking one opens
  * the join dialog, or goes straight in on a device that joined it before), then the app menu with
- * the language, the rules, installing and "O aplikaci" (a page of its own, like the rules). A
- * device an organizer's code reset signed out lands here with a card that says so and asks for the
- * new code.
+ * the language, the rules, installing, "Správa aplikace" for the app owner and "O aplikaci" (a page
+ * of its own, like the rules). A device an organizer's code reset signed out lands here with a
+ * card that says so and asks for the new code. An organizer invite link opens its group's join
+ * dialog with the code filled in, hidden groups included (spec 2).
  */
 export function EntryHomeScreen() {
   const { t } = useTranslation();
@@ -34,6 +36,27 @@ export function EntryHomeScreen() {
   const signedOutOf =
     remembered !== null ? turnuses?.find((x) => x.id === remembered.id) : undefined;
   const navigate = useNavigate();
+  const location = useLocation();
+  const inviteLink = readInviteLink(location.search);
+  const inviteSlug = inviteLink?.slug ?? null;
+  // The group the invite link names, looked up by its slug (`null` when there is none).
+  const [linked, setLinked] = useState<{ slug: string; turnus: Turnus | null } | null>(null);
+  const linkedGroup = linked !== null && linked.slug === inviteSlug ? linked : null;
+  const invitedTo = linkedGroup?.turnus ?? null;
+  const dismissInvite = (): void => void navigate('/enter', { replace: true });
+
+  useEffect(() => {
+    if (inviteSlug === null) return undefined;
+    let active = true;
+    findTurnusBySlug(db, inviteSlug)
+      .catch(() => null)
+      .then((turnus) => {
+        if (active) setLinked({ slug: inviteSlug, turnus });
+      });
+    return () => {
+      active = false;
+    };
+  }, [inviteSlug]);
 
   useEffect(() => {
     let active = true;
@@ -85,6 +108,14 @@ export function EntryHomeScreen() {
             </Button>
           </div>
         )}
+        {linkedGroup !== null && linkedGroup.turnus === null && (
+          <div className="rounded-card border border-warning/40 bg-surface-raised p-4">
+            <p className="text-sm text-content">{t('entry.unknownTurnus')}</p>
+            <Button className="mt-3" variant="secondary" onClick={dismissInvite}>
+              {t('entry.back')}
+            </Button>
+          </div>
+        )}
         <div>
           <h1 className="text-balance text-lg font-semibold text-content">
             {t('entry.pickTitle')}
@@ -129,6 +160,14 @@ export function EntryHomeScreen() {
         </div>
       </Section>
 
+      {inviteLink !== null && invitedTo !== null && (
+        <JoinTurnusDialog
+          turnus={invitedTo}
+          invite={inviteLink.code}
+          onClose={dismissInvite}
+          onJoined={() => beginEnter(invitedTo)}
+        />
+      )}
       {selected !== null && (
         <JoinTurnusDialog
           turnus={selected.turnus}

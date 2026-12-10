@@ -216,10 +216,33 @@ Hard rules:
   úkoly", schema default ON = the old behaviour): when off, a player who already holds a task this
   round can't swap it — no switch, no same-round pair to initiate or accept. Players without a task
   still take one. Enforced by domain (`TASK_SWITCH_DISABLED`, checked last in `canTakeToday` so the
-  UI can say "free, but switching is off"; `canJoinPairPick`) and rules (`switchAllowed`). Turnus **creation** is still gated off (`turnuses` create is `if false`) pending a
-  decision on who may create groups — see "Not yet built".
+  UI can say "free, but switching is off"; `canJoinPairPick`) and rules (`switchAllowed`). Only the
+  app owner founds a group (below); its form reuses these fields (`SettingsFields`) with the
+  defaults in `domain/group.DEFAULT_GROUP_SETTINGS`.
 - **Admin self-downgrade (`leaveAdmin`).** An admin can drop back to player (a batch removes
   their `members`+`roles` admin→player), allowed by a dedicated self-downgrade rule.
+- **Three roles: app owner, organizer, player** (the UI says organizátor, the code admin). The
+  **app owner** (správce aplikace) is an account with an `owners/{uid}` doc made by hand in the
+  console (rules: readable by that account only, never writable; `isOwner()`). The owner signs in
+  with Google by linking it to the device's anonymous account (`linkWithPopup`, `data/ownerAuth`),
+  so the uid and its memberships stay; a Google account already linked to another device signs in
+  as that one instead (`signInWithCredential`) and the page says this device's groups need their
+  codes again. The owner founds groups (`createGroup`, one transaction: the turnus doc under its
+  slug, hidden with `archived: true` and fresh-game values that `validNewTurnus` checks field by
+  field, `private/config` with the `playerCode` and no admin code, and the first organizer invite),
+  opens or archives and renames them (the owner may change only `archived` and `name`), switches a
+  group's admin code off (`disableAdminCode`), and lists, invites and demotes its organizers. The
+  owner does **not** see into groups: members, the roster and invites, never reservations, bids,
+  round results or a ledger that public profiles don't open (a rules test pins it). To play or
+  organize, the owner joins like anyone. **Organizers** come from one-time invites,
+  `turnuses/{t}/organizerInvites/{code}` (8 characters of `lib/codeAlphabet` from
+  `platform/random`, valid 24 h against `request.time`), made by the group's organizers or the
+  owner. `joinTurnus` redeems one like a code: the rules accept an admin membership only alongside
+  the deletion of a live invite (`redeemsInvite`, `!existsAfter`), so it works once. The shared
+  admin code keeps working until the owner switches it off. Organizers and the owner read `members`
+  (`domain/organizers.listOrganizers`) and the invites (to list and cancel the unused ones); either
+  demotes another organizer, members and roles to player in one batch (`removeOrganizer`,
+  `demotesOrganizer`), oneself through `leaveAdmin`.
 - **Rules can't run queries** — a `uid -> playerId` index doc backs "my player" checks.
 - **No audit-event log.** An earlier write-only `turnuses/{t}/events` collection (nothing read
   it, it flooded the DB) was removed entirely — paths, schema, repo, rules match, and the
@@ -293,7 +316,8 @@ Hard rules:
 - **Navigation (variant B).** No header: five icon tabs in a floating bar over the bottom
   (Nástěnka `/board`, Úkoly, Odměny, Hráči `/players`, Profil; `ui/NavBar` over `ui/TabBar`,
   `ui/Icon`), each screen opening with its own heading that scrolls away with it (`AppLayout`; a
-  long press on it is the hidden admin unlock). The bar is rounded, inset from the screen's edges
+  long press on it, `ui/LongPress`, is the hidden admin unlock, which takes the admin code or an
+  organizer invite). The bar is rounded, inset from the screen's edges
   like the cards and see-through (`.glass-bar`: translucent surface + backdrop blur), the iOS tab
   bar's shape. A horizontal swipe on a tab's content moves between tabs
   (`platform/gestures/useHorizontalSwipe`): the screen follows the finger and fades a little;
@@ -310,10 +334,14 @@ Hard rules:
   of its own (`ui/backLayers`), so back closes the top dialog first and the screen stays; a dialog
   closed in the app takes its entry back off. A page with a back arrow (`ui/BackHeading`) steps back
   when its opener passed `state.from`. The **entry screen**
-  (`features/turnus-entry`, `/enter`) has no tab bar: a header with the app name left and the
-  version and © right, then sections like the board's, "Skupiny" (the groups to join) and
-  "Aplikace" (language, rules, installing, "O aplikaci"). Both menus share
-  `features/app-menu/AppMenuRows`. The rules (`features/rules`, `/enter/rules` or `/rules`) and
+  (`features/turnus-entry`, `/enter`) has no tab bar: a header with the app name left (a long press
+  on it opens "Správa aplikace", `/owner`, `features/owner`) and the version and © right, then
+  sections like the board's, "Skupiny" (the groups to join) and "Aplikace" (language, rules,
+  installing, "Správa aplikace" for the owner, "O aplikaci"). Both menus share
+  `features/app-menu/AppMenuRows`, so the owner finds the page on the profile too; the entry gate
+  lets a member through to `/owner`. An invite link, `/enter?group=<slug>&invite=<code>`
+  (`features/turnus-entry/inviteLink`), opens that group's join dialog with the code filled in,
+  hidden groups and devices already in a group included. The rules (`features/rules`, `/enter/rules` or `/rules`) and
   "O aplikaci" (`/enter/about`, what the app does as inner cards, then the contact) are pages of
   their own, headed by `ui/BackHeading`: a back arrow to where they were opened from. Each
   screen is built from `ui/Section` blocks:
@@ -329,7 +357,8 @@ Hard rules:
   history (a preview of the last three, the rest behind "Zobrazit více"), "Postava" (devices,
   change PIN, disconnect this device), "Aplikace a skupina" (language, the rules at `/rules`
   inside the shell, installing, leaving the group) and for admins "Organizátor" (import, settings,
-  a new group code, leaving admin). Round
+  "Organizátoři" and "Pozvat organizátora" from `features/organizers`, which the owner's page
+  opens too, a new group code, leaving admin). Round
   numbers stay out of the UI where they can ("Výsledky minulého kola"); the history keeps them.
 - **Čeká na tebe** (`features/inbox`, on the board): the last round's results until accepted, the
   pair invites waiting on the player's answer (`InviteCard`), then the reminders: no task, or no
@@ -452,15 +481,12 @@ Hard rules:
 
 Planned rework, confirmed with the user, not yet scheduled.
 
-1. **Gated turnus creation.** Only the owner may create a group; mechanism undecided
-   (super-admin flag, creation code, or hand-editing the DB). Needs the `turnuses` create rule
-   (currently `if false`). Decide the gate before building.
-2. **Organizer manual.** The player rules shipped (the rules screen and the generated wiki page).
-   A manual for organizers (creating a group in the console, categories, evaluation, settings,
-   the hidden admin unlock) is still to write.
-3. **Secret achievements.** Hidden achievements earned by in-app actions, with a turnus setting
+1. **Organizer manual.** The player rules shipped (the rules screen and the generated wiki page).
+   A manual for organizers (invites, categories, evaluation, settings, the hidden admin unlock)
+   and for the app owner (founding and opening a group) is still to write.
+2. **Secret achievements.** Hidden achievements earned by in-app actions, with a turnus setting
    "achievements are public" (default OFF). Obscure name + emoji + configurable coin award.
    Design the concrete list (what is technically detectable) before implementing. They would
    slot into the public-profile views.
-4. **Challenges (Výzvy).** A planned new section; once it exists, public profiles extend to it.
+3. **Challenges (Výzvy).** A planned new section; once it exists, public profiles extend to it.
    Not designed yet.

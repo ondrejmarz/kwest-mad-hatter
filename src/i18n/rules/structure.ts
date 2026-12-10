@@ -48,4 +48,4 @@ export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
  * rules, list what changed since:
  * `git log --oneline <commit>..HEAD -- src/domain src/data/transactions firestore.rules`
  */
-export const RULES_CHECKED_AT = { commit: 'fc01816', date: '2026-12-09' } as const;
+export const RULES_CHECKED_AT = { commit: '50d1039', date: '2026-12-10' } as const;

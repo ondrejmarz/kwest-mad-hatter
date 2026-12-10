@@ -87,6 +87,7 @@ export const rulesEn: RulesContent = {
         blocks: [
           'On the start screen, tap your group under Groups and enter the code. You only do this once, next time the app takes you straight in. You leave the group in Profile with “Leave the group”, and you can come back without the code.',
           'When the organizer changes the group code, every device is signed out of the group. The app tells you why, you enter the new code and your character is still yours.',
+          'You become an organizer with a one-time invite from an organizer. Enter it instead of the code when you join the group, or inside the group after a long press on a screen heading. An invite is valid for 24 hours and works once.',
           'Tip: Install the app on your home screen before you join. On an iPhone the installed app keeps its own storage, separate from Safari. If you join in Safari and install afterwards, you have to enter the code and your character’s PIN again in the app.',
         ],
       },

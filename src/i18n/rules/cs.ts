@@ -91,6 +91,7 @@ export const rulesCs: RulesContent = {
         blocks: [
           'Na úvodní obrazovce ťukni v sekci Skupiny na svou skupinu a zadej kód. Stačí to jednou, při dalším spuštění tě aplikace pustí rovnou dovnitř. Ze skupiny odejdeš na Profilu tlačítkem „Odejít ze skupiny“ a zpátky se vrátíš bez kódu.',
           'Když organizátor změní kód skupiny, odhlásí tím ze skupiny všechna zařízení. Aplikace ti řekne proč, zadáš nový kód a postava ti zůstane.',
+          'Organizátorem se stane ten, komu organizátor dá jednorázovou pozvánku. Zadá ji místo kódu při vstupu do skupiny, nebo už ve skupině po dlouhém stisku nadpisu obrazovky. Pozvánka platí 24 hodin a jen jednou.',
           'Tip: Nainstaluj si aplikaci na plochu ještě před vstupem do skupiny. Na iPhonu má nainstalovaná aplikace vlastní paměť, oddělenou od Safari. Kdo vstoupí v Safari a teprve potom aplikaci nainstaluje, musí v ní zadat kód i PIN postavy znovu.',
         ],
       },

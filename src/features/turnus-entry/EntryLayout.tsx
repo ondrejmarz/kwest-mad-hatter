@@ -1,13 +1,18 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import type { Turnus } from '../../data/schemas/turnus';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { cx } from '../../lib/cx';
+import { LongPress } from '../../ui/LongPress';
 import { ScrollFade } from '../../ui/ScrollFade';
 import { Spinner } from '../../ui/Spinner';
 import { StatusBarCap } from '../../ui/StatusBarCap';
 import { useSession } from '../session';
+
+import { readInviteLink } from './inviteLink';
+
+const OWNER_PATH = '/owner';
 
 /**
  * Passed down to the entry screen (via the router Outlet) so joining a group can fade the entry
@@ -20,25 +25,33 @@ export interface EntryOutletContext {
 /**
  * The pre-group shell (spec 3, 9): one screen with no tab bar, built like the board, and the rules
  * opened from it. Its header names the app on the left and carries the version and © on the right;
- * it scrolls with the page. Also the gate: a device that already belongs to its remembered turnus is
- * sent straight in, so a returning player never sees this screen.
+ * it scrolls with the page. A long press on the app's name opens "Správa aplikace" (spec 2). Also
+ * the gate: a device that already belongs to its remembered turnus is sent straight in, so a
+ * returning player never sees this screen, unless it opened an organizer invite link, which the
+ * entry screen takes first, or the app owner's page.
  */
 export function EntryLayout() {
   const { t } = useTranslation();
   const { uid, turnus, role, roleLoading, enterTurnus } = useSession();
   const location = useLocation();
+  const navigate = useNavigate();
   const mainRef = useRef<HTMLElement>(null);
   const [leaving, setLeaving] = useState(false);
+  const inviteLink = readInviteLink(location.search);
+  const onOwnerPage = location.pathname === OWNER_PATH;
 
-  // Joining fades the entry screen out first (fast) and only then persists the group, so the app's
-  // tab bar rises into an empty screen.
+  // Joining fades the entry screen out first (fast) and only then persists the group and goes in,
+  // so the app's tab bar rises into an empty screen.
   const beginEnter = useCallback(
     (next: Turnus) => {
       if (leaving) return;
       setLeaving(true);
-      window.setTimeout(() => enterTurnus({ id: next.id, slug: next.slug, name: next.name }), 160);
+      window.setTimeout(() => {
+        enterTurnus({ id: next.id, slug: next.slug, name: next.name });
+        void navigate('/', { replace: true });
+      }, 160);
     },
-    [leaving, enterTurnus],
+    [leaving, enterTurnus, navigate],
   );
 
   const context = useMemo<EntryOutletContext>(() => ({ beginEnter }), [beginEnter]);
@@ -57,8 +70,10 @@ export function EntryLayout() {
       </div>
     );
   }
-  // A device that already belongs somewhere skips the entry screen entirely.
-  if (role !== null) return <Navigate to="/" replace />;
+  // A device that already belongs somewhere skips the entry screen entirely, unless it came to
+  // redeem an organizer invite (maybe for another group, maybe to step up in this one) or to open
+  // the app owner's page, which an owner playing in a group reaches from the profile.
+  if (role !== null && inviteLink === null && !onOwnerPage) return <Navigate to="/" replace />;
 
   return (
     // Mirrors AppLayout: one viewport tall, only `main` scrolls, the content in a capped, centred
@@ -76,7 +91,17 @@ export function EntryLayout() {
         >
           <div className="mx-auto max-w-6xl">
             <header className="mb-4 flex items-start justify-between gap-3">
-              <span className="text-2xl font-bold text-content">{t('appName')}</span>
+              <span className="text-2xl font-bold text-content">
+                {/* A long press on the app's name opens the app owner's page (spec 2). */}
+                <LongPress
+                  onLongPress={() => {
+                    if (!onOwnerPage)
+                      void navigate(OWNER_PATH, { state: { from: location.pathname } });
+                  }}
+                >
+                  {t('appName')}
+                </LongPress>
+              </span>
               <span className="flex flex-col items-end pt-0.5 text-right text-xs tabular-nums text-content-muted">
                 <span>v{__APP_VERSION__}</span>
                 <span>©2026 Ondřej März</span>

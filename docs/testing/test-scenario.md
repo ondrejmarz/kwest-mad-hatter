@@ -26,8 +26,11 @@ počítači.
 
 1. Nasaď verzi, kterou chceš testovat, a poznamenej si její číslo (build ho tvoří jako
    `RRRR.MM.DD.HHmm`).
-2. Ve Firebase konzoli založ **prázdnou skupinu**, protože z aplikace se zakládat nedá. Na každý
-   průchod novou, např. s id `test-20260926`:
+2. Založ **prázdnou skupinu**, na každý průchod novou, např. s id `test-20260926`. Buď v aplikaci
+   jako správce, nebo ručně v konzoli:
+   - **V aplikaci** projdi na C [Správu aplikace](#správa-aplikace) (S.1 až S.4). Skupina pak nemá
+     admin kód a C se v kroku 3.1 stane organizátorem pozvánkou.
+   - **V konzoli**:
    - dokument `turnuses/test-20260926` s poli `name` (string, např. „Test 26. 9.“), `slug`
      (string, stejné jako id), `archived` = `false`, `currentDay` = `1`, `dayLocked` = `false`,
      `publicProfiles` = `false`, `startingCoins` = `0`, `failPenalty` = `100`, `noPickPenalty` =
@@ -62,6 +65,38 @@ vynese `80 + 20 × obtížnost`, takže obtížnost 1 dá 100 a obtížnost 4 d�
 Když se po vyhodnocení zůstatek liší, zastav se a zjisti proč. Další kola na něm stojí.
 
 ---
+
+## Správa aplikace
+
+Jen když skupinu zakládáš v aplikaci. Potřebuješ účet Google zapsaný jako správce (README, „Firebase
+project setup“). Všechno na C, ještě před Fází 0.
+
+- [ ] **S.1** · C — Na úvodní obrazovce stiskni a 3 s drž název aplikace v hlavičce.
+  - Otevře se „Správa aplikace“ se šipkou zpět a kartou **Přihlásit se přes Google**. Šipka vrátí
+    na úvodní obrazovku.
+  - Volitelně v anonymním okně prohlížeče s účtem, který správce není: po přihlášení „Tenhle účet
+    není správce“, „Přihlášen jako …“, uid a **Zkopírovat uid**, ale žádný návod, jak se
+    správcem stát.
+- [ ] **S.2** · C — **Přihlásit se přes Google** účtem správce.
+  - „Přihlášen jako …“ a sekce „Skupiny“ s odkazem **Nová skupina** nad kartou se všemi skupinami,
+    i skrytými, každá s adresou, počtem organizátorů a štítkem „Otevřená“ nebo „Skrytá“.
+  - Zpět na úvodní obrazovce má sekce „Aplikace“ nový řádek **Správa aplikace**.
+- [ ] **S.3** · C — **Nová skupina**. Napiš název „Test 26. 9.“: adresa se sama vyplní `test-26-9`.
+  - Přepiš adresu na adresu některé existující skupiny → **Založit skupinu**: „Tuhle adresu už má
+    jiná skupina.“
+  - Adresa `test-20260926`, kód přepiš na `ab` (pole ho zvětší na `AB`): „Kód musí mít aspoň 4
+    znaky.“ Pak `TEST1`. Nastavení nech, jak je (100, 50, 30, 1, 1, záporný zůstatek a měnění
+    úkolů zapnuté, veřejné profily vypnuté) → **Založit skupinu**.
+  - „Skupina Test 26. 9. je založená a zatím skrytá…“ a pod tím velký osmiznakový kód pozvánky,
+    „Platí do …“ (zítra ve stejnou dobu), **Zkopírovat kód** a **Sdílet odkaz** (nebo **Zkopírovat
+    odkaz**). Kód si opiš na krok 3.1 → **Hotovo**.
+- [ ] **S.4** · C — Nová skupina je v seznamu se štítkem „Skrytá“ a „test-20260926 · Organizátoři:
+      0“. Na úvodní obrazovce v „Skupinách“ není.
+  - Ťukni na ni: detail s **Organizátoři: 0**, **Nová pozvánka organizátora**, **Otevřít hráčům** a
+    **Vypnout admin kód**. **Organizátoři** ukáže „Skupina zatím nemá žádného organizátora.“ a pod
+    tím „Nepoužité pozvánky“ s kódem ze S.3 a **Zrušit**.
+  - **Otevřít hráčům**: štítek se změní na „Otevřená“, text pod ním „Hráči ji vidí v nabídce
+    skupin.“ Na úvodní obrazovce je skupina v „Skupinách“.
 
 ## Fáze 0 — Před vstupem: instalace a vzhled
 
@@ -162,11 +197,14 @@ Když se po vyhodnocení zůstatek liší, zastav se a zjisti proč. Další kol
 ## Fáze 3 — Organizátor, nastavení a katalog
 
 - [ ] **3.1** · C — Stiskni a 3 s drž nadpis „Nástěnka“ (na PC drž tlačítko myši).
-  - Otevře se „Admin přístup“. Se špatným kódem **Odemknout** ukáže „Admin kód není platný.“
-  - S admin kódem přibudou na Nástěnce v „Současném kole“ tlačítka **Kategorie** a **Vyhodnotit
+  - Otevře se „Admin přístup“ s textem „Admin kód skupiny nebo jednorázová pozvánka
+    organizátora.“ Se špatným kódem **Odemknout** ukáže „Kód neplatí. Pozvánka mohla vypršet nebo
+    ji už někdo použil.“
+  - Zadej admin kód (skupina z konzole) nebo kód pozvánky ze S.3 (skupina z aplikace). Pak
+    přibudou na Nástěnce v „Současném kole“ tlačítka **Kategorie** a **Vyhodnotit
     kolo** a pod nimi sekce „Ankety“ s odkazem **Nová anketa** a „Zatím tu není žádná anketa.“
     Na Profilu je nová sekce „Organizátor“ s **Import z tabulky**, **Nastavení turnusu**,
-    **Změnit kód skupiny** a **Odhlásit z admina**. Na Úkolech, Odměnách i Hráčích je vpravo
+    **Organizátoři**, **Pozvat organizátora**, **Změnit kód skupiny** a **Odhlásit z admina**. Na Úkolech, Odměnách i Hráčích je vpravo
     kulaté **+**, plus přesně uprostřed (i na iPhonu), a na Hráčích u čekajících postav
     **Zamítnout** / **Schválit**.
   - Nástěnka má u ikony číslo a nahoře v „Čeká na tebe“ stojí „Čekají na schválení: Adam, Bára,
@@ -771,8 +809,34 @@ nic není, sekce zmizí.
     **Zadat nový kód**. Dialog píše „Organizátor změnil kód skupiny…“. Starý kód je „Neplatný
     kód.“, `NOVY01` pustí dovnitř a Adam i Bára mají své postavy, mince a historii jako předtím.
   - Ťukni na skupinu i na zařízení, které jsi předtím nezavřel: bez nového kódu dovnitř nepustí.
-- [ ] **Z.18** · Úklid — V konzoli nastav skupině `archived` = `true`.
-  - Skupina zmizí z výběru.
+- [ ] **Z.18** · C, A — Pozvánka organizátora. C: Profil → Organizátor → **Pozvat organizátora**.
+  - Text „Pozvánka je jednorázový kód platný 24 hodin…“ → **Vytvořit pozvánku**: velký osmiznakový
+    kód, „Platí do …“ (zítra ve stejnou dobu) a pod ním odkaz.
+  - **Sdílet odkaz** otevře systémové sdílení (na PC bez něj **Zkopírovat odkaz** a „Zkopírováno“).
+    Pošli odkaz na A (na iPhonu by se otevřel v Safari, který má jinou paměť než nainstalovaná
+    aplikace).
+  - A: odkaz otevře aplikaci s dialogem skupiny, kód je vyplněný a nad ním „Kód z pozvánky je už
+    vyplněný…“ → **Vstoupit**. A je zpátky ve skupině jako Adam a na Nástěnce má **Kategorie** a
+    **Vyhodnotit kolo**, na Profilu sekci „Organizátor“.
+- [ ] **Z.19** · B — Stiskni a 3 s drž „Nástěnka“ a zadej stejný kód pozvánky.
+  - „Kód neplatí. Pozvánka mohla vypršet nebo ji už někdo použil.“ B organizátorem není.
+- [ ] **Z.20** · C — Profil → Organizátor → **Organizátoři**.
+  - Cyril s chipem „Ty“ a bez **Odebrat**, Adam s „Organizátorem od …“ a **Odebrat**. Pod seznamem
+    „Sám sebe odebereš v profilu volbou Odhlásit z admina.“ Sekce „Nepoužité pozvánky“ chybí.
+  - Zavři, vytvoř další pozvánku a znovu otevři **Organizátoři**: v „Nepoužitých pozvánkách“ je s
+    „Platí do …“. **Zrušit** ji odebere.
+  - U Adama **Odebrat**: „Adam přijde o práva organizátora a ve skupině zůstane jako hráč…“ →
+    **Odebrat organizátora**. Adam ze seznamu zmizí.
+  - A během chvilky přijde o **Kategorie**, **Vyhodnotit kolo** i sekci „Organizátor“. Adam, jeho
+    mince a historie zůstanou.
+- [ ] **Z.21** · C — Jen s účtem správce: Profil → „Aplikace a skupina“ → **Správa aplikace** →
+      testovací skupina.
+  - „Organizátoři: 1“ a v seznamu Cyril. Správce u něj má **Odebrat**, jen když to není on sám.
+  - **Vypnout admin kód** → potvrdit: řádek se změní na „Admin kód je vypnutý“. Skupina z konzole
+    pak admin kód v „Admin přístupu“ nepřijme.
+- [ ] **Z.22** · Úklid — Ve Správě aplikace u skupiny **Archivovat** (nebo v konzoli `archived` =
+      `true`).
+  - Skupina zmizí z výběru. Ve Správě aplikace zůstane se štítkem „Skrytá“.
 
 ---
 
@@ -791,8 +855,9 @@ Z.11 (návrat bez kódu).
 Pravidla, která se na třech lidech nedají pořádně vyvolat, hlídají automatické testy (`npm run
 verify` a `npm run test:rules`). Patří sem ořezání přeplněné skupiny na nejchudší hráče,
 automatické doplnění terčů při překročení limitu, shoda přihozů a pořadí dražby, vlastní řádek
-v žebříčku místo pátého místa (se třemi hráči nikdo z první pětky nevypadne) a všechna oprávnění
-ve Firestore Rules. Tenhle scénář ověřuje, že celek drží pohromadě na skutečných
+v žebříčku místo pátého místa (se třemi hráči nikdo z první pětky nevypadne), vypršení pozvánky
+organizátora po 24 hodinách, přihlášení účtem Google, který už patří jinému zařízení, a všechna
+oprávnění ve Firestore Rules. Tenhle scénář ověřuje, že celek drží pohromadě na skutečných
 zařízeních a v reálných prohlížečích.
 
 ## Jak scénář rozšiřovat

@@ -89,6 +89,7 @@ export const rulesDe: RulesContent = {
         blocks: [
           'Tippe auf dem Startbildschirm unter Gruppen auf deine Gruppe und gib den Code ein. Das reicht einmal, beim nächsten Start lässt dich die App direkt hinein. Im Profil verlässt du die Gruppe mit „Gruppe verlassen“, und zurück kommst du ohne Code.',
           'Ändert der Organisator den Gruppencode, meldet das alle Geräte von der Gruppe ab. Die App sagt dir warum, du gibst den neuen Code ein und deine Figur bleibt dir.',
+          'Organisator wird, wer von einem Organisator eine einmalige Einladung bekommt. Er gibt sie statt des Codes beim Beitritt ein, oder schon in der Gruppe nach langem Drücken auf eine Bildschirmüberschrift. Eine Einladung gilt 24 Stunden und nur einmal.',
           'Tipp: Installiere die App auf dem Startbildschirm, bevor du beitrittst. Auf dem iPhone hat die installierte App einen eigenen Speicher, getrennt von Safari. Wer in Safari beitritt und die App erst danach installiert, muss darin den Code und die PIN der Figur noch einmal eingeben.',
         ],
       },

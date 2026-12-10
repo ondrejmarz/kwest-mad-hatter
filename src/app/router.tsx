@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import { BoardScreen } from '../features/board';
@@ -7,11 +8,16 @@ import { RewardsScreen } from '../features/rewards';
 import { RulesScreen } from '../features/rules';
 import { TasksScreen } from '../features/tasks';
 import { AboutScreen, EntryHomeScreen, EntryLayout } from '../features/turnus-entry';
+import { lazyWithRetry } from '../platform/lazyWithRetry';
+import { Spinner } from '../ui/Spinner';
 
 import { AppLayout } from './AppLayout';
 import { RouteError } from './ErrorBoundary';
 import { RequireTurnus } from './guards/RequireTurnus';
 import { GameProviders } from './providers/GameProviders';
+
+// The app owner's page is for one person; everyone else never loads it.
+const OwnerScreen = lazyWithRetry(async () => (await import('../features/owner')).OwnerScreen);
 
 export const router = createBrowserRouter([
   {
@@ -26,6 +32,28 @@ export const router = createBrowserRouter([
       { path: 'about', element: <AboutScreen /> },
       // The old Kontakt tab lives on the "O aplikaci" page now.
       { path: '*', element: <Navigate to="/enter" replace /> },
+    ],
+  },
+  {
+    // "Správa aplikace" (spec 2): a page of the entry shell, behind a long press on the app's name.
+    path: '/owner',
+    element: <EntryLayout />,
+    errorElement: <RouteError />,
+    children: [
+      {
+        index: true,
+        element: (
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-6">
+                <Spinner />
+              </div>
+            }
+          >
+            <OwnerScreen />
+          </Suspense>
+        ),
+      },
     ],
   },
   {

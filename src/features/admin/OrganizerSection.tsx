@@ -5,23 +5,26 @@ import { leaveAdmin } from '../../data/transactions/leaveAdmin';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { MenuRow } from '../../ui/MenuRow';
 import { Section } from '../../ui/Section';
-import { useSession } from '../session';
+import { InviteDialog, OrganizersDialog } from '../organizers';
+import { useSession, useTurnus } from '../session';
 
 import { ImportDialog } from './catalog/ImportDialog';
 import { ResetGroupCodeDialog } from './settings/ResetGroupCodeDialog';
 import { SettingsDialog } from './settings/SettingsDialog';
 
-type Which = 'import' | 'settings' | 'code' | null;
+type Which = 'import' | 'settings' | 'code' | 'organizers' | 'invite' | null;
 
 /**
  * "Organizátor" at the end of an admin's profile (spec 9.4): what an organizer needs now and then,
- * the catalog import, the group settings and a new group code, each opening its dialog, and the
- * self-downgrade. The round's own actions sit on the board, a new poll among the polls. Lives in
+ * the catalog import, the group settings, the organizers and an invite for a new one (spec 2), and
+ * a new group code, each opening its dialog, and the self-downgrade. The round's own actions sit on the board, a new poll among the polls. Lives in
  * the admin feature so it stays in the lazy admin chunk.
  */
 export function OrganizerSection() {
   const { t } = useTranslation();
   const { uid, turnus } = useSession();
+  const live = useTurnus();
+  const group = live.status === 'ready' ? live.data : null;
   const [open, setOpen] = useState<Which>(null);
   const [leaving, setLeaving] = useState(false);
   const close = (): void => setOpen(null);
@@ -49,6 +52,20 @@ export function OrganizerSection() {
           onClick={() => setOpen('settings')}
         />
         <MenuRow
+          icon="players"
+          label={t('organizers.title')}
+          chevron
+          disabled={group === null}
+          onClick={() => setOpen('organizers')}
+        />
+        <MenuRow
+          icon="userPlus"
+          label={t('organizers.invite')}
+          chevron
+          disabled={group === null}
+          onClick={() => setOpen('invite')}
+        />
+        <MenuRow
           icon="reset"
           label={t('admin.resetCode')}
           chevron
@@ -60,6 +77,17 @@ export function OrganizerSection() {
       {open === 'import' && <ImportDialog onClose={close} />}
       {open === 'settings' && <SettingsDialog onClose={close} />}
       {open === 'code' && <ResetGroupCodeDialog onClose={close} />}
+      {open === 'organizers' && group !== null && (
+        <OrganizersDialog turnusId={group.id} memberEpoch={group.memberEpoch} onClose={close} />
+      )}
+      {open === 'invite' && group !== null && (
+        <InviteDialog
+          turnusId={group.id}
+          slug={group.slug}
+          groupName={group.name}
+          onClose={close}
+        />
+      )}
     </Section>
   );
 }

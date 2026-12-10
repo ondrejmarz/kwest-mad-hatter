@@ -47,6 +47,8 @@ export const de: Dictionary = {
     empty: 'Noch keine Gruppen.',
     codeTitle: 'Gruppencode',
     codeHint: 'Gib den Code ein, den dir der Organisator gegeben hat.',
+    inviteHint:
+      'Der Einladungscode ist schon eingetragen. Nach dem Beitritt bist du Organisator der Gruppe.',
     codeLabel: 'Code',
     submit: 'Beitreten',
     wrongCode: 'Ungültiger Code. Versuch es erneut.',
@@ -93,9 +95,9 @@ export const de: Dictionary = {
     resetCodeDone: 'Fertig. Alle anderen kommen mit diesem Code zurück in die Gruppe:',
     codeTooShort: 'Der Code braucht mindestens {min} Zeichen.',
     unlockTitle: 'Admin-Zugang',
-    unlockHint: 'Der Admin-Code der Gruppe.',
+    unlockHint: 'Der Admin-Code der Gruppe oder eine einmalige Organisator-Einladung.',
     unlockSubmit: 'Entsperren',
-    unlockWrong: 'Ungültiger Admin-Code.',
+    unlockWrong: 'Der Code gilt nicht. Eine Einladung kann abgelaufen oder schon benutzt sein.',
     leaveAdmin: 'Admin verlassen',
     settings: 'Gruppen-Einstellungen',
     evaluation: 'Runde abschließen',
@@ -500,6 +502,91 @@ export const de: Dictionary = {
     summaryBidsWon: 'gewonnene Belohnungen: {count}',
     summaryBidsLost: 'Auktion verloren',
     summaryTargeted: 'du bist Ziel',
+  },
+  owner: {
+    title: 'App-Verwaltung',
+    intro: 'Hier gründet der Betreiber der App Gruppen und lädt Organisatoren ein.',
+    signInHint:
+      'Der Betreiber wird an seinem Google-Konto erkannt. Die Anmeldung wird mit diesem Gerät verknüpft, das seine Gruppen behält.',
+    signIn: 'Mit Google anmelden',
+    signInCancelled: 'Die Anmeldung wurde nicht abgeschlossen.',
+    signInBlocked:
+      'Der Browser hat das Anmeldefenster blockiert. Erlaube Pop-ups und versuch es erneut.',
+    signInFailed: 'Die Anmeldung ist fehlgeschlagen. Versuch es erneut.',
+    switched:
+      'Dieses Google-Konto gehörte schon zu einem anderen Gerät, darum bist du jetzt als dieses angemeldet. In die Gruppen dieses Geräts kommst du mit ihrem Code zurück.',
+    account: 'Angemeldet als {email}',
+    notOwnerTitle: 'Dieses Konto ist nicht der Betreiber',
+    copyUid: 'uid kopieren',
+    groups: 'Gruppen',
+    newGroup: 'Neue Gruppe',
+    open: 'Offen',
+    archived: 'Verborgen',
+    openHint: 'Spieler sehen sie in der Gruppenauswahl.',
+    archivedHint:
+      'Spieler sehen sie nicht in der Auswahl. Ein Organisator kommt mit einer Einladung hinein.',
+    organizerCount: 'Organisatoren: {count}',
+    newInvite: 'Neue Organisator-Einladung',
+    archive: 'Archivieren',
+    openGroup: 'Für Spieler öffnen',
+    disableAdminCode: 'Admin-Code abschalten',
+    disableAdminCodeBody:
+      'Danach wird man nur noch mit einer einmaligen Einladung Organisator. Wer schon Organisator ist, bleibt es. Neu setzen lässt sich der Admin-Code nur in der Firebase-Konsole.',
+    disableAdminCodeSubmit: 'Admin-Code abschalten',
+    adminCodeOff: 'Der Admin-Code ist abgeschaltet',
+    failed: 'Das hat nicht geklappt. Prüf die Verbindung und versuch es erneut.',
+    nameLabel: 'Name',
+    slugLabel: 'Adresse der Gruppe',
+    slugHint:
+      'Kleinbuchstaben ohne Umlaute, Ziffern und Bindestriche. Sie steht im Link zur Gruppe und lässt sich später nicht ändern.',
+    codeLabel: 'Gruppencode',
+    codeHint:
+      'Spieler geben ihn beim Beitritt ein. Großbuchstaben ohne Umlaute und Ziffern, mindestens 4 Zeichen.',
+    settingsTitle: 'Einstellungen',
+    create: 'Gruppe gründen',
+    created:
+      'Die Gruppe {name} ist gegründet und vorerst verborgen. Hier ist die Einladung für ihren ersten Organisator. Ist die Gruppe bereit, öffne sie in ihrem Detail für die Spieler.',
+    errors: {
+      nameRequired: 'Gib den Namen der Gruppe ein.',
+      nameTooLong: 'Der Name darf höchstens {max} Zeichen haben.',
+      slugInvalid:
+        'Die Adresse darf nur Kleinbuchstaben, Ziffern und Bindestriche dazwischen enthalten.',
+      slugTaken: 'Diese Adresse hat schon eine andere Gruppe.',
+      codeInvalid: 'Der Code darf nur Großbuchstaben ohne Umlaute und Ziffern enthalten.',
+    },
+  },
+  organizers: {
+    title: 'Organisatoren',
+    invite: 'Organisator einladen',
+    inviteHint:
+      'Eine Einladung ist ein einmaliger Code, 24 Stunden gültig. Wer ihn eingibt, wird Organisator dieser Gruppe, und der Code verfällt.',
+    inviteCreate: 'Einladung erstellen',
+    inviteUse:
+      'Der Code wird beim Beitritt zur Gruppe eingegeben, oder in der Gruppe nach langem Drücken auf eine Bildschirmüberschrift. Der Link öffnet die Gruppe mit schon eingetragenem Code.',
+    validUntil: 'Gültig bis {date}',
+    expired: 'Abgelaufen',
+    copyCode: 'Code kopieren',
+    shareLink: 'Link teilen',
+    copyLink: 'Link kopieren',
+    copied: 'Kopiert',
+    copyFailed: 'Kopieren hat nicht geklappt. Schreib den Code von Hand ab.',
+    shareTitle: 'Einladung in {group}',
+    shareText:
+      'Werde Organisator der Gruppe {group}. Die Einladung gilt 24 Stunden und nur einmal.',
+    failed: 'Das hat nicht geklappt. Prüf die Verbindung und versuch es erneut.',
+    noCharacter: 'ohne Figur',
+    you: 'Du',
+    since: 'Organisator seit {date}',
+    remove: 'Entfernen',
+    removeTitle: 'Organisator entfernen',
+    removeBody:
+      '{name} verliert die Rechte eines Organisators und bleibt als Spieler in der Gruppe. Figur und Geräte bleiben, wie sie sind.',
+    removeBodyNoCharacter:
+      'Dieser Organisator hat keine Figur. Er verliert seine Rechte und bleibt als Spieler in der Gruppe, weiter angemeldet.',
+    removeSubmit: 'Organisator entfernen',
+    invites: 'Unbenutzte Einladungen',
+    cancelInvite: 'Widerrufen',
+    empty: 'Die Gruppe hat noch keinen Organisator.',
   },
   contact: {
     title: 'Kontakt',

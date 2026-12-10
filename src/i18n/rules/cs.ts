@@ -76,7 +76,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Ankety',
         blocks: [
-          'Ankety jsou na Nástěnce pod Současným kolem. Hlasuje se v detailu ankety (tlačítko „Detail“), kde najdeš i výsledky. Dokud anketa běží, můžeš svůj hlas změnit.',
+          'Ankety jsou na Nástěnce pod Současným kolem. Hlasuje se v detailu ankety (ťukni na anketu a zvol „Zobrazit detail“), kde najdeš i výsledky. Dokud anketa běží, můžeš svůj hlas změnit.',
           'Hlasuje postava, ne zařízení. Organizátor určí, jestli jde vybrat jednu možnost, nebo víc, jestli je anketa anonymní a jestli má konec hlasování.',
           'Výsledky uvidíš, až když sám hlasuješ, nebo když anketa skončí. Organizátor je vidí průběžně, v anonymní anketě ale ani on neví, kdo jak hlasoval.',
           'Ankety nehýbou mincemi a hlasovat jde i v zamčeném kole. Skončené ankety najdeš pod odkazem Starší ankety.',
@@ -266,7 +266,7 @@ export const rulesCs: RulesContent = {
             'přijme jinou dvojici,',
             'se v probíhajícím kole přepne na jiný úkol.',
           ],
-          'V dialogu úkolu tě na to aplikace předem upozorní, přijetí jiné pozvánky ale dvojici zruší bez varování. Parťákovi pak „Čeká na tebe“ řekne, proč úkol nebo rezervaci nemá.',
+          'Než to potvrdíš, aplikace tě na to upozorní, přijetí jiné pozvánky ale dvojici zruší bez varování. Parťákovi pak „Čeká na tebe“ řekne, proč úkol nebo rezervaci nemá.',
           'Dvojici na probíhající kolo zrušíš na Profilu na své kartě tlačítkem „Zrušit pro oba“, pokud organizátor nevypnul výměny úkolů. U skupinových úkolů nic z toho neplatí: když jeden odejde, ostatním úkol zůstane.',
         ],
       },
@@ -434,6 +434,13 @@ export const rulesCs: RulesContent = {
     },
     adjustments: {
       summary: 'Organizátor může mince ručně přidat nebo ubrat. Důvod vždycky uvidíš v historii.',
+      detail: {
+        title: 'Úpravy mincí',
+        blocks: [
+          'Organizátor může mince přidat nebo ubrat jednomu hráči, nebo stejnou částku víc hráčům najednou. Každá úprava se zapíše do historie i s důvodem.',
+          'Když se organizátor splete, úpravu vrátí. Nic se nesmaže: původní úprava zůstane v historii s poznámkou „Vráceno“ a přibude k ní nová s opačnou částkou. Pokud jsi mince mezitím utratil a záporný zůstatek povolený není, vezme se ti zpátky jen tolik, kolik máš.',
+        ],
+      },
     },
     negativeBalance: {
       summary: 'Jestli může zůstatek klesnout pod nulu, určuje organizátor.',

@@ -1,12 +1,19 @@
-import { Suspense } from 'react';
+import { type ReactNode, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import { BoardScreen } from '../features/board';
-import { PlayersScreen } from '../features/players';
-import { ProfileScreen } from '../features/profile';
-import { RewardsScreen } from '../features/rewards';
+import { ClaimPlayerScreen, CreatePlayerScreen, PlayersScreen } from '../features/players';
+import { PollDetailScreen, PollEditorScreen, PollHistoryScreen } from '../features/polls';
+import { PlayerHistoryScreen, ProfileScreen } from '../features/profile';
+import { RewardBidScreen, RewardEditScreen, RewardsScreen } from '../features/rewards';
 import { RulesScreen } from '../features/rules';
-import { TasksScreen } from '../features/tasks';
+import {
+  TaskCancelScreen,
+  TaskEditScreen,
+  TaskReserveScreen,
+  TasksScreen,
+  TaskTakeScreen,
+} from '../features/tasks';
 import { AboutScreen, EntryHomeScreen, EntryLayout } from '../features/turnus-entry';
 import { lazyWithRetry } from '../platform/lazyWithRetry';
 import { Spinner } from '../ui/Spinner';
@@ -18,6 +25,45 @@ import { GameProviders } from './providers/GameProviders';
 
 // The app owner's page is for one person; everyone else never loads it.
 const OwnerScreen = lazyWithRetry(async () => (await import('../features/owner')).OwnerScreen);
+// The organizer's screens come with the admin chunk, which players never load.
+const PlayerCoinsScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).PlayerCoinsScreen,
+);
+const PlayerRenameScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).PlayerRenameScreen,
+);
+const PlayerAccessScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).PlayerAccessScreen,
+);
+const BulkCoinsScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).BulkCoinsScreen,
+);
+const ImportScreen = lazyWithRetry(async () => (await import('../features/admin')).ImportScreen);
+const GroupSettingsScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).GroupSettingsScreen,
+);
+const OrganizersScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).OrganizersScreen,
+);
+const InviteScreen = lazyWithRetry(async () => (await import('../features/admin')).InviteScreen);
+const GroupCodeScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).GroupCodeScreen,
+);
+
+/** A lazily loaded screen, with a spinner while its chunk arrives. */
+function Lazy({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex justify-center py-6">
+          <Spinner />
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
 
 export const router = createBrowserRouter([
   {
@@ -43,15 +89,9 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: (
-          <Suspense
-            fallback={
-              <div className="flex justify-center py-6">
-                <Spinner />
-              </div>
-            }
-          >
+          <Lazy>
             <OwnerScreen />
-          </Suspense>
+          </Lazy>
         ),
       },
     ],
@@ -69,12 +109,101 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="/board" replace /> },
               { path: 'board', element: <BoardScreen /> },
+              { path: 'board/polls/new', element: <PollEditorScreen /> },
+              { path: 'board/polls/history', element: <PollHistoryScreen /> },
+              { path: 'board/polls/:pollId', element: <PollDetailScreen /> },
+              { path: 'board/polls/:pollId/edit', element: <PollEditorScreen /> },
+              // What a tap on a card offers opens on a screen of its own under its tab, which stays
+              // lit; back returns to the list. Organizer screens guard themselves and send anyone
+              // else back to the list.
               { path: 'tasks', element: <TasksScreen /> },
+              { path: 'tasks/new', element: <TaskEditScreen /> },
+              { path: 'tasks/:taskId/edit', element: <TaskEditScreen /> },
+              { path: 'tasks/:taskId/take', element: <TaskTakeScreen /> },
+              { path: 'tasks/:taskId/reserve', element: <TaskReserveScreen /> },
+              { path: 'tasks/:taskId/cancel', element: <TaskCancelScreen /> },
               { path: 'rewards', element: <RewardsScreen /> },
+              { path: 'rewards/new', element: <RewardEditScreen /> },
+              { path: 'rewards/:rewardId/edit', element: <RewardEditScreen /> },
+              { path: 'rewards/:rewardId/bid', element: <RewardBidScreen /> },
               { path: 'players', element: <PlayersScreen /> },
-              // The organizer's actions sit where they are used (the round on the board, the rest
-              // at the end of the profile), lazily loaded there; there is no admin route.
+              { path: 'players/new', element: <CreatePlayerScreen /> },
+              { path: 'players/:playerId/claim', element: <ClaimPlayerScreen /> },
+              { path: 'players/:playerId/history', element: <PlayerHistoryScreen /> },
+              {
+                path: 'players/:playerId/coins',
+                element: (
+                  <Lazy>
+                    <PlayerCoinsScreen />
+                  </Lazy>
+                ),
+              },
+              {
+                path: 'players/:playerId/rename',
+                element: (
+                  <Lazy>
+                    <PlayerRenameScreen />
+                  </Lazy>
+                ),
+              },
+              {
+                path: 'players/:playerId/access',
+                element: (
+                  <Lazy>
+                    <PlayerAccessScreen />
+                  </Lazy>
+                ),
+              },
               { path: 'profile', element: <ProfileScreen /> },
+              // The organizer's menu on the profile.
+              {
+                path: 'profile/import',
+                element: (
+                  <Lazy>
+                    <ImportScreen />
+                  </Lazy>
+                ),
+              },
+              {
+                path: 'profile/settings',
+                element: (
+                  <Lazy>
+                    <GroupSettingsScreen />
+                  </Lazy>
+                ),
+              },
+              {
+                path: 'profile/coins',
+                element: (
+                  <Lazy>
+                    <BulkCoinsScreen />
+                  </Lazy>
+                ),
+              },
+              {
+                path: 'profile/organizers',
+                element: (
+                  <Lazy>
+                    <OrganizersScreen />
+                  </Lazy>
+                ),
+              },
+              {
+                path: 'profile/invite',
+                element: (
+                  <Lazy>
+                    <InviteScreen />
+                  </Lazy>
+                ),
+              },
+              {
+                path: 'profile/group-code',
+                element: (
+                  <Lazy>
+                    <GroupCodeScreen />
+                  </Lazy>
+                ),
+              },
               // The rules, reached from the profile; the same screen as the entry tab.
               { path: 'rules', element: <RulesScreen backTo="/profile" /> },
             ],

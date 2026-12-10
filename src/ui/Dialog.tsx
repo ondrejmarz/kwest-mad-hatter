@@ -1,11 +1,11 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useTranslation } from '../i18n/LocaleProvider';
 
 import { useBackLayer } from './backLayers';
 import { Icon } from './Icon';
-import { trackOpenDialog } from './openDialogs';
+import { isTopDialog, trackOpenDialog } from './openDialogs';
 
 /**
  * Centered modal dialog — the shared surface for every dialog in the app (a code prompt, a player
@@ -16,7 +16,8 @@ import { trackOpenDialog } from './openDialogs';
  * right beneath it. The page behind is locked so only the dialog scrolls (spec 15.8). An `action`
  * sits top right, level with the title, like a profile card's header. A dialog holding work that a
  * stray tap must not throw away turns off `closeOnBackdrop`, leaving the ✕ and Escape. The system
- * back (Android's back button) closes it too, the top one first, without leaving the screen below.
+ * back (Android's back button) closes it too, the top one first, without leaving the screen below;
+ * so does Escape, which only the top one hears.
  */
 export function Dialog({
   open,
@@ -39,13 +40,19 @@ export function Dialog({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  // This dialog's identity among the open ones, so one opened over it takes the Escape key.
+  const [self] = useState(() => ({}));
   // Counted apart from the key handler below, which re-binds whenever a caller passes a new onClose.
-  useEffect(() => (open ? trackOpenDialog() : undefined), [open]);
+  useEffect(() => (open ? trackOpenDialog(self) : undefined), [open, self]);
   useBackLayer(open, onClose);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose();
+      // One press closes one dialog: the top one marks the key as handled, so the dialog below,
+      // which becomes the top one as soon as it closes, lets the same press go.
+      if (event.key !== 'Escape' || event.defaultPrevented || !isTopDialog(self)) return;
+      event.preventDefault();
+      onClose();
     };
     window.addEventListener('keydown', onKey);
     // Lock the page behind the modal so only the dialog scrolls (spec 15.8).
@@ -55,7 +62,7 @@ export function Dialog({
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = previousOverflow;
     };
-  }, [open, onClose]);
+  }, [open, onClose, self]);
 
   if (!open) return null;
 

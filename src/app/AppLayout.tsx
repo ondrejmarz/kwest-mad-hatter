@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 
 import { AdminUnlockGesture } from '../features/admin/unlock/AdminUnlockGesture';
 import { useInbox } from '../features/inbox';
@@ -29,6 +29,7 @@ export function AppLayout() {
   const { switchTurnus } = useSession();
   const { count } = useInbox();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const goToTab = useTabNavigate();
 
   const mainRef = useRef<HTMLElement>(null);
@@ -39,12 +40,18 @@ export function AppLayout() {
   const [arrival, setArrival] = useState<{ path: string; dir: SwipeDirection } | null>(null);
 
   // Every screen shares the one scrolling `main`, so a new screen would open at the scroll offset
-  // the last one was left at, its heading out of sight. Each one starts at the top instead. A screen
-  // thrown out by a swipe waits off to the side until here, so it never flashes back before paint.
+  // the last one was left at, its heading out of sight. Each one starts at the top instead, except a
+  // screen returned to by back (from a player's coins to the players), which gets back the place it
+  // was left at. A screen thrown out by a swipe waits off to the side until here, so it never
+  // flashes back before paint.
+  const scrollPositions = useRef(new Map<string, number>());
+  const entryKey = useRef(location.key);
   useLayoutEffect(() => {
-    mainRef.current?.scrollTo({ top: 0 });
+    entryKey.current = location.key;
+    const saved = navigationType === 'POP' ? scrollPositions.current.get(location.key) : undefined;
+    mainRef.current?.scrollTo({ top: saved ?? 0 });
     settleSwipe(dragRef.current);
-  }, [location.pathname]);
+  }, [location.pathname, location.key, navigationType]);
 
   // Tab order mirrors the NavBar exactly, so a swipe steps to the visually adjacent tab.
   const tabs = useMemo(() => navItems().map((item) => item.to), []);
@@ -101,6 +108,9 @@ export function AppLayout() {
         {/* Only this area scrolls. `overflow-x-hidden` clips the content while it slides under a swipe. */}
         <main
           ref={mainRef}
+          onScroll={(event) =>
+            scrollPositions.current.set(entryKey.current, event.currentTarget.scrollTop)
+          }
           className="pb-nav h-full overflow-y-auto overflow-x-hidden overscroll-contain px-4 pt-4"
         >
           {/* The whole page content tracks a horizontal swipe; the keyed inner glides in on arrival. */}

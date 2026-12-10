@@ -52,6 +52,8 @@ export const playerAuthDoc = (db: Firestore, t: string, playerId: string) =>
 // A player's coin history (spec 9.1): an append log, one entry per coin-moving event. Auto-id docs.
 export const playerLedgerCol = (db: Firestore, t: string, playerId: string) =>
   collection(db, 'turnuses', t, 'players', playerId, 'ledger');
+export const playerLedgerDoc = (db: Firestore, t: string, playerId: string, entryId: string) =>
+  doc(db, 'turnuses', t, 'players', playerId, 'ledger', entryId);
 // A player's account of one evaluated round (spec 6), keyed by that round; written by day evaluation.
 export const playerRoundResultDoc = (db: Firestore, t: string, playerId: string, day: number) =>
   doc(db, 'turnuses', t, 'players', playerId, 'roundResults', String(day));

@@ -25,6 +25,19 @@ describe('planTabMove', () => {
     expect(planTabMove(at('/rules'), '/tasks')).toEqual({ kind: 'replace', overHome: false });
   });
 
+  it('steps back from a screen to the tab it was opened from', () => {
+    const coins = { path: '/players/p1/coins', overHome: false, inDialog: false };
+    expect(planTabMove({ ...coins, openedFrom: '/players' }, '/players')).toEqual({ kind: 'back' });
+    expect(planTabMove({ ...coins, openedFrom: '/players' }, '/tasks')).toEqual({
+      kind: 'replace',
+      overHome: false,
+    });
+    expect(planTabMove({ ...coins, openedFrom: null }, '/players')).toEqual({
+      kind: 'replace',
+      overHome: false,
+    });
+  });
+
   it('stays on the current tab', () => {
     expect(planTabMove(at('/tasks', true), '/tasks')).toEqual({ kind: 'stay' });
   });

@@ -4,12 +4,11 @@ import { sortPolls } from '../../domain/poll';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { cx } from '../../lib/cx';
 import { Section, type SectionAction } from '../../ui/Section';
-import { useSession } from '../session';
+import { useOpenScreen, useSession } from '../session';
 
-import { PollEditorDialog } from './PollEditorDialog';
-import { PollHistoryDialog } from './PollHistoryDialog';
+import { PollActionsSheet } from './PollActionsSheet';
 import { usePolls } from './PollsProvider';
-import { PollSummary } from './PollSummary';
+import { PollTile } from './PollTile';
 
 const GAP_PX = 8;
 
@@ -17,9 +16,9 @@ const GAP_PX = 8;
  * The polls on the board. The running ones sit side by side in a row that swipes sideways (a native
  * scroll-snap row, which the tab swipe leaves alone): one at a time, the next peeking in. On a phone
  * the row runs out to the screen's edges, so a neighbour is cut by the screen, not by the page's
- * margin. Every poll is a summary of the same height with a "Detail" that opens it in full. The row
- * opens on the first poll the player has not voted in. The finished polls wait behind a link, and an
- * organizer starts a new one from the heading. With no polls at all, a player sees nothing and an
+ * margin. Every poll is a summary of the same height; a tap offers its detail (and an organizer its
+ * editing). The row opens on the first poll the player has not voted in. The finished polls wait
+ * behind a link, and an organizer starts a new one from the heading. With no polls at all, a player sees nothing and an
  * organizer just the way to start one.
  */
 export function BoardPolls() {
@@ -27,11 +26,10 @@ export function BoardPolls() {
   const { role } = useSession();
   const { polls, myBallots, loaded, now } = usePolls();
   const { open, closed } = sortPolls(polls, now);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const openScreen = useOpenScreen();
+  const [actingId, setActingId] = useState<string | null>(null);
+  const acting = open.find((poll) => poll.id === actingId) ?? null;
   const isAdmin = role === 'admin';
-  // Deleting the last finished poll leaves nothing to list.
-  if (historyOpen && closed.length === 0) setHistoryOpen(false);
 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -60,11 +58,13 @@ export function BoardPolls() {
       ? [
           {
             label: t('polls.history', { count: closed.length }),
-            onClick: () => setHistoryOpen(true),
+            onClick: () => openScreen('/board/polls/history'),
           },
         ]
       : []),
-    ...(isAdmin ? [{ label: t('polls.newPoll'), onClick: () => setCreating(true) }] : []),
+    ...(isAdmin
+      ? [{ label: t('polls.newPoll'), onClick: () => openScreen('/board/polls/new') }]
+      : []),
   ];
 
   return (
@@ -88,19 +88,22 @@ export function BoardPolls() {
                 slideRefs.current[at] = node;
               }}
               className={cx(
-                'shrink-0 snap-start rounded-card border border-border bg-surface-raised p-4',
+                'flex shrink-0 snap-start',
                 // The next poll peeks in at the edge, so it is plain there is more to swipe to.
                 count > 1 ? 'w-[calc(100%-1.5rem)]' : 'w-full',
               )}
             >
-              <PollSummary poll={poll} />
+              <PollTile
+                poll={poll}
+                onOpen={(opened) => setActingId(opened.id)}
+                className="w-full"
+              />
             </div>
           ))}
         </div>
       )}
 
-      {historyOpen && <PollHistoryDialog polls={closed} onClose={() => setHistoryOpen(false)} />}
-      {creating && <PollEditorDialog poll={null} onClose={() => setCreating(false)} />}
+      {acting !== null && <PollActionsSheet poll={acting} onClose={() => setActingId(null)} />}
     </Section>
   );
 }

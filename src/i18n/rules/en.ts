@@ -72,7 +72,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Polls',
         blocks: [
-          'Polls sit on the Board under Current round. You vote in the poll’s details (the “Details” button), where you also find the results. While the poll runs you can change your vote.',
+          'Polls sit on the Board under Current round. You vote in the poll’s details (tap the poll and choose “Show details”), where you also find the results. While the poll runs you can change your vote.',
           'A character votes, not a device. The organizer decides whether you pick one option or several, whether the poll is anonymous and whether voting has an end.',
           'You see the results once you have voted yourself, or when the poll is over. The organizer sees them all along, but in an anonymous poll not even they know who voted for what.',
           'Polls don’t move coins, and you can vote even while the round is locked. Finished polls are under the Earlier polls link.',
@@ -262,7 +262,7 @@ export const rulesEn: RulesContent = {
             'accepts another pair,',
             'switches to another task in the current round.',
           ],
-          'The task dialog warns you before that happens, but accepting another invite cancels the pair without a warning. “Waiting on you” then tells your partner why they have no task or reservation.',
+          'The app warns you before you confirm it, but accepting another invite cancels the pair without a warning. “Waiting on you” then tells your partner why they have no task or reservation.',
           'You call off a pair for the current round on your card in Profile with “Cancel for both”, unless the organizer has turned task swapping off. None of this applies to group tasks: when one player leaves, the others keep the task.',
         ],
       },
@@ -435,6 +435,13 @@ export const rulesEn: RulesContent = {
     adjustments: {
       summary:
         'The organizer can add or remove coins by hand. You always see the reason in your history.',
+      detail: {
+        title: 'Coin adjustments',
+        blocks: [
+          'The organizer can add or remove coins for one player, or the same amount for several players at once. Every adjustment goes into the history with its reason.',
+          'When the organizer makes a mistake, they undo the adjustment. Nothing is deleted: the original stays in the history marked “Undone” and a new one with the opposite amount joins it. If you spent the coins in the meantime and a negative balance isn’t allowed, only what you have is taken back.',
+        ],
+      },
     },
     negativeBalance: {
       summary: 'Whether a balance can go below zero is up to the organizer.',

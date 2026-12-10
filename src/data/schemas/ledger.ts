@@ -35,6 +35,9 @@ export const ledgerEntrySchema = z.discriminatedUnion('kind', [
     id: z.string(),
     kind: z.literal('adjust'),
     note: z.string().default(''),
+    // An undo and the entry it undid point at each other; older entries have neither.
+    revertsId: z.string().nullable().default(null),
+    revertedBy: z.string().nullable().default(null),
     ...entryBase,
   }),
 ]);

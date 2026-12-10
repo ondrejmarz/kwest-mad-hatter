@@ -31,7 +31,10 @@ export function TabBar({
 }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const active = items.findIndex((item) => item.to === pathname);
+  // A screen opened from a tab (a player's coins) keeps that tab lit; one of no tab (the rules) none.
+  const active = items.findIndex(
+    (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
+  );
 
   return (
     <nav
@@ -52,7 +55,7 @@ export function TabBar({
         >
           <span className="h-[3px] w-6 rounded-full bg-accent" />
         </span>
-        {items.map((item) => {
+        {items.map((item, index) => {
           const badge = item.badge ?? 0;
           return (
             <NavLink
@@ -77,11 +80,11 @@ export function TabBar({
               }
               className="flex min-h-[56px] flex-1 items-center justify-center"
             >
-              {({ isActive }) => (
+              {() => (
                 <span
                   className={cx(
                     'relative flex h-8 w-14 items-center justify-center transition-colors',
-                    isActive ? 'text-accent' : 'text-content-muted',
+                    index === active ? 'text-accent' : 'text-content-muted',
                   )}
                 >
                   <Icon name={item.icon} />

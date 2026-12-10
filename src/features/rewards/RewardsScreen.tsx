@@ -1,13 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { db } from '../../data/firebase';
-import {
-  subscribePunishTargetCounts,
-  subscribeRewardBidCounts,
-} from '../../data/repositories/rewardBids';
-import type { PunishTargetCounts, RewardBidCounts } from '../../data/schemas/rewardBid';
 import { toTurnusSettings } from '../../data/schemas/turnus';
-import type { Subscription } from '../../data/subscriptions';
 import type { Reward, RewardForm } from '../../domain/types';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { localize } from '../../i18n/localize';
@@ -25,14 +18,14 @@ import {
   useCatalogRewards,
   useMyBids,
   useMyPlayer,
-  usePlayers,
+  useOpenScreen,
   useSession,
   useTurnus,
 } from '../session';
 
-import { RewardBidDialog } from './components/RewardBidDialog';
+import { RewardActionsSheet } from './components/RewardActionsSheet';
 import { RewardCard } from './components/RewardCard';
-import { RewardEditDialog } from './components/RewardEditDialog';
+import { useRewardCounts } from './useRewardCounts';
 
 const REWARD_SORTS = ['nameAsc', 'nameDesc', 'coinsAsc', 'coinsDesc'] as const;
 type RewardSort = (typeof REWARD_SORTS)[number];
@@ -52,7 +45,9 @@ function rewardComparator(sort: RewardSort, locale: Locale): (a: Reward, b: Rewa
 }
 
 /**
- * Reward catalog (spec 9.3): sort, filter by form, admin add/edit, tap to bid (hidden auction).
+ * Reward catalog (spec 9.3): sort, filter by form. A tap on a reward offers what can be done with it
+ * (a bid in the hidden auction, an organizer's edit), each on a screen of its own; an organizer adds
+ * one with "+".
  * Players see only active rewards; an admin also sees the inactive ones, greyed out at the end, so a
  * deactivated reward can be reopened and switched back on.
  */
@@ -63,44 +58,17 @@ export function RewardsScreen() {
   const turnusState = useTurnus();
   const myPlayer = useMyPlayer();
   const bidsState = useMyBids();
-  const playersState = usePlayers();
+  const openScreen = useOpenScreen();
   const isAdmin = role === 'admin';
-
-  // Possible punishment targets: approved players other than me.
-  const candidates =
-    myPlayer !== null && playersState.status === 'ready'
-      ? playersState.data.filter(
-          (player) => player.status === 'approved' && player.id !== myPlayer.id,
-        )
-      : [];
 
   const [sort, setSort] = usePersistentState<RewardSort>('kwest.rewards.sort', 'nameAsc');
   const [formFilter, setFormFilter] = usePersistentState<'' | RewardForm>('kwest.rewards.form', '');
-  const [editing, setEditing] = useState<Reward | null | undefined>(undefined);
-  const [acting, setActing] = useState<Reward | null>(null);
-  const [counts, setCounts] = useState<Subscription<RewardBidCounts | null>>({ status: 'loading' });
-  const [targetCounts, setTargetCounts] = useState<Subscription<PunishTargetCounts | null>>({
-    status: 'loading',
-  });
+  const [actingId, setActingId] = useState<string | null>(null);
 
   const turnus = turnusState.status === 'ready' ? turnusState.data : null;
   const settings = turnus !== null ? toTurnusSettings(turnus) : null;
   const myBids = bidsState.status === 'ready' ? bidsState.data : [];
-  const countMap = counts.status === 'ready' && counts.data !== null ? counts.data.counts : {};
-  const targetCountMap =
-    targetCounts.status === 'ready' && targetCounts.data !== null ? targetCounts.data.counts : {};
-
-  const turnusId = turnus?.id ?? null;
-  const currentDay = turnus?.currentDay ?? null;
-  useEffect(() => {
-    if (turnusId === null || currentDay === null) return;
-    const unsubCounts = subscribeRewardBidCounts(db, turnusId, currentDay, setCounts);
-    const unsubTargets = subscribePunishTargetCounts(db, turnusId, currentDay, setTargetCounts);
-    return () => {
-      unsubCounts();
-      unsubTargets();
-    };
-  }, [turnusId, currentDay]);
+  const { counts } = useRewardCounts(turnus?.id ?? null, turnus?.currentDay ?? null);
 
   const rewards = useMemo(() => {
     if (rewardsState.status !== 'ready') return [];
@@ -115,6 +83,9 @@ export function RewardsScreen() {
           csCollator.compare(localize(a.name, locale), localize(b.name, locale)),
       );
   }, [rewardsState, isAdmin, sort, formFilter, locale]);
+
+  // The live reward, so the sheet follows a change made meanwhile.
+  const acting = rewards.find((reward) => reward.id === actingId) ?? null;
 
   if (rewardsState.status === 'loading') {
     return (
@@ -155,7 +126,7 @@ export function RewardsScreen() {
             variant="secondary"
             size="icon"
             aria-label={t('rewards.add')}
-            onClick={() => setEditing(null)}
+            onClick={() => openScreen('/rewards/new')}
           >
             <Icon name="plus" className="h-5 w-5" />
           </Button>
@@ -170,38 +141,24 @@ export function RewardsScreen() {
             <RewardCard
               key={reward.id}
               reward={reward}
-              isAdmin={isAdmin}
               reserved={myBids.some((bid) => bid.rewardId === reward.id)}
-              interested={countMap[reward.id] ?? 0}
-              {...(myPlayer !== null && settings !== null
-                ? { onOpen: () => setActing(reward) }
-                : {})}
-              onEdit={() => setEditing(reward)}
+              interested={counts[reward.id] ?? 0}
+              onOpen={setActingId}
             />
           ))}
         </CardGrid>
       )}
 
-      {editing !== undefined && turnus !== null && (
-        <RewardEditDialog
-          reward={editing}
-          onClose={() => setEditing(undefined)}
-          turnusId={turnus.id}
-        />
-      )}
-
-      {acting !== null && turnus !== null && settings !== null && myPlayer !== null && (
-        <RewardBidDialog
+      {acting !== null && (
+        <RewardActionsSheet
           reward={acting}
-          myPlayer={myPlayer}
-          settings={settings}
           bid={myBids.find((bid) => bid.rewardId === acting.id) ?? null}
           activeBidCount={myBids.length}
-          count={countMap[acting.id] ?? 0}
-          targetCounts={targetCountMap}
-          candidates={candidates}
-          turnusId={turnus.id}
-          onClose={() => setActing(null)}
+          interested={counts[acting.id] ?? 0}
+          settings={settings}
+          hasCharacter={myPlayer !== null}
+          isAdmin={isAdmin}
+          onClose={() => setActingId(null)}
         />
       )}
     </section>

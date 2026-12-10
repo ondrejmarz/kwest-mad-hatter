@@ -4,45 +4,35 @@ import type { Reward } from '../../../domain/types';
 import { useTranslation } from '../../../i18n/LocaleProvider';
 import { localize } from '../../../i18n/localize';
 import { categoryLabel } from '../../../lib/category';
-import { CardTopRight } from '../../../ui/CardTopRight';
 import { Chip } from '../../../ui/Chip';
 import { CoinAmount } from '../../../ui/CoinAmount';
-import { EditButton } from '../../../ui/EditButton';
 import { ListCard } from '../../../ui/ListCard';
 
 /**
- * A reward card (spec 9.3): name, then top-right the starting price with (for an admin) the edit
- * pencil furthest right; form chip, interest count and my-bid marker, and the description below.
- * Tapping it opens the hidden-auction bid dialog (spec 8). An inactive reward reaches only an admin's
- * list — greyed out with an "inactive" chip, so it can be reopened and reactivated.
+ * A reward card (spec 9.3): name, the starting price top right; form chip, interest count and my-bid
+ * marker, and the description below. A tap offers what can be done with it (spec 8). An inactive
+ * reward reaches only an admin's list, greyed out with an "inactive" chip, so it can be reopened and
+ * reactivated.
  */
 export const RewardCard = memo(function RewardCard({
   reward,
-  isAdmin,
   reserved = false,
   interested = 0,
   onOpen,
-  onEdit,
 }: {
   reward: Reward;
-  isAdmin: boolean;
   reserved?: boolean;
   interested?: number;
-  onOpen?: () => void;
-  onEdit: () => void;
+  /** Called with the reward's id, so the list can pass one stable callback to every card. */
+  onOpen: (rewardId: string) => void;
 }) {
   const { t, locale } = useTranslation();
   return (
     <ListCard
-      {...(onOpen ? { onClick: onOpen } : {})}
+      onClick={() => onOpen(reward.id)}
       title={localize(reward.name, locale)}
       muted={!reward.active}
-      topRight={
-        <CardTopRight
-          coins={<CoinAmount amount={reward.price} />}
-          {...(isAdmin ? { edit: <EditButton onClick={onEdit} /> } : {})}
-        />
-      }
+      topRight={<CoinAmount amount={reward.price} />}
       chips={
         <>
           {!reward.active && <Chip>{t('common.inactive')}</Chip>}

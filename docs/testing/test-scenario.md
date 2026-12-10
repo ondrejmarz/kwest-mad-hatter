@@ -185,11 +185,15 @@ project setup“). Všechno na C, ještě před Fází 0.
 ## Fáze 2 — Postavy
 
 - [ ] **2.1** · A — **Hráči** → **+** → „Nový hráč“.
+  - Otevře se samostatná obrazovka se šipkou zpět a nadpisem „Nový hráč“. V liště dole dál svítí
+    Hráči. Šipka i systémové zpět vrátí na Hráče, pak **+** znovu.
   - S prázdným jménem **Přidat** ukáže „Zadej jméno.“
   - Jméno „Adam“ a PIN `12`: „PIN musí být 4 číslice.“
-  - S PINem `1111` se Adam objeví všem v sekci „Čeká na schválení“, šedě a bez tlačítek (zatím tu
-    není organizátor).
+  - S PINem `1111` se obrazovka zavře a Adam se objeví všem v sekci „Čeká na schválení“, šedě a bez
+    tlačítek (zatím tu není organizátor).
 - [ ] **2.2** · B, C — B založí Báru (PIN 2222), C Cyrila (3333) a navíc postavu „Omyl“ (0000).
+  - C nejdřív zkusí jméno „ádam“: „Tohle jméno už má jiná postava.“ Velikost písmen ani
+    diakritika jména neodliší.
   - B: když ťukneš do textového pole, stránka se nepřiblíží.
 - [ ] **2.3** · všichni — Zkus ťuknout na čekající postavu.
   - Nic se neotevře. Čekající postavu si nejde vzít.
@@ -203,26 +207,31 @@ project setup“). Všechno na C, ještě před Fází 0.
   - Zadej admin kód (skupina z konzole) nebo kód pozvánky ze S.3 (skupina z aplikace). Pak
     přibudou na Nástěnce v „Současném kole“ tlačítka **Kategorie** a **Vyhodnotit
     kolo** a pod nimi sekce „Ankety“ s odkazem **Nová anketa** a „Zatím tu není žádná anketa.“
-    Na Profilu je nová sekce „Organizátor“ s **Import z tabulky**, **Nastavení turnusu**,
-    **Organizátoři**, **Pozvat organizátora**, **Změnit kód skupiny** a **Odhlásit z admina**. Na Úkolech, Odměnách i Hráčích je vpravo
+    Na Profilu je nová sekce „Organizátor“ s **Import z tabulky**, **Nastavení skupiny**,
+    **Mince více hráčům**, **Organizátoři**, **Pozvat organizátora**, **Změnit kód skupiny** a
+    **Odhlásit z admina**. Každá položka kromě poslední se otevře na samostatné obrazovce se šipkou
+    zpět, Profil v liště dál svítí. Na Úkolech, Odměnách i Hráčích je vpravo
     kulaté **+**, plus přesně uprostřed (i na iPhonu), a na Hráčích u čekajících postav
-    **Zamítnout** / **Schválit**.
+    **Zamítnout** / **Schválit**. Žádná karta nemá tužku.
   - Nástěnka má u ikony číslo a nahoře v „Čeká na tebe“ stojí „Čekají na schválení: Adam, Bára,
     Cyril, Omyl“ se **Skrýt** a **Zobrazit hráče**, které přepne na Hráče. Nadpis sekce nemá číslo
     ani barevný rámeček.
   - A a B nic z toho nevidí.
-- [ ] **3.2** · C — **Nastavení turnusu**. Musí to být **před** schválením hráčů, protože
-      počáteční mince se připisují v okamžiku schválení.
+- [ ] **3.2** · C — Profil → Organizátor → **Nastavení skupiny**. Musí to být **před**
+      schválením hráčů, protože počáteční mince se připisují v okamžiku schválení.
   - Nastav: Počáteční mince **100**, Pokuta za nesplnění **50**, Pokuta bez úkolu **30**, Hráč max
     odměn za kolo **1**, Hráč max terčem za kolo **1**, ✓ Povolit záporný zůstatek, ✓ Lze měnit probíhající úkoly, ☐ Veřejné
-    profily → **Uložit**.
+    profily → **Uložit**. Obrazovka se zavře a jsi zpátky na Profilu.
   - Po znovuotevření jsou hodnoty uložené.
 - [ ] **3.3** · C — **Schválit** Adama, Báru a Cyrila, **Zamítnout** Omyl.
   - Všichni: Omyl zmizel. Tři karty mají **100** mincí a chipy „Nemá úkol“ a „Nemá rezervaci“.
   - C: připomínka „Čekají na schválení“ zmizela a s ní celé „Čeká na tebe“ i číslo u Nástěnky.
 - [ ] **3.4** · A — Ťukni na Adama.
-  - Text „Zadej PIN a přihlas se jako Adam…“. PIN `9999` ukáže „Špatný PIN.“
-  - `1111` → **Přihlásit se**: Adam je nahoře, zvýrazněný a s chipem „Ty“, ale jen na A.
+  - Otevře se nabídka: nahoře karta Adama se 100 mincemi, pod ní jediná akce **Přihlásit se k
+    postavě**. Zvol ji: samostatná obrazovka „Přihlásit se k postavě“ s textem „Zadej PIN a
+    přihlas se jako Adam…“. PIN `9999` ukáže „Špatný PIN.“
+  - `1111` → **Přihlásit se**: obrazovka se zavře a na Hráčích je Adam nahoře, zvýrazněný a s
+    chipem „Ty“, ale jen na A. Zpět z Hráčů vede na Nástěnku, ne do nabídky ani na PIN.
   - B si stejně vezme Báru (2222) a C Cyrila (3333).
   - Nástěnka je zatím bez čísla. Na probíhající kolo není otevřená žádná kategorie, takže
     připomínka „Nemáš úkol na probíhající kolo“ ještě nemá smysl. V „Kdo co dělá“ jsou Adam, Bára
@@ -231,13 +240,16 @@ project setup“). Všechno na C, ještě před Fází 0.
     Statistiky samé nuly a Historie „Zatím žádné transakce.“ Nadpisy obou sekcí i odkazy
     **Zobrazit více** stojí nad kartou, ne v ní. Nad „Aplikace a skupina“ je sekce „Postava“:
     „Přihlášená zařízení“ 1, **Změnit PIN** a červené **Odpojit postavu od tohoto zařízení**.
-- [ ] **3.5** · C — Ťukni na Báru a přihlas se PINem 2222.
+- [ ] **3.5** · C — Ťukni na Báru → **Přihlásit se k postavě** → PIN 2222.
   - C má teď „Ty“ u Báry a Cyril ho ztratil. Jedno zařízení drží jednu postavu.
   - B má Báru pořád. Jedna postava může být na víc zařízeních. B, Profil: „Přihlášená zařízení“ 2.
   - C se vrátí na Cyrila (3333). Na B se nic nezmění.
-  - C ťukne na svou kartu: „Podrobnosti a historii najdeš na svém Profilu.“ a **Odpojit postavu od
-    tohoto zařízení**. Na to zatím neťukej.
-- [ ] **3.6** · C — **Profil** → **Import z tabulky** → **Úkoly** → vlož celý `tasks.tsv`.
+  - C ťukne na svou kartu: v nabídce není **Přihlásit se k postavě** (tu postavu už má), jsou tam
+    **Přidat nebo odebrat mince**, **Historie mincí**, **Upravit postavu** a **Přístup k postavě**.
+    A na své kartě vidí jen **Historii mincí**, na cizí jen **Přihlásit se k postavě**. Nabídku
+    zavři.
+- [ ] **3.6** · C — **Profil** → **Import z tabulky** (samostatná obrazovka) → **Úkoly** → vlož
+      celý `tasks.tsv`.
   - Ukáže se „Náhled: 15 nových, 0 úprav“. **Naimportovat** → „Hotovo: 15 nových, 0 úprav.“
   - Vlož to samé znovu: „Náhled: 0 nových, 15 úprav“ → **Naimportovat**.
   - Všichni vidí na Úkolech 15 úkolů, žádný dvakrát. P1–P4 mají chip „Dvojice“, G1 „Skupina
@@ -246,17 +258,21 @@ project setup“). Všechno na C, ještě před Fází 0.
 - [ ] **3.7** · C — Import → **Odměny** → vlož `rewards.tsv`.
   - Ukáže se „Náhled: 5 nových, 0 úprav“ → **Naimportovat**.
   - Pět odměn a každá má chip formy (Odměna / Trest pro někoho / Trest pro všechny).
-- [ ] **3.8** · C — Tužka u **S4 Schody**, Obtížnost **1**.
-  - Formulář ukazuje „Podle obtížnosti: +100“. Po **Uložit** má S4 +100 a pruh plný z jedné
-    šestiny.
-- [ ] **3.9** · C — Tužka u **P3 Tandem**, ✓ **Ruční mince**, Odměna **150** → **Uložit**.
+- [ ] **3.8** · C — Ťukni na **S4 Schody**.
+  - Nabídka ukáže úkol celý, s popisem, „Tahle kategorie není v příštím kole otevřená.“ (kategorie
+    se otevírají až v kolech) a **Upravit úkol**. Ta otevře samostatnou obrazovku, Úkoly v liště
+    dál svítí. Obtížnost **1**.
+  - Formulář ukazuje „Podle obtížnosti: +100“. Po **Uložit** jsi zpátky v seznamu na stejném
+    místě a S4 má +100 a pruh plný z jedné šestiny.
+- [ ] **3.9** · C — **P3 Tandem** → **Upravit úkol**, ✓ **Ruční mince**, Odměna **150** →
+      **Uložit**.
   - P3 má +150. Po znovuotevření je Ruční mince pořád zaškrtnuté.
-- [ ] **3.10** · C — **+** na Úkolech.
+- [ ] **3.10** · C — **+** na Úkolech otevře obrazovku „Nový úkol“.
   - Bez názvu **Uložit** ukáže „Zadej název.“
   - Vyplň: Název „H4 Origami“, Popis „Poskládej z papíru zvířátko.“, Štítky „Hlava|Head|Kopf“,
     Obtížnost 2, Min. hráčů 1, Max. hráčů 1. Ukáže se „Podle obtížnosti: +120“ → **Uložit**.
   - Úkolů je 16 a H4 má chip „Hlava“.
-- [ ] **3.11** · C — Tužka u **R1 Dezert navíc**, Cena **50** → **Uložit**.
+- [ ] **3.11** · C — **R1 Dezert navíc** → **Upravit odměnu**, Cena **50** → **Uložit**.
 - [ ] **3.12** · C — **+** na Odměnách.
   - Vyplň: „R6 Nosič batohu“, „Vybraní hráči ponesou na výletě batoh.“, Cena 90, Forma **Trest
     pro někoho**. Objeví se Min. terčů / Max. terčů, dej **1** a **2** → **Uložit**.
@@ -267,35 +283,41 @@ project setup“). Všechno na C, ještě před Fází 0.
   - Zavři a spusť aplikaci. Řazení i filtry zůstaly. Pak vrať **Abecedně A–Z** a všechny
     kategorie/formy.
   - B: při rolování dlouhého seznamu odjede nadpis se seznamem a lišta dole zůstává na místě.
-- [ ] **3.14** · C — **Nástěnka** → u Anket **Nová anketa**.
+- [ ] **3.14** · C — **Nástěnka** → u Anket **Nová anketa** (samostatná obrazovka, Nástěnka v
+      liště dál svítí).
   - Bez otázky **Vytvořit** ukáže „Napiš otázku.“ S jedinou vyplněnou možností „Anketa potřebuje
     aspoň 2 možnosti.“
   - Otázka „Kam pojedeme na výlet?“, popis „Celodenní výlet ve čtvrtek.“, možnosti Hory, Voda a
-    přes **Přidat možnost** Les. Nech ✓ **Anonymní**, bez konce hlasování → **Vytvořit**.
+    přes **Přidat možnost** Les. Odebírací křížek u možnosti je ikona přesně uprostřed. Nech ✓
+    **Anonymní**, bez konce hlasování → **Vytvořit**. Obrazovka se zavře.
   - Druhá anketa: „Co si dáme k večeři?“, možnosti Pizza, Těstoviny, Guláš, ✓ **Více odpovědí**,
     ☐ **Anonymní** → **Vytvořit**.
 - [ ] **3.15** · všichni — Ankety na **Nástěnce**.
   - A: pod „Současným kolem“ sekce „Ankety“ s kartou „Co si dáme k večeři?“, chipy „Veřejná“ a
-    „Více odpovědí“ (výlet má „Anonymní“ a „Jedna odpověď“), „Hlasuje se, dokud ji organizátor neukončí“, dole „Tvůj hlas zatím chybí.“ a
-    **Detail**. Vpravo vykukuje další anketa až k okraji obrazovky, žádné tečky. Obě karty jsou
-    stejně vysoké, i když popis má jen výlet.
+    „Více odpovědí“ (výlet má „Anonymní“ a „Jedna odpověď“), „Hlasuje se, dokud ji organizátor
+    neukončí“ a dole „Tvůj hlas zatím chybí.“ Tlačítko ani tužka na kartě nejsou. Vpravo vykukuje
+    další anketa až k okraji obrazovky, žádné tečky. Obě karty jsou stejně vysoké, i když popis má
+    jen výlet.
+  - Ťuknutí na kartu otevře nabídku s celou anketou a jedinou akcí **Zobrazit detail** (C tam má
+    navíc **Upravit anketu**).
   - Nástěnka má u ikony 2 a nahoře v „Čeká na tebe“ „Hlasuj v anketě: Co si dáme k večeři?“ a
     „Hlasuj v anketě: Kam pojedeme na výlet?“, každá se **Skrýt** a **Hlasovat**. **Hlasovat** u
-    výletu otevře tu anketu v dialogu. Zavři ho.
-  - A: u večeře **Detail** → ✓ Pizza a ✓ Guláš → **Hlasovat**. Dialog hned ukáže výsledky, Pizza
-    i Guláš s ✓ a 1 · 100 %, pod nimi Adam, dole „Hlasovali: 1 z 3“. Řádek „Tvůj hlas“ v
-    dialogu není. Po zavření karta říká „Tvůj hlas: Pizza, Guláš“ a u Nástěnky je 1.
+    výletu otevře detail té ankety na samostatné obrazovce „Anketa“. Šipka vrátí na Nástěnku.
+  - A: večeře → **Zobrazit detail** → ✓ Pizza a ✓ Guláš → **Hlasovat**. Detail hned ukáže
+    výsledky, Pizza i Guláš s ✓ a 1 · 100 %, pod nimi Adam, dole „Hlasovali: 1 z 3“. Řádek „Tvůj
+    hlas“ v detailu není. Zpátky na Nástěnce karta říká „Tvůj hlas: Pizza, Guláš“ a u Nástěnky je 1.
   - B: v detailu ankety o večeři výsledky nejsou, dokud nehlasuje. ✓ Pizza → **Hlasovat**:
     Pizza 2 · 100 % „Adam, Bára“, Guláš 1 · 50 % „Adam“.
   - A: přejeď anketu doleva. Výlet zapadne na místo a večeře vykukuje vlevo až od okraje
-    obrazovky. „Kam pojedeme na výlet?“ s chipem „Anonymní“ → **Detail** → Voda → **Hlasovat**.
+    obrazovky. „Kam pojedeme na výlet?“ s chipem „Anonymní“ → **Zobrazit detail** → Voda →
+    **Hlasovat**.
     Výsledky: Voda 1 · 100 %, bez jmen.
   - B ve výletu hlasuje pro Hory. C hlasuje ve výletu pro Hory a ve večeři pro Těstoviny. Ani
     organizátor ve výsledcích výletu nevidí, kdo jak hlasoval.
-  - B: u výletu **Detail** → **Změnit hlas** → Les → **Hlasovat**. Výsledky: Hory 1, Voda 1,
-    Les 1, „Hlasovali: 3 z 3“.
-  - C: tužka u výletu. Možnosti, Více odpovědí a Anonymní jsou zašedlé a pod nimi „Už se hlasovalo,
-    takže možnosti, typ ankety ani anonymitu nejde měnit.“ Zavři ✕.
+  - B: výlet → **Zobrazit detail** → **Změnit hlas** → Les → **Hlasovat**. Výsledky: Hory 1, Voda
+    1, Les 1, „Hlasovali: 3 z 3“.
+  - C: výlet → **Upravit anketu**. Možnosti, Více odpovědí a Anonymní jsou zašedlé a pod nimi „Už
+    se hlasovalo, takže možnosti, typ ankety ani anonymitu nejde měnit.“ Vrať se šipkou.
   - Všem zmizelo „Čeká na tebe“ i číslo u Nástěnky. Po spuštění aplikace jsou Ankety na anketě o
     večeři.
 
@@ -309,8 +331,15 @@ několik dní, podle toho, jak skupina hraje. Při vyhodnocení se kategorie pro
 kategoriemi probíhajícího kola a nabídka na příští kolo se vyprázdní. Proto každé kolo začíná
 otevřením kategorií.
 
-Dokud je kolo otevřené, nabízí dialog úkolu i **Přepnout na tenhle** nebo **Vzít na probíhající
-kolo**. Ťukej na ně jen tam, kde to krok výslovně říká.
+Ťuknutí na úkol nebo odměnu otevře nabídku: kartu celou, s popisem, pod ní řádek s tím, proč něco
+nejde, a akce, které hráč teď může udělat. Každá akce se otevře na samostatné obrazovce se šipkou
+zpět. Zápis „**S5 Kliky** → **Rezervovat na příští kolo**“ nebo „**R1** → 50 → **Přihodit**“
+znamená: ťukni na kartu, v nabídce zvol akci, která se jmenuje jako poslední tlačítko kroku, na
+její obrazovce vyplň, co krok říká, a tím tlačítkem potvrď. Obrazovka se pak sama zavře a jsi zpátky
+v seznamu. Zpět z obrazovky vede do seznamu, ne do nabídky.
+
+Dokud je kolo otevřené, nabízí úkol i **Přepnout na tenhle úkol**, **Vzít na probíhající kolo**
+nebo **Vzít ve dvojici na probíhající kolo**. Ťukej na ně jen tam, kde to krok výslovně říká.
 
 Dvojice se dělá spolu, nebo vůbec: kdo z dvojice zruší rezervaci, zarezervuje si něco jiného nebo
 se v probíhajícím kole přepne na jiný úkol, zruší dvojici i parťákovi.
@@ -353,45 +382,48 @@ nic není, sekce zmizí.
     **Jen na příští kolo** a zůstanou jen úkoly z Pohybu.
   - Na Nástěnce ťukni na dlaždici „Současné kategorie“: filtry jsou zase jako po **Vybrat úkol**.
     Dlaždice „Příští kategorie“ nastaví ty z **Rezervovat**. Filtr pak vypni.
-- [ ] **K1.3** · A, B — Oba otevřete **S1 Dřepy**. A čte „Nevyšla ti rezervace? Vezmi si tenhle
-      úkol na probíhající kolo.“ a ťukne **Vzít na probíhající kolo**.
+- [ ] **K1.3** · A, B — Oba ťukněte na **S1 Dřepy**: nabídka má **Vzít na probíhající kolo** a
+      **Rezervovat na příští kolo**. Oba zvolte **Vzít na probíhající kolo**. Obrazovka ukáže úkol
+      a pod ním stejně pojmenované tlačítko. A na něj ťukne.
   - A: S1 má chip „Vybraný“. Na Hráčích má Adam „Má úkol“ a kartu „Úkol“ s názvem a popisem.
     Z „Čeká na tebe“ zmizelo „Nemáš úkol na probíhající kolo“. V „Kdo co dělá“ je Adam u S1 Dřepy,
     Bára a Cyril dole s „Bez úkolu“.
-  - B: tlačítko v otevřeném dialogu zmizí. Když B ťukne ve stejnou chvíli, dostane „Tenhle úkol už
-    si v tomhle kole někdo vzal.“ V seznamu má S1 u B i C chip „Zabraný“.
+  - B: tlačítko na otevřené obrazovce zmizí a místo něj stojí „Tenhle úkol už si v tomhle kole
+    někdo vzal.“ Když B ťukne ve stejnou chvíli, dostane stejnou hlášku. V seznamu má S1 u B i C
+    chip „Zabraný“.
 - [ ] **K1.4** · B — Vezmi si **S2 Běh kolem budovy** na probíhající kolo.
-- [ ] **K1.5** · C — Vezmi si **H1 Hádanka**. Pak otevři **S3 Plank**, kde stojí „Chceš jiný úkol?
-      Přepni se na tenhle, dokud je volný.“ a ťukni **Přepnout na tenhle**.
+- [ ] **K1.5** · C — Vezmi si **H1 Hádanka**. Pak **S3 Plank** → **Přepnout na tenhle úkol**.
   - C má S3. H1 už u nikoho nemá „Zabraný“, uvolnil se.
-- [ ] **K1.6** · C, B — Měnění úkolů jde vypnout. C: Profil → **Nastavení turnusu** → odškrtni
+- [ ] **K1.6** · C, B — Měnění úkolů jde vypnout. C: Profil → **Nastavení skupiny** → odškrtni
       **Lze měnit probíhající úkoly** → **Uložit**.
-  - B otevře **H1 Hádanka**. Tlačítko **Přepnout na tenhle** tam není, místo něj stojí „Úkol v
-    probíhajícím kole teď měnit nejde.“ Hráč bez úkolu by si úkol vzít mohl, zakázané je jen
-    měnění.
-  - C nastavení zase zaškrtne. U B se **Přepnout na tenhle** vrátí, neťukej na něj.
+  - B ťukne na **H1 Hádanka**. Akce **Přepnout na tenhle úkol** v nabídce není, místo ní stojí
+    „Úkol v probíhajícím kole teď měnit nejde.“ Hráč bez úkolu by si úkol vzít mohl, zakázané je
+    jen měnění.
+  - C nastavení zase zaškrtne. U B se **Přepnout na tenhle úkol** v otevřené nabídce vrátí,
+    neťukej na něj.
 - [ ] **K1.7** · A — ✓ **Jen na příští kolo**.
   - Zbudou jen S2–S6. S1 máš v tomhle kole, takže ho rezervovat nejde. Filtr vypni.
-- [ ] **K1.8** · A — Otevři **H2 Básnička**, pak **S1 Dřepy**.
-  - H2: „Tahle kategorie není v příštím kole otevřená.“
-  - S1: „Tenhle úkol už si měl.“
+- [ ] **K1.8** · A — Ťukni na **H2 Básnička**, pak na **S1 Dřepy**.
+  - H2: „Tahle kategorie není v příštím kole otevřená.“ a jen **Přepnout na tenhle úkol**.
+  - S1: „Tenhle úkol už si měl.“ a žádná akce.
 - [ ] **K1.9** · A — **S5 Kliky** → **Rezervovat na příští kolo**.
   - A: S5 má chip „Rezervováno“. Na Profilu je „Tvoje rezervace na příští kolo: S5 Kliky“.
     „Čeká na tebe“ i číslo u Nástěnky zmizely.
   - B, C: S5 má „Má zájemce“, ale bez jména. Na Hráčích má Adam „Má rezervaci“.
-- [ ] **K1.10** · A — Otevři **S4 Schody**. Stojí tam „Nahradí tvoji rezervaci: S5 Kliky“ →
-      **Rezervovat na příští kolo**.
+- [ ] **K1.10** · A — **S4 Schody** → **Rezervovat na příští kolo**. Na obrazovce nad tlačítkem
+      stojí „Nahradí tvoji rezervaci: S5 Kliky“. Potvrď.
   - U B a C zájemce ze S5 zmizel a je teď na S4.
 - [ ] **K1.11** · B, C — B rezervuje **S5 Kliky**, C **S6 Švihadlo**.
-- [ ] **K1.12** · C — Otevři S6: „Rezervováno na příští kolo“ → **Zrušit rezervaci**.
+- [ ] **K1.12** · C — Ťukni na S6: v nabídce „Rezervováno na příští kolo“ a červené **Zrušit
+      rezervaci**. Zvol ho a na obrazovce potvrď **Zrušit rezervaci**.
   - Cyril má „Nemá rezervaci“, S6 nemá zájemce. Pak S6 zase rezervuj.
 - [ ] **K1.13** · C — Zkouška zámku: Nástěnka → **Vyhodnotit kolo**. Dialog nech otevřený.
-  - A otevře libovolný úkol: „Kolo je zamčené, teď to měnit nejde.“ a žádná tlačítka.
-  - B otevře libovolnou odměnu: „Kolo je zamčené, teď přihazovat nejde.“
-  - B na Nástěnce u výletu **Detail** → **Změnit hlas** → Voda → **Hlasovat**. Hlasovat jde i v
-    zamčeném kole.
+  - A ťukne na libovolný úkol: „Kolo je zamčené, teď to měnit nejde.“ a žádná akce.
+  - B ťukne na libovolnou odměnu: „Kolo je zamčené, teď přihazovat nejde.“ a žádná akce.
+  - B na Nástěnce výlet → **Zobrazit detail** → **Změnit hlas** → Voda → **Hlasovat**. Hlasovat
+    jde i v zamčeném kole.
   - C ťukne do ztmavené plochy vedle dialogu. Dialog zůstane otevřený a kolo zamčené.
-  - C zavře dialog (✕ pod ním) bez vyhodnocení. U A se tlačítka v úkolu vrátí.
+  - C zavře dialog (✕ pod ním) bez vyhodnocení. U A se akce v otevřené nabídce úkolu vrátí.
 - [ ] **K1.14** · C — **Vyhodnotit kolo**. Otevře se „Vyhodnocení kola“ s kroky „1. Úkoly“,
       „2. Odměny“, „3. Rezervace“ a otázkou „Kdo splnil svůj úkol?“. Pod ní Adam, Bára a Cyril,
       každý s názvem svého úkolu.
@@ -405,9 +437,9 @@ nic není, sekce zmizí.
   - „3. Rezervace“: „Úkoly na příští kolo“, pod tím „Seřazeno od nejmenšího zůstatku. O sporný úkol má
     přednost chudší.“ Adam 200 mincí „✓ S4 Schody“, Bára 220 „✓ S5 Kliky“, Cyril 240 „✓ S6
     Švihadlo“.
-  - B si teď otevře libovolný úkol a nechá dialog otevřený.
+  - B si teď ťukne na libovolný úkol a nechá nabídku otevřenou.
   - **Dokončit** → dialog se sám zavře a C hned vyskočí „Výsledky minulého kola“.
-  - A je má na obrazovce hned. B je uvidí, až zavře dialog úkolu, výsledky se přes něj nepřekreslí.
+  - A je má na obrazovce hned. B je uvidí, až zavře nabídku úkolu, výsledky se přes ni nepřekreslí.
 - [ ] **K1.15** · všichni — Kontrola.
   - Výsledky u A: vpravo nahoře +100 a „Zůstatek 200 mincí, před kolem 100 mincí“. „Tvůj úkol“:
     S1 Dřepy, +100, „✓ Splněno“. „Úkol na probíhající kolo“: S4 Schody, „✓ Vyšlo“. Číslo kola
@@ -426,13 +458,15 @@ nic není, sekce zmizí.
 
 ## Kolo 2 — dvojice, bonus, přihozy, nesplněný úkol
 
-- [ ] **K2.1** · A — Zkus rezervovat jakýkoli úkol.
-  - „Tahle kategorie není v příštím kole otevřená.“ S **Jen na příští kolo** je seznam prázdný:
+- [ ] **K2.1** · A — Ťukni na jakýkoli úkol.
+  - V nabídce chybí **Rezervovat na příští kolo** a stojí tam „Tahle kategorie není v příštím kole
+    otevřená.“ S **Jen na příští kolo** je seznam prázdný:
     „Žádné úkoly neodpovídají filtru.“ Nabídka na příští kolo se po vyhodnocení vynulovala.
 - [ ] **K2.2** · C — **Kategorie**.
   - Pro probíhající kolo je zaškrtnutý Pohyb, přešel z nabídky na příští kolo.
   - Pro příští kolo zaškrtni **Dvojice** a **Hlava**.
-- [ ] **K2.3** · A — **P1 Tichá dohoda** → „Vyber parťáka“.
+- [ ] **K2.3** · A — **P1 Tichá dohoda** → **Rezervovat na příští kolo**. Obrazovka ukáže
+      úkol a pod ním „Vyber parťáka“.
   - Pod nápisem jsou jména jako tlačítka: Bára a Cyril, ne Adam. **Rezervovat na příští kolo** je
     šedé, dokud nikoho nevybereš. Ťukni na Cyrila, jeho jméno zmodrá → **Rezervovat na příští
     kolo**.
@@ -449,8 +483,8 @@ nic není, sekce zmizí.
   - A: u Nástěnky je 1 a v „Čeká na tebe“ „Nemáš rezervaci na příští kolo“ s „Cyril odmítl(a)
     tvou pozvánku na „P1 Tichá dohoda“.“ Na Profilu je karta pozvánky s „✗ Odmítnuto“ a **Zrušit
     rezervaci**.
-- [ ] **K2.5** · A — Otevři P1: „Rezervováno na příští kolo“ → **Zrušit rezervaci**. Pak P1 znovu,
-      tentokrát s Bárou → **Rezervovat na příští kolo**.
+- [ ] **K2.5** · A — P1: v nabídce „Rezervováno na příští kolo“ → **Zrušit rezervaci**. Pak P1
+      znovu, tentokrát s Bárou → **Rezervovat na příští kolo**.
   - Pozvánka u A zmizí i s připomínkou, Báře vyskočí nová.
 - [ ] **K2.6** · B — V pozvánce, která vyskočila, **Přijmout**.
   - U B se místo Odmítnout / Přijmout objeví „✓ Přijato“ a **Zrušit pro oba**. Po zavření je
@@ -467,38 +501,58 @@ nic není, sekce zmizí.
     dohoda“.“ A ťukne **Skrýt**.
 - [ ] **K2.8** · A, B — A znovu **P1** s Bárou → **Rezervovat na příští kolo**. Báře pozvánka
       zase vyskočí → **Přijmout**.
-  - B otevře P1: „Rezervováno na příští kolo“, červené **Zrušit rezervaci** a pod ním „Dvojice se
-    zruší i tvému parťákovi.“ Na to neťukej.
-- [ ] **K2.9** · B — Otevři **H1 Hádanka**. Stojí tam „Nahradí tvoji rezervaci: P1 Tichá dohoda“,
-      fialové **Rezervovat na příští kolo** a pod ním „Dvojice se zruší i tvému parťákovi.“ Ťukni
-      na **Rezervovat na příští kolo**.
+  - B ťukne na P1: v nabídce „Rezervováno na příští kolo“ a červené **Zrušit rezervaci**. Ta
+    otevře obrazovku s červeným **Zrušit rezervaci** a pod ním „Dvojice se zruší i tvému
+    parťákovi.“ Na to neťukej, vrať se šipkou.
+- [ ] **K2.9** · B — **H1 Hádanka** → **Rezervovat na příští kolo**. Na obrazovce stojí „Nahradí
+      tvoji rezervaci: P1 Tichá dohoda“, fialové **Rezervovat na příští kolo** a pod ním „Dvojice
+      se zruší i tvému parťákovi.“ Ťukni na **Rezervovat na příští kolo**.
   - Kdo z dvojice si zarezervuje něco jiného, zruší ji oběma: A už nemá pozvánku na Profilu, má
     „Nemá rezervaci“ a na Profilu „Zatím žádná“. B má rezervaci H1.
   - A: připomínka „Nemáš rezervaci na příští kolo“ je zpátky, i když ji A v K2.7 skryl, protože
     tohle je nové zrušení: „Bára zrušil(a) dvojici na „P1 Tichá dohoda“.“
-- [ ] **K2.10** · B, A — B otevře H1 → **Zrušit rezervaci**. A znovu **P1** s Bárou →
+- [ ] **K2.10** · B, A — B: H1 → **Zrušit rezervaci**. A znovu **P1** s Bárou →
       **Rezervovat na příští kolo**, B v pozvánce, která vyskočí, **Přijmout**.
   - Platí zase stav z K2.6: A i B mají rezervaci P1 a „✓ Přijato“.
 - [ ] **K2.11** · C — Rezervuj **H2 Básnička**.
-- [ ] **K2.12** · C — **Hráči** → tužka u Adama → „Upravit hráče“ → do „Změna mincí (±)“ napiš 40
-      (tlačítko **+** je zapnuté) a dej **Uložit** bez poznámky.
-  - „U změny mincí doplň poznámku.“
-  - S poznámkou „Bonus za úklid“ → **Uložit**: Adam má na všech zařízeních 240. A má v Historii
-    „Úprava organizátorem“, „Bonus za úklid“, +40.
+- [ ] **K2.12** · C — **Hráči** → ťukni na Adama.
+  - Otevře se nabídka: nahoře „Adam“ a 200 mincí, pod tím **Přihlásit se k postavě**, **Přidat
+    nebo odebrat mince**, **Historie mincí**, **Upravit postavu** a **Přístup k postavě**.
+  - **Přidat nebo odebrat mince**: samostatná obrazovka „Mince: Adam“ se šipkou zpět a 200 mincemi
+    vpravo, Hráči v liště svítí. Před polem „Změna“ je mínus a plus, plus je zapnuté. Rychlé
+    částky ani předvyplněné důvody tu nejsou. Napiš 40: pod formulářem „Nový zůstatek: 240
+    mincí“. Tlačítko „Přidat 40 mincí“ je zašedlé, dokud chybí důvod.
+  - Důvod „Bonus za úklid“. Systémové zpět (nebo šipka, nebo Hráči v liště) vrátí na Hráče, ne
+    do nabídky, a seznam je odrolovaný tam, kde byl. Otevři obrazovku znovu, vyplň totéž →
+    **Přidat 40 mincí**.
+  - Obrazovka se zavře a Adam má na Hráčích i na všech zařízeních 240. A má v Historii „Úprava
+    organizátorem“, „Bonus za úklid“, +40.
   - A: do „Čeká na tebe“ nic nepřibude, úprava je jen v Historii.
-  - Stejně přidej Báře (260) a Cyrilovi (280).
-- [ ] **K2.13** · A — **R1 Dezert navíc**. Pole má popisek „Tvůj přihoz (min. 50)“, cena odpovídá
-      úpravě z 3.11. Napiš 30 → **Přihodit**.
+  - Báře a Cyrilovi přidej totéž najednou: **Profil** → Organizátor → **Mince více hráčům**.
+    Otevře se jako samostatná obrazovka. **Vybrat všechny** označí všechny tři (3/3), **Zrušit
+    výběr** žádného. Ťukni na Báru a Cyrila, 40, důvod „Bonus za úklid“: „Přidá 40 mincí 2
+    hráčům.“ → **Přidat 40 mincí**. Obrazovka se zavře, Bára má 260, Cyril 280 a každý má v
+    Historii svůj záznam.
+  - Vrácení úpravy: Bára → **Přidat nebo odebrat mince** → mínus, 30, důvod „Pokuta“. Náhled
+    „Nový zůstatek: 230 mincí“ → **Odebrat 30 mincí**. Pak Bára → **Historie mincí** (obrazovka
+    „Historie mincí: Bára“): u „Pokuta“ −30 je odkaz **Vrátit**, u bonusu taky. **Vrátit** u Pokuty → „Bára dostane zpátky
+    30 mincí.“ → **Vrátit úpravu**. Bára má zase 260. V historii je „Pokuta“ s „Vráceno“ a pod ní
+    „Vráceno: Pokuta“ +30, ani u jednoho už **Vrátit** není.
+  - B vidí v Historii obě úpravy i „Vráceno“, odkaz **Vrátit** ne.
+- [ ] **K2.13** · A — **R1 Dezert navíc** → **Přihodit**. Obrazovka ukáže odměnu, „Zájemců: 0“
+      a pole s popiskem „Tvůj přihoz (min. 50)“, cena odpovídá úpravě z 3.11. Napiš 30 →
+      **Přihodit**.
   - „Přihoz musí být aspoň 50.“
   - Se 50 → **Přihodit** má A u R1 chip „Máš přihoz“ a na Profilu „Tvoje přihozy na odměny: R1
     Dezert navíc 50“. B a C vidí u R1 „Má zájemce“.
-- [ ] **K2.14** · A — Otevři **R2**.
-  - „V tomhle kole už máš maximum 1 přihozených odměn.“ Formulář se nezobrazí.
-- [ ] **K2.15** · B — **R4 Úklid chatky** → „Vyber terč“.
+- [ ] **K2.14** · A — Ťukni na **R2**.
+  - „V tomhle kole už máš maximum 1 přihozených odměn.“ Akce **Přihodit** v nabídce není. U R1
+    nabídka ukazuje „Tvůj přihoz: 50“ a **Změnit přihoz**.
+- [ ] **K2.15** · B — **R4 Úklid chatky** → **Přihodit** → „Vyber terč“.
   - Pod nápisem jsou jména jako tlačítka: Adam a Cyril, ne Bára. Ťukni na Cyrila, dej 100 →
     **Přihodit**.
-  - Otevři R4 znovu → **Změnit přihoz** na 120.
-  - C v dialogu R4 vidí „Zájemců: 1“ bez jména a bez částky.
+  - R4 znovu → **Změnit přihoz**: pole má 100 a Cyril je vybraný. Dej 120 → **Změnit přihoz**.
+  - C v nabídce R4 vidí „Zájemců: 1“ bez jména a bez částky.
   - C: na Profilu na kartě postavy „Míří na tebe“ a „Přihozy v dražbě, které z tebe dělají terč: 1.
     Kdo to je, prozradí až vyhodnocení, a jen když vyhraje.“
 - [ ] **K2.16** · C — **R3 Výběr hudby** → 80 → **Přihodit**.
@@ -537,7 +591,7 @@ nic není, sekce zmizí.
 - [ ] **K3.1** · C — Kategorie pro příští kolo: ✓ **Dvojice**.
   - Pro probíhající kolo jsou zaškrtnuté Dvojice a Hlava.
 - [ ] **K3.2** · C — **P2 Zrcadlo** → parťák Adam → **Rezervovat na příští kolo**. Pozor, ne
-      **Vzít na probíhající kolo**, dvojice se teď dají brát i na probíhající kolo.
+      **Vzít ve dvojici na probíhající kolo**, dvojice se teď dají brát i na probíhající kolo.
   - A v pozvánce, která vyskočí, **Přijmout**. Na Profilu má A rezervaci P2 Zrcadlo.
   - C: na Profilu karta pozvánky s „✓ Přijato“.
 - [ ] **K3.3** · B — **P3 Tandem** (+150) → parťák Adam → **Rezervovat na příští kolo**.
@@ -552,7 +606,7 @@ nic není, sekce zmizí.
   - A: Profil ukazuje rezervaci P3 Tandem. V seznamu je „Rezervováno“ u P3 a u P2 už ne.
   - C si schválně nic jiného nerezervuje.
 - [ ] **K3.5** · všichni — Přihoďte na **R2 Přednost u jídla** (min. 60): A 80, B 100, C 60.
-  - R2 má u všech „Máš přihoz“ a „Má zájemce (3)“, v dialogu je „Zájemců: 3“. Kdo kolik dal,
+  - R2 má u všech „Máš přihoz“ a „Má zájemce (3)“, v nabídce je „Zájemců: 3“. Kdo kolik dal,
     nevidí nikdo.
 - [ ] **K3.6** · C — **Vyhodnotit kolo** → **Všichni splnili**.
   - Adam a Bára stojí pod sebou bez čáry mezi sebou: „P1 Tichá dohoda, s hráčem Bára“ a „P1 Tichá
@@ -573,15 +627,15 @@ nic není, sekce zmizí.
 
 ## Kolo 4 — úkol na probíhající kolo pro toho, komu nic nevyšlo, a skupina
 
-- [ ] **K4.1** · C — Otevři **H4 Origami**.
-  - Tlačítko **Vzít na probíhající kolo** tam není, v probíhajícím kole jsou otevřené jen
-    Dvojice. Dole stojí „Tahle kategorie není v příštím kole otevřená.“
+- [ ] **K4.1** · C — Ťukni na **H4 Origami**.
+  - **Vzít na probíhající kolo** v nabídce není, v probíhajícím kole jsou otevřené jen Dvojice.
+    Stojí tam „Tahle kategorie není v příštím kole otevřená.“ a jen **Upravit úkol**.
 - [ ] **K4.2** · C — Kategorie pro probíhající kolo: přidej ✓ **Jednotlivci**. Pro příští kolo:
       ✓ **Skupiny**.
 - [ ] **K4.3** · C — **H4 Origami** → **Vzít na probíhající kolo**.
   - Cyril má „Má úkol“ a úkolem je H4 z kroku 3.10. U A a B má H4 chip „Zabraný“.
-- [ ] **K4.4** · A, B, C — Postupně otevřete **G1 Týmová stavba** („Skupina (3–4)“) a dejte
-      **Rezervovat na příští kolo**. Parťáka nevybíráte, ke skupině se každý hlásí sám.
+- [ ] **K4.4** · A, B, C — Postupně **G1 Týmová stavba** („Skupina (3–4)“) → **Rezervovat na
+      příští kolo**. Parťáka nevybíráte, ke skupině se každý hlásí sám.
   - Po rezervaci A vidí B u G1 „Má zájemce“. Po rezervaci A i B vidí C „Má zájemce (2)“.
 - [ ] **K4.5** · C — **Vyhodnotit kolo** → **Všichni splnili**.
   - Adam a Bára pod sebou s P3 Tandem +150, Cyril s H4 Origami +120 (P3 má ruční mince, H4 je
@@ -600,11 +654,12 @@ nic není, sekce zmizí.
 - [ ] **K5.1** · C — Kategorie pro příští kolo: ✓ **Skupiny**.
 - [ ] **K5.2** · A, B, C — Rezervujte **G2 Velká výprava** („Skupina (4–6)“). Jste jen tři.
 - [ ] **K5.3** · B — **R4 Úklid chatky** → terč Adam → 100 → **Přihodit**.
-- [ ] **K5.4** · C — **R6 Nosič batohu** (z 3.12).
+- [ ] **K5.4** · C — **R6 Nosič batohu** (z 3.12) → **Přihodit**.
   - „Vyber terče: 1 až 2“ a vpravo počítadlo 0/2. Adam je přeškrtnutý a nejde vybrat, pod jmény
     stojí „Na přeškrtnuté už míří tolik trestů, kolik pravidla dovolí.“ Adam je terčem jednoho
     přihozu a limit je 1.
-  - B teď u R4 dá **Zrušit přihoz**. U C se Adam odemkne, i bez zavření dialogu.
+  - B teď R4 → **Změnit přihoz** → **Zrušit přihoz**. U C se Adam odemkne, i bez opuštění
+    obrazovky.
   - B přihodí na R4 znovu, na Adama za 100. U C je Adam zase přeškrtnutý.
   - C ťukne na Báru (1/2) → 90 → **Přihodit**.
 - [ ] **K5.5** · A — **R5 Rozcvička pro všechny** → 150 → **Přihodit**. Terč se nevybírá.
@@ -636,8 +691,8 @@ nic není, sekce zmizí.
 
 - [ ] **K6.1** · C — Kategorie pro probíhající kolo: přidej ✓ **Dvojice**. Pro příští kolo:
       ✓ **Hlava**.
-- [ ] **K6.2** · A — **P4 Duet** → parťák Cyril → **Vzít na probíhající kolo**. Rezervace se
-      nenabízí, protože Dvojice nejsou v příštím kole otevřené.
+- [ ] **K6.2** · A — **P4 Duet** → parťák Cyril → **Vzít ve dvojici na probíhající kolo**.
+      Rezervace se nenabízí, protože Dvojice nejsou v příštím kole otevřené.
   - A má na Profilu kartu s chipy „Pozvánka“ a „Výběr na probíhající kolo“:
     „Cyril byl(a) pozván(a) na „P4 Duet““, pod tím popis úkolu, „Čeká na odpověď“ a **Zrušit pro
     oba**.
@@ -647,10 +702,10 @@ nic není, sekce zmizí.
   - U C pozvánka zmizí. A: na Profilu karta s „✗ Odmítnuto“ bez tlačítek, zůstane tam do konce
     kola. Připomínka „Nemáš úkol na probíhající kolo“ u A teď říká „Cyril odmítl(a) tvou pozvánku
     na „P4 Duet“.“ P4 u B už „Zabraný“ nemá.
-- [ ] **K6.4** · A — **P4 Duet** → parťák Bára → **Vzít na probíhající kolo**.
-- [ ] **K6.5** · C — Než Bára odpoví, otevři **P4 Duet**.
-  - P4 má chip „Zabraný“ a dialog **Vzít na probíhající kolo** nenabízí, čekající pozvánka úkol
-    drží. Kdyby C ťukl přesně ve chvíli, kdy A zve, dostane „Tenhle úkol už si v tomhle kole někdo
+- [ ] **K6.4** · A — **P4 Duet** → parťák Bára → **Vzít ve dvojici na probíhající kolo**.
+- [ ] **K6.5** · C — Než Bára odpoví, ťukni na **P4 Duet**.
+  - P4 má chip „Zabraný“ a nabídka **Vzít ve dvojici na probíhající kolo** nemá, čekající pozvánka
+    úkol drží. Kdyby C ťukl přesně ve chvíli, kdy A zve, dostane „Tenhle úkol už si v tomhle kole někdo
     vzal.“, ne „Jsi offline!“.
 - [ ] **K6.6** · B — V pozvánce, která vyskočila, **Přijmout**.
   - Adam i Bára mají „Má úkol“ P4 Duet ve dvojici. Cyril si v tomhle kole schválně nic nebere.
@@ -661,10 +716,10 @@ nic není, sekce zmizí.
 - [ ] **K6.8** · přihozy — B dá na **R3 Výběr hudby** 500, víc, než má. Přihoz nad zůstatek je
       povolený. A dá na R3 80, C na **R1 Dezert navíc** 50.
 - [ ] **K6.9** · C — **Vyhodnotit kolo** a dialog nech otevřený.
-  - A otevře H1: „Rezervováno na příští kolo“ a „Kolo je zamčené, teď to měnit nejde.“ Zrušit to
-    nejde.
-  - B otevře R3: „Kolo je zamčené, teď přihazovat nejde.“ Tlačítko **Zrušit přihoz** tam není,
-    zamčené kolo nepustí ani stažení přihozu.
+  - A ťukne na H1: „Rezervováno na příští kolo“ a „Kolo je zamčené, teď to měnit nejde.“ a žádná
+    akce. Zrušit to nejde.
+  - B ťukne na R3: „Tvůj přihoz: 500“ a „Kolo je zamčené, teď přihazovat nejde.“ Akce **Změnit
+    přihoz** tam není, zamčené kolo nepustí ani stažení přihozu.
 - [ ] **K6.10** · C — Zaškrtni Adama a Báru.
   - Adam a Bára pod sebou s „P4 Duet, s hráčem …“, oba +100. Cyril je na konci bez zaškrtávátka,
     s „Bez úkolu“ a −30. Dole „2 splněno, 0 nesplněno, 1 bez úkolu“ → **Další**.
@@ -697,11 +752,17 @@ nic není, sekce zmizí.
 
 ## Závěr — doplňkové kontroly
 
-- [ ] **Z.1** · C — **Nastavení turnusu**: do Pokuty za nesplnění napiš `-5` → **Uložit**.
-  - „Zadej platné hodnoty.“ Nic se neuloží.
-- [ ] **Z.2** · C — Test podlahy: v nastavení vypni **Povolit záporný zůstatek** → **Uložit**. U
-      Cyrila dej **−** a 1000, poznámka „Test podlahy“ → **Uložit**.
-  - Cyril má **0**, ne −830. V Historii je „Úprava organizátorem“, „Test podlahy“, −170.
+- [ ] **Z.1** · C — **Nastavení skupiny**: do Pokuty za nesplnění napiš `-5` → **Uložit**.
+  - „Zadej platné hodnoty.“ Nic se neuloží a obrazovka zůstane otevřená.
+- [ ] **Z.2** · C — Test podlahy: v nastavení vypni **Povolit záporný zůstatek** → **Uložit**.
+      Cyril → **Přidat nebo odebrat mince** → mínus, 1000, důvod „Test podlahy“.
+  - Náhled: „Nový zůstatek: 0 mincí“ a „Pod nulu skupina nejde, odečte se jen 170 mincí.“ →
+    **Odebrat 1000 mincí**. Cyril má **0**, ne −830. V Historii je „Úprava organizátorem“, „Test
+    podlahy“, −170.
+  - Vrácení s podlahou: plus, 50, důvod „Test vrácení“ → Cyril má 50. Mínus, 30, důvod „Pokuta“ →
+    Cyril má 20. Cyril → **Historie mincí** → u „Test vrácení“ **Vrátit**: „Cyril má teď jen
+    20 mincí a pod nulu skupina nejde. Odečte se jen 20 mincí.“ → **Vrátit úpravu**. Cyril má 0 a
+    v historii přibylo „Vráceno: Test vrácení“ −20.
   - Záporný zůstatek zase povol.
 - [ ] **Z.3** · C — Zapni **Veřejné profily** → **Uložit**.
   - Všichni mají na Profilu u Statistik **Zobrazit více**. Otevře „Statistiky“ s výběrem vpravo
@@ -711,8 +772,10 @@ nic není, sekce zmizí.
     Utracené mince: Bára 320, Adam 280, Cyril 220. Zvolenou statistiku si dialog pamatuje.
   - B: u Historie transakcí **Zobrazit více**. Vpravo nahoře je vybraná Bára. Přepni na Cyrila:
     jeho historie končí „Úprava organizátorem“, „Test podlahy“, −170 se zůstatkem 0.
+  - A: Hráči → Cyril. Nabídka má vedle **Přihlásit se k postavě** i **Historii mincí** a ta ukáže
+    stejnou historii jako u B.
   - C **Veřejné profily** vypne. U Statistik **Zobrazit více** zmizí a celá historie ukazuje zase
-    jen vlastní, bez výběru hráče.
+    jen vlastní, bez výběru hráče. U A zmizí **Historie mincí** z nabídky cizích postav.
 - [ ] **Z.4** · C — Znovu naimportuj `tasks.tsv`.
   - „Náhled: 0 nových, 15 úprav“ → **Naimportovat**. Úkolů je pořád 16, H4 zůstal.
   - P3 má dál +150, ruční mince import nepřepíše. S4 má zpátky +140, obtížnost z tabulky přepsala
@@ -725,13 +788,13 @@ nic není, sekce zmizí.
     zešedne, protože už má H1. C nastavení zase zaškrtne.
   - A: **Přijmout**. Adam i Bára mají úkol P2 ve dvojici. Adam tím pustil H1 a nikomu jinému se nic nestalo, H1 je
     úkol pro jednoho.
-  - B otevře **H4 Origami**. Pod „Chceš jiný úkol?…“ je fialové **Přepnout na tenhle** a pod ním
-    „Tvůj parťák Adam tím o společný úkol taky přijde.“ Od **Rezervovat na příští kolo** už ho
-    neodděluje čára. → **Přepnout na tenhle**.
+  - B: **H4 Origami** → **Přepnout na tenhle úkol**. Na obrazovce je fialové **Přepnout na tenhle
+    úkol** a pod ním „Tvůj parťák Adam tím o společný úkol taky přijde.“ Potvrď.
   - Bára má H4, Adam „Nemá úkol“ a P2 už u nikoho nemá „Zabraný“.
   - A: v „Čeká na tebe“ „Nemáš úkol na probíhající kolo“ s „Bára opustil(a) „P2 Zrcadlo“, takže
     ho nemáš ani ty. Vyber si jiný úkol.“
-  - B znovu **P2 Zrcadlo** → parťák Adam → **Vzít na probíhající kolo**, A v pozvánce **Přijmout**.
+  - B znovu **P2 Zrcadlo** → parťák Adam → **Vzít ve dvojici na probíhající kolo**, A v pozvánce
+    **Přijmout**.
     Oba mají na Profilu u P2 „✓ Přijato“ a **Zrušit pro oba**.
   - C v nastavení odškrtne **Lze měnit probíhající úkoly**. U A je místo tlačítka „Úkol v
     probíhajícím kole teď měnit nejde.“ C nastavení zase zaškrtne.
@@ -744,19 +807,21 @@ nic není, sekce zmizí.
   - Vstup do skupiny hráčským kódem. Karty hráčů, úkolů a odměn jsou ve třech sloupcích. Nástěnka
     ve dvou: vlevo „Čeká na tebe“, „Současné kolo“ a Ankety, vpravo „Kdo co dělá“ a „Kdo co
     získal“. Profil taky ve dvou: vlevo karta postavy a „Aplikace a skupina“, vpravo Statistiky a
-    Historie. Na telefonu se nic nezměnilo.
-- [ ] **Z.7** · C — Přejmenuj Báru na „Barbora“.
-  - Změna se ukáže na všech zařízeních. Pak ji vrať.
-- [ ] **Z.8** · C — U **H2 Básnička** odškrtni **Aktivní** → **Uložit**.
+    Historie. Obrazovky akcí (třeba „Mince: Adam“ nebo „Nastavení skupiny“) mají užší sloupec
+    uprostřed. Na telefonu se nic nezměnilo.
+- [ ] **Z.7** · C — Bára → **Upravit postavu**. Jméno „Adam“ → **Uložit**: „Tohle jméno už má
+      jiná postava.“ Prázdné jméno: „Zadej jméno.“ Pak „Barbora“ → **Uložit**.
+  - Obrazovka se zavře a na Hráčích je „Barbora“. Změna se ukáže na všech zařízeních. Pak ji vrať.
+- [ ] **Z.8** · C — **H2 Básnička** → **Upravit úkol**, odškrtni **Aktivní** → **Uložit**.
   - A a B úkol v seznamu nevidí. C ho vidí dál, zašedlý s chipem „Neaktivní“ na konci seznamu.
-  - C: tužka u H2 → ✓ **Aktivní** → **Uložit**. Úkol se všem vrátí na své místo.
+  - C: H2 → **Upravit úkol** → ✓ **Aktivní** → **Uložit**. Úkol se všem vrátí na své místo.
 - [ ] **Z.9** · A — Druhý organizátor: 3 s drž nadpis „Nástěnka“ → admin kód.
   - C otevře **Vyhodnotit kolo** a nechá ho otevřený. U A je na Nástěnce **Vyhodnotit kolo**
     zašedlé a nad tlačítky „Kolo je zamčené. Jestli ho teď nevyhodnocuje jiný organizátor, můžeš
     ho odemknout.“ s **Odemknout kolo**. Neťukej na něj, C právě vyhodnocuje.
   - C dialog zavře. U A je **Vyhodnotit kolo** zase aktivní a upozornění zmizí.
   - A → Profil → **Odhlásit z admina**: zmizí sekce „Organizátor“, **Kategorie**, **Vyhodnotit
-    kolo**, **Nová anketa**, tužky i **+**.
+    kolo**, **Nová anketa**, **+** i organizátorské akce v nabídkách karet.
 - [ ] **Z.10** · B — Profil → Postava → **Změnit PIN**.
   - Současný `1111` a nový `2468` dvakrát → „Současný PIN nesedí.“ Současný `2222`, nový `2468` a
     `2469` → „Nové PINy se neshodují.“ Současný `2222` a dvakrát `2468` → „PIN je změněný…“.
@@ -785,17 +850,19 @@ nic není, sekce zmizí.
   - Vypni na C síť a projdi **Další**, **Další**, **Dokončit**: „Jsi offline! Připoj se a zkus to
     znovu.“ Dialog zůstane otevřený a nic se nezapíše. Síť zapni a dialog zavři ✕.
 - [ ] **Z.15** · C, A — Konec anket.
-  - C: tužka u večeře → Konec hlasování za 2 minuty → **Uložit**. Pod otázkou je „Hlasuje se do …“.
-    Počkej 2 minuty: večeře sama zmizí z Nástěnky a vpravo od „Ankety“ je **Starší ankety (1)**.
-    Tam má chip „Ukončená“, „Skončila …“ a **Změnit hlas** už nenabízí.
-  - C: tužka u výletu → **Ukončit hlasování**. Na Nástěnce zbude jen **Starší ankety (2)**. Tužka
-    u skončené ankety nemá konec hlasování ani **Ukončit hlasování**.
-  - A: skončené ankety nikam nehlásí, obě jsou pod **Starší ankety (2)**. Výlet tam ukazuje
+  - C: večeře → **Upravit anketu** → Konec hlasování za 2 minuty → **Uložit**. Pod otázkou je
+    „Hlasuje se do …“. Počkej 2 minuty: večeře sama zmizí z Nástěnky a vpravo od „Ankety“ je
+    **Starší ankety (1)**. Ten odkaz otevře samostatnou obrazovku „Starší ankety“, kde má večeře
+    chip „Ukončená“ a „Skončila …“. Její **Zobrazit detail** už **Změnit hlas** nenabízí.
+  - C: výlet → **Upravit anketu** → **Ukončit hlasování**. Na Nástěnce zbude jen **Starší ankety
+    (2)**. Úprava skončené ankety nemá konec hlasování ani **Ukončit hlasování**.
+  - A: skončené ankety nikam nehlásí, obě jsou ve **Starších anketách (2)**. Detail výletu ukazuje
     výsledky: Hory 1, Voda 2, Les 0, „Hlasovali: 3 z 3“, bez jmen.
-  - C: ve Starších anketách tužka u večeře → **Smazat anketu** → „Opravdu smazat? Smažou se i
-    všechny hlasy.“ → **Ano, smazat**. Večeře zmizí všem, zbude **Starší ankety (1)**.
-- [ ] **Z.16** · C, A — Přístup k postavě. C: Hráči → tužka u Adama.
-  - Dole je „Přístup k postavě“ a „Přihlášená zařízení: 1“. **Nastavit PIN** je zašedlé, dokud
+  - C: ve Starších anketách večeře → **Upravit anketu** → **Smazat anketu** → „Opravdu smazat?
+    Smažou se i všechny hlasy.“ → **Ano, smazat**. Obrazovka se zavře, večeře zmizí všem a
+    zbude **Starší ankety (1)**.
+- [ ] **Z.16** · C, A — Přístup k postavě. C: Hráči → Adam → **Přístup k postavě**.
+  - Obrazovka „Přístup k postavě: Adam“ ukazuje „Přihlášená zařízení: 1“. **Nastavit PIN** je zašedlé, dokud
     pole nemá 4 číslice. `1357` → **Nastavit PIN** → „Postava Adam má nový PIN. Řekni ho hráči.“
   - **Odpojit ze všech zařízení** → červené potvrzení → **Odpojit** → „Postava Adam je odpojená ze
     všech zařízení.“ A: Profil hned ukazuje „Nemáš vybranou postavu“. Adam s PINem 1111 je „Špatný
@@ -804,7 +871,8 @@ nic není, sekce zmizí.
 - [ ] **Z.17** · C, A, B — Nový kód skupiny. C: Profil → Organizátor → **Změnit kód skupiny**.
   - Pole má předvyplněný kód z šesti velkých písmen a číslic. Napiš `ab` (pole ho zvětší na `AB`)
     → „Kód musí mít aspoň 4 znaky.“ Pak `NOVY01` → **Změnit kód a odhlásit ostatní**.
-  - Dialog ukáže velké `NOVY01`. C zůstává ve skupině, nic se mu nezměnilo.
+  - Obrazovka ukáže velké `NOVY01`, **Hotovo** vrátí na Profil. C zůstává ve skupině, nic se mu
+    nezměnilo.
   - A i B během chvilky skončí na úvodní stránce s kartou „Kód skupiny … se změnil“ a
     **Zadat nový kód**. Dialog píše „Organizátor změnil kód skupiny…“. Starý kód je „Neplatný
     kód.“, `NOVY01` pustí dovnitř a Adam i Bára mají své postavy, mince a historii jako předtím.
@@ -821,9 +889,9 @@ nic není, sekce zmizí.
 - [ ] **Z.19** · B — Stiskni a 3 s drž „Nástěnka“ a zadej stejný kód pozvánky.
   - „Kód neplatí. Pozvánka mohla vypršet nebo ji už někdo použil.“ B organizátorem není.
 - [ ] **Z.20** · C — Profil → Organizátor → **Organizátoři**.
-  - Cyril s chipem „Ty“ a bez **Odebrat**, Adam s „Organizátorem od …“ a **Odebrat**. Pod seznamem
-    „Sám sebe odebereš v profilu volbou Odhlásit z admina.“ Sekce „Nepoužité pozvánky“ chybí.
-  - Zavři, vytvoř další pozvánku a znovu otevři **Organizátoři**: v „Nepoužitých pozvánkách“ je s
+  - Samostatná obrazovka: Cyril s chipem „Ty“ a bez **Odebrat**, Adam s „Organizátorem od …“ a
+    **Odebrat**. Pod seznamem žádná další věta. Sekce „Nepoužité pozvánky“ chybí.
+  - Vrať se, vytvoř další pozvánku a znovu otevři **Organizátoři**: v „Nepoužitých pozvánkách“ je s
     „Platí do …“. **Zrušit** ji odebere.
   - U Adama **Odebrat**: „Adam přijde o práva organizátora a ve skupině zůstane jako hráč…“ →
     **Odebrat organizátora**. Adam ze seznamu zmizí.

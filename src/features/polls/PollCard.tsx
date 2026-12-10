@@ -2,26 +2,21 @@ import { useMemo, useState } from 'react';
 
 import type { PollDoc } from '../../data/schemas/poll';
 import type { PlayerId } from '../../domain/ids';
-import { isPollOpen, pollEndedAt, resultsVisible } from '../../domain/poll';
+import { isPollOpen, resultsVisible } from '../../domain/poll';
 import { useTranslation } from '../../i18n/LocaleProvider';
-import { CardLayout } from '../../ui/CardLayout';
-import { Chip } from '../../ui/Chip';
-import { EditButton } from '../../ui/EditButton';
 import { useMyPlayer, usePlayers, useSession } from '../session';
 
-import { PollEditorDialog } from './PollEditorDialog';
+import { PollHeader } from './PollHeader';
 import { PollResults } from './PollResults';
 import { usePolls } from './PollsProvider';
-import { formatPollDate } from './pollText';
 import { useBallots } from './useBallots';
 import { VoteForm } from './VoteForm';
 
 /**
- * One poll in full, without a frame of its own, for the poll's detail dialog and the list of
- * finished polls. Not voted yet, it shows the options to vote; voted, the results with the own
+ * One poll in full, without a frame of its own, for the poll's detail. Not voted yet, it shows the options to vote; voted, the results with the own
  * choice ticked and a way to change the vote while the poll runs. The results show only once the player
- * voted or the poll is over (admins see them all along). In the list of finished polls they stay
- * folded behind a link, so the list stays short.
+ * voted or the poll is over (admins see them all along); without `startExpanded` they stay folded
+ * behind a link.
  */
 export function PollCard({
   poll,
@@ -31,11 +26,10 @@ export function PollCard({
   /** Show the results straight away and for good, as the poll's detail does. */
   startExpanded?: boolean;
 }) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const { role } = useSession();
   const { now, myBallots } = usePolls();
   const open = isPollOpen(poll, now);
-  const endedAt = pollEndedAt(poll, now);
   const myBallotId = myBallots.get(poll.id) ?? null;
   const myPlayer = useMyPlayer();
   const playersState = usePlayers();
@@ -45,7 +39,6 @@ export function PollCard({
 
   const [expanded, setExpanded] = useState(startExpanded);
   const [changing, setChanging] = useState(false);
-  const [editing, setEditing] = useState(false);
 
   const visible = resultsVisible(open, voted, isAdmin);
   // The player's own ballot is needed to show their choice, the rest only to show the results.
@@ -66,31 +59,9 @@ export function PollCard({
   );
 
   const showForm = canVote && (!voted || changing);
-  const dateLine =
-    endedAt !== null
-      ? t('polls.endedOn', { date: formatPollDate(endedAt, locale) })
-      : poll.deadline !== null
-        ? t('polls.until', { date: formatPollDate(poll.deadline, locale) })
-        : t('polls.noDeadline');
-
   return (
     <>
-      <CardLayout
-        title={poll.title}
-        {...(isAdmin ? { topRight: <EditButton onClick={() => setEditing(true)} /> } : {})}
-        chips={
-          <>
-            {!open && <Chip>{t('polls.closedChip')}</Chip>}
-            <Chip tone="accent">
-              {t(poll.anonymous ? 'polls.anonymousChip' : 'polls.publicChip')}
-            </Chip>
-            <Chip>{t(poll.multiple ? 'polls.multipleChip' : 'polls.singleChip')}</Chip>
-          </>
-        }
-        {...(poll.description !== '' ? { description: poll.description } : {})}
-        clampDescription={false}
-      />
-      <p className="mt-1 text-xs text-content-muted">{dateLine}</p>
+      <PollHeader poll={poll} />
 
       {showForm ? (
         <VoteForm
@@ -147,8 +118,6 @@ export function PollCard({
           )}
         </>
       )}
-
-      {editing && <PollEditorDialog poll={poll} open={open} onClose={() => setEditing(false)} />}
     </>
   );
 }

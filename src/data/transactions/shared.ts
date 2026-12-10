@@ -6,12 +6,14 @@ import {
   type Transaction,
 } from 'firebase/firestore';
 
+import { previewAdjustment } from '../../domain/coins';
 import type { PairNotice } from '../../domain/pairNotice';
 import { reservationMembers } from '../../domain/reservation';
 import type { Player, Reservation } from '../../domain/types';
 import { invariant } from '../../lib/invariant';
 import {
   playerDoc,
+  playerLedgerCol,
   playerNoticesCol,
   reservationCountsDoc,
   reservationDoc,
@@ -51,6 +53,38 @@ export async function readPlayerOrNull(
   if (playerId === null) return null;
   const snap = await tx.get(playerDoc(db, t, playerId));
   return snap.exists() ? parsePlayer(snap.id, snap.data() ?? {}) : null;
+}
+
+/**
+ * Writes an organizer's coin change (spec 9.4): the floored balance and, unless the floor flattened
+ * the change to nothing, an `adjust` entry in the player's history with the change really applied,
+ * so the opening balance derived as `coins − Σ delta` stays exact. Returns the new entry's id, or
+ * null when none was written. Writes only: call it after every read.
+ */
+export function writeAdjustment(
+  tx: Transaction,
+  db: Firestore,
+  t: string,
+  turnus: Turnus,
+  player: Player,
+  delta: number,
+  note: string,
+  revertsId?: string,
+): string | null {
+  const { applied, balance } = previewAdjustment(player.coins, delta, turnus.allowNegativeBalance);
+  tx.update(playerDoc(db, t, player.id), { coins: balance });
+  if (applied === 0) return null;
+  const entry = doc(playerLedgerCol(db, t, player.id));
+  tx.set(entry, {
+    kind: 'adjust',
+    day: turnus.currentDay,
+    delta: applied,
+    note,
+    ...(revertsId !== undefined ? { revertsId } : {}),
+    seq: 0,
+    createdAt: serverTimestamp(),
+  });
+  return entry.id;
 }
 
 /**

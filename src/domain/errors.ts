@@ -37,6 +37,11 @@ export type DomainError =
   | { readonly code: 'GROUP_SETTINGS_INVALID' }
   | { readonly code: 'CLAIM_LOCKED_OUT'; readonly retryAfterMs: number }
   | { readonly code: 'REQUIRES_ONLINE' }
+  | { readonly code: 'NOT_AN_ADJUSTMENT' }
+  | { readonly code: 'ADJUSTMENT_ALREADY_REVERTED' }
+  | { readonly code: 'ADJUSTMENT_IS_REVERT' }
+  | { readonly code: 'NOTHING_TO_REVERT' }
+  | { readonly code: 'TOO_MANY_PLAYERS'; readonly max: number }
   | { readonly code: 'POLL_TITLE_REQUIRED' }
   | { readonly code: 'POLL_TOO_FEW_OPTIONS'; readonly min: number }
   | { readonly code: 'POLL_TOO_MANY_OPTIONS'; readonly max: number }

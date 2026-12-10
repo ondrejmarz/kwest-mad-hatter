@@ -5,16 +5,13 @@ import { useTranslation } from '../../../i18n/LocaleProvider';
 import { localize } from '../../../i18n/localize';
 import { categoryLabel } from '../../../lib/category';
 import { formatGroupSize, taskType } from '../../../lib/group';
-import { CardTopRight } from '../../../ui/CardTopRight';
 import { Chip } from '../../../ui/Chip';
 import { CoinAmount } from '../../../ui/CoinAmount';
 import { DifficultyBar } from '../../../ui/DifficultyBar';
-import { EditButton } from '../../../ui/EditButton';
 import { ListCard } from '../../../ui/ListCard';
 
 /**
- * A task card (spec 9.2), laid out like a reward's: the name, the coin reward top-right and (for an
- * admin) the edit pencil furthest right; chips (category without its emoji, pair/group, and live
+ * A task card (spec 9.2), laid out like a reward's: the name, the coin reward top-right; chips (category without its emoji, pair/group, and live
  * status) and the description below. The difficulty is the bar along the card's right edge. The status chips are the concrete facts the
  * screen computes: who holds it in the current round (mine vs. someone else) and whether it carries a
  * reservation for the next round (mine vs. another player's interest). An inactive task reaches only
@@ -26,9 +23,7 @@ export const TaskCard = memo(function TaskCard({
   taken = false,
   reserved = false,
   interestCount = 0,
-  isAdmin,
   onOpen,
-  onEdit,
 }: {
   task: Task;
   /** This is the viewer's own active task today. */
@@ -39,23 +34,17 @@ export const TaskCard = memo(function TaskCard({
   reserved?: boolean;
   /** How many other players reserved this task for tomorrow (no names). */
   interestCount?: number;
-  isAdmin: boolean;
-  onOpen?: () => void;
-  onEdit: () => void;
+  /** Called with the task's id, so the list can pass one stable callback to every card. */
+  onOpen: (taskId: string) => void;
 }) {
   const { t, locale } = useTranslation();
   return (
     <ListCard
-      {...(onOpen ? { onClick: onOpen } : {})}
+      onClick={() => onOpen(task.id)}
       title={localize(task.name, locale)}
       muted={!task.active}
       edge={<DifficultyBar value={task.difficulty} className="bottom-5 right-1.5 top-5" />}
-      topRight={
-        <CardTopRight
-          coins={<CoinAmount amount={task.coinReward} signed />}
-          {...(isAdmin ? { edit: <EditButton onClick={onEdit} /> } : {})}
-        />
-      }
+      topRight={<CoinAmount amount={task.coinReward} signed />}
       chips={
         <>
           {!task.active && <Chip>{t('common.inactive')}</Chip>}

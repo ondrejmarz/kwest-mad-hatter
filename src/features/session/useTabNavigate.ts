@@ -13,10 +13,15 @@ export function useTabNavigate(): (to: string) => void {
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const overHome = (state as { overHome?: unknown } | null)?.overHome === true;
+  const from = (state as { from?: unknown } | null)?.from;
+  const openedFrom = typeof from === 'string' ? from : null;
 
   return useCallback(
     (to: string) => {
-      const move = planTabMove({ path: pathname, overHome, inDialog: isBackLayerOnTop() }, to);
+      const move = planTabMove(
+        { path: pathname, overHome, inDialog: isBackLayerOnTop(), openedFrom },
+        to,
+      );
       if (move.kind === 'back') void navigate(-1);
       else if (move.kind !== 'stay') {
         void navigate(to, {
@@ -25,6 +30,6 @@ export function useTabNavigate(): (to: string) => void {
         });
       }
     },
-    [navigate, pathname, overHome],
+    [navigate, pathname, overHome, openedFrom],
   );
 }

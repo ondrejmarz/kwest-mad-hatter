@@ -146,8 +146,9 @@ Hard rules:
   solo `ActiveTask`; the transaction reads the marker → domain check → creates the marker +
   sets the player's `activeTask` + `needsPick=false`. The rule lets a player write ONLY their
   own `activeTask`+`needsPick` and validates the stored coins against the catalog task (no
-  self-inflation); `taskClaims` is create-only for players. UI: "Vzít na probíhající kolo" in
-  `TaskActionDialog` when the task is open in the current round. A pending same-round pair invite
+  self-inflation); `taskClaims` is create-only for players. UI: "Vzít na probíhající kolo" among
+  the task's actions when the task is open in the current round (`features/tasks/taskOptions`
+  decides what a task offers, `TaskTakeScreen` takes it). A pending same-round pair invite
   already locks its task, so the list's `takenBy` (`features/tasks/taskList.takenInRoundBy`) counts
   it as taken for everyone but its two members. Declining marks the claim `declined` instead of
   deleting it, so the initiator sees the answer too; a declined claim no longer holds the task
@@ -193,8 +194,12 @@ Hard rules:
   character from all devices (`releasePlayerDevices`) deletes every listed device's index with it.
   The owner changes the PIN on the profile ("Postava": device count, change PIN, disconnect this
   device) by proving the current one through a claimAttempt (`changesOwnPin` rule,
-  `changeOwnPin`); an admin sets one without the old (`setPlayerPin`, at the end of the player
-  edit dialog). The PIN is never readable, not even by its owner or an admin.
+  `changeOwnPin`); an admin sets one without the old (`setPlayerPin`, on the player's
+  "Přístup k postavě" screen). The PIN is never readable, not even by its owner or an admin.
+- **Character names are unique in a group**, approved and pending alike, compared with
+  `Intl.Collator('cs', { sensitivity: 'base' })` so case and accents don't count
+  (`domain/playerName.isNameTaken`). Checked on creating (`CreatePlayerScreen`) and renaming
+  (`PlayerRenameScreen`); the client checks it, the rules don't.
 - **Group code reset = a new membership generation.** `memberEpoch` on the turnus (default 0) and
   `epoch` on every members doc (mirrored on `roles`, default 0, so older docs are generation 0).
   `isMember` counts a membership only in the current generation, and `hasPlayer` requires
@@ -252,7 +257,19 @@ Hard rules:
   signed entry in `players/{pid}/ledger` (append log, auto-id): a `task` settlement (delta +
   outcome + task name), a won `reward` (−paid bid + reward name + form), or an admin `adjust`
   (± the applied post-floor change + the note). Written only by admin-run transactions
-  (`runRollover` builds them in `resolveRollover`'s `ledger`; `adjustCoins` appends its own).
+  (`runRollover` builds them in `resolveRollover`'s `ledger`; the organizer's own changes go
+  through `writeAdjustment` in `data/transactions/shared`, which floors with domain
+  `previewAdjustment`, the same numbers the coin screens preview). `adjustCoins` changes one player;
+  `adjustCoinsMany` the chosen players in one transaction, each floored on their own balance with
+  an entry of their own, capped at `MAX_BULK_ADJUST_PLAYERS` (250: two writes each under
+  Firestore's 500 per transaction) with a `TOO_MANY_PLAYERS` error, not a crash. **An undo never
+  deletes:** `revertAdjustment` writes the opposite change, floored, with `revertsId` pointing at
+  the original and stamps `revertedBy` on the original in the same commit (both nullable, default
+  null for older entries). `planRevert` refuses a non-adjustment, an undone entry, an undo itself
+  and a change the floor would flatten to nothing or turn into a gift; the confirmation says up
+  front when only part comes back. The organizer sees "Vrátit" on a live adjustment in any coin
+  history (`LedgerHistory onRevert`, `features/profile/RevertAdjustDialog`); everyone sees
+  "Vráceno" on an undone one. The undo's note is worded by the client ("Vráceno: <note>").
   **The opening balance is never stored** — it is derived as `coins − Σ delta`
   (`domain/ledger.deriveOpeningBalance`), so the history always reconciles to the live balance and
   a player who predates the ledger needs no migration. `seq` (append index) breaks `createdAt`
@@ -326,14 +343,25 @@ Hard rules:
   overshoot); short of that it eases back. The thrown screen waits faded out until the layout
   effect of the new route resets it (`settleSwipe`), so nothing flashes. The
   current tab's icon takes the accent colour under a short accent line that slides from tab to tab
-  (no pill behind the icon); a screen that is no tab (the rules) lights none. **Back** (Android's
+  (no pill behind the icon); a screen under a tab (`/players/…`) lights that tab, and a screen that
+  is no tab (the rules) lights none. **Back** (Android's
   button or gesture) follows a short history: the board is home and any other tab sits right above
   it (leaving the board pushes, moving among the others replaces; `features/session/tabMove`), so
   back from a tab returns to the board and back from the board leaves the app. Everything that leads
   to a tab goes through `useTabNavigate`, never a plain `navigate`. An open `Dialog` pushes an entry
   of its own (`ui/backLayers`), so back closes the top dialog first and the screen stays; a dialog
-  closed in the app takes its entry back off. A page with a back arrow (`ui/BackHeading`) steps back
-  when its opener passed `state.from`. The **entry screen**
+  closed in the app takes its entry back off. Escape, too, reaches only the top dialog
+  (`ui/openDialogs` keeps the open ones in order). A page with a back arrow (`ui/BackHeading`) steps back
+  when its opener passed `state.from`. **Cards open actions, actions open screens.** No card has
+  an edit pencil: a tap on a player, task, reward or poll opens an `ui/ActionSheet` (the card in
+  full, a line on why something can't be done, then a `MenuRow` per action the viewer's role and
+  the game allow), and each action, like creating and editing, is a screen of its own under its
+  tab (`ui/SubScreen`: a `BackHeading` over a narrow column), opened with
+  `session/useOpenScreen`, which records `state.from` and takes the sheet's history entry, so back
+  returns to the list, not the sheet. Tapping the tab a screen was opened from steps back too
+  (`planTabMove`'s `openedFrom`), and going back restores the list's scroll (`AppLayout`). A
+  screen finishes with `ui/useGoBack`. Organizer screens send anyone else back to their list and
+  load lazily from the admin chunk. The **entry screen**
   (`features/turnus-entry`, `/enter`) has no tab bar: a header with the app name left (a long press
   on it opens "Správa aplikace", `/owner`, `features/owner`) and the version and © right, then
   sections like the board's, "Skupiny" (the groups to join) and "Aplikace" (language, rules,
@@ -351,14 +379,31 @@ Hard rules:
   the task list for that round, plus the admin's "Kategorie" and "Vyhodnotit kolo" from
   the lazy admin chunk), the polls, "Kdo co dělá" (tasks
   with their players, those without a task last) and "Kdo co získal" (the last evaluation's
-  purchases with their targets). The **players** tab is the roster. The **profile**: the player
+  purchases with their targets). The **players** tab is the roster; "+" opens "Nový hráč"
+  (`/players/new`). A tap on a player offers (`features/players/playerActions`, in this order)
+  "Přihlásit se k postavě" (an approved character not this device's), and for an organizer
+  "Přidat nebo odebrat mince", "Historie mincí" (also for the own character and, with public
+  profiles, for everyone), "Upravit postavu" (the name) and, for an approved character, "Přístup k
+  postavě" (PIN, devices), each at `/players/:playerId/{claim,coins,history,rename,access}`. A
+  **task** offers "Vzít na probíhající kolo" (or "Přepnout na tenhle úkol", or "Vzít ve dvojici"
+  with the partner picked on the screen), "Rezervovat na příští kolo", "Zrušit rezervaci" and the
+  organizer's "Upravit úkol" (`/tasks/:taskId/{take,reserve,cancel,edit}`); a **reward**
+  "Přihodit" or "Změnit přihoz" (the screen also withdraws) and "Upravit odměnu"
+  (`/rewards/:rewardId/{bid,edit}`); a **poll** its detail and the organizer's editing. The coin
+  screens (`CoinAdjustFields`, `coinForm`) take the sign from a minus and a plus before the amount
+  and only a positive whole number in the field, require a written reason (no preset amounts or
+  reasons), preview the floored balance and name the change on the button ("Přidat 50 mincí");
+  offline they say so and wait. The **profile**: the player
   card (task and rewards won, a current-round pair invite, the next round's reservation or the
   pair invite holding it, bids, the count of punishment bids aiming at the player), the stats, the
   history (a preview of the last three, the rest behind "Zobrazit více"), "Postava" (devices,
   change PIN, disconnect this device), "Aplikace a skupina" (language, the rules at `/rules`
-  inside the shell, installing, leaving the group) and for admins "Organizátor" (import, settings,
-  "Organizátoři" and "Pozvat organizátora" from `features/organizers`, which the owner's page
-  opens too, a new group code, leaving admin). Round
+  inside the shell, installing, leaving the group) and for admins "Organizátor", a screen each
+  under `/profile/`: "Import z tabulky", "Nastavení skupiny", "Mince více hráčům"
+  (`BulkCoinsScreen`: the approved players as `ChoicePills` with "Vybrat všechny" and "Zrušit
+  výběr", then the same coin fields), "Organizátoři" and "Pozvat organizátora" (panels from
+  `features/organizers`, which the owner's page shows in dialogs), "Změnit kód skupiny", then
+  leaving admin. Round
   numbers stay out of the UI where they can ("Výsledky minulého kola"); the history keeps them.
 - **Čeká na tebe** (`features/inbox`, on the board): the last round's results until accepted, the
   pair invites waiting on the player's answer (`InviteCard`), then the reminders: no task, or no
@@ -395,10 +440,11 @@ Hard rules:
   in, no pager), which on a phone bleeds to the screen's edges so a neighbour is cut by the screen,
   and starts on the first poll the player hasn't voted in. Each is a `PollSummary` card of one
   height (the row stretches them to the tallest; long text is clamped): question, kind (a chip
-  for single or multiple answers), deadline, the own vote or that it is missing, and "Detail",
-  which opens the full `PollCard` in the same dialog a reminder opens (vote, results with the own
-  choice ticked, change of vote). Finished polls wait behind "Starší
-  ankety", where the results stay folded behind a link. The poll clock (`usePollClock`)
+  for single or multiple answers), deadline, the own vote or that it is missing. A tap offers
+  "Zobrazit detail" (`/board/polls/:pollId`, the full `PollCard`: vote, results with the own
+  choice ticked, change of vote; a reminder opens it too) and the organizer's "Upravit anketu".
+  Finished polls wait on the "Starší ankety" screen (`/board/polls/history`), opening the same
+  way. The poll clock (`usePollClock`)
   jumps at the next deadline and on returning to the foreground instead of ticking.
 - **Rules on the entry screen and in the profile.** The rules (`features/rules`) open from the
   entry screen's menu at `/enter/rules`; in a group the same screen opens from the profile at
@@ -406,7 +452,7 @@ Hard rules:
   rule with more to say opens a dialog, and a detail links to related rules (`RULE_LINKS`).
 - **Inactive catalog items stay visible to admins.** Players see only active tasks and rewards; an
   admin also sees the inactive ones, greyed out (`ListCard muted`) with a "Neaktivní" chip and
-  sorted last, so the pencil can switch them back on. The TSV re-import never touches `active`.
+  sorted last, so a tap on one can still edit it and switch it back on. The TSV re-import never touches `active`.
 
 ## Platform & build notes
 

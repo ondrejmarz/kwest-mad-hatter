@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 
-import { toTurnusSettings } from '../../data/schemas/turnus';
 import { canInitiatePairPick, canPickTaskNow, canReserveTask } from '../../domain/eligibility';
 import type { Task } from '../../domain/types';
 import { useTranslation } from '../../i18n/LocaleProvider';
@@ -11,41 +10,28 @@ import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
 import { Spinner } from '../../ui/Spinner';
-import {
-  useCatalogTasks,
-  useMyInvites,
-  useMyPlayer,
-  useMyReservation,
-  usePlayers,
-  useReservationCounts,
-  useSession,
-  useTaskClaims,
-  useTurnus,
-} from '../session';
+import { useCatalogTasks, useOpenScreen, useReservationCounts, useSession } from '../session';
 
-import { TaskActionDialog } from './components/TaskActionDialog';
+import { TaskActionsSheet } from './components/TaskActionsSheet';
 import { TaskCard } from './components/TaskCard';
-import { TaskEditDialog } from './components/TaskEditDialog';
 import { TaskListToolbar } from './components/TaskListToolbar';
-import { takenInRoundBy, taskCategories, taskComparator, type TaskSort } from './taskList';
+import { taskCategories, taskComparator, type TaskSort } from './taskList';
 import { TASK_LIST_KEYS } from './taskListFocus';
+import { useTaskWorld } from './useTaskWorld';
 
 /**
- * Task catalog (spec 9.2): category filter, sort, availability toggles, admin add/edit. Players see
- * only active tasks; an admin also sees the inactive ones, greyed out at the end, so a deactivated
- * task can be reopened and switched back on.
+ * Task catalog (spec 9.2): category filter, sort, availability toggles. A tap on a task offers what
+ * can be done with it, each on a screen of its own; an organizer adds one with "+". Players see only
+ * active tasks; an admin also sees the inactive ones, greyed out at the end, so a deactivated task
+ * can be reopened and switched back on.
  */
 export function TasksScreen() {
   const { t, locale } = useTranslation();
   const { role } = useSession();
   const tasksState = useCatalogTasks();
-  const turnusState = useTurnus();
-  const playersState = usePlayers();
-  const claimsState = useTaskClaims();
-  const myPlayer = useMyPlayer();
-  const reservationState = useMyReservation();
-  const invitesState = useMyInvites();
+  const world = useTaskWorld();
   const countsState = useReservationCounts();
+  const openScreen = useOpenScreen();
   const isAdmin = role === 'admin';
 
   const [sort, setSort] = usePersistentState<TaskSort>(TASK_LIST_KEYS.sort, 'nameAsc');
@@ -59,38 +45,12 @@ export function TasksScreen() {
   // all three filters before it sends the player here (`focusTaskList`).
   const [availToday, setAvailToday] = usePersistentState(TASK_LIST_KEYS.availToday, false);
   const [availTomorrow, setAvailTomorrow] = usePersistentState(TASK_LIST_KEYS.availTomorrow, false);
-  const [editing, setEditing] = useState<Task | null | undefined>(undefined);
-  const [acting, setActing] = useState<Task | null>(null);
+  const [actingId, setActingId] = useState<string | null>(null);
 
-  const turnus = turnusState.status === 'ready' ? turnusState.data : null;
-  const settings = turnus !== null ? toTurnusSettings(turnus) : null;
-  const myReservation = reservationState.status === 'ready' ? reservationState.data : null;
+  const { settings, myPlayer, takenBy } = world;
   // A pair task counts as reserved for an accepted invitee too, so both members see it as theirs —
   // not as someone else's "interest" (spec 7).
-  const myInvites = invitesState.status === 'ready' ? invitesState.data : [];
-  const acceptedInvite =
-    myPlayer !== null
-      ? (myInvites.find((invite) => invite.responses[myPlayer.id] === 'accepted') ?? null)
-      : null;
-  const myReservedTaskId = myReservation?.taskId ?? acceptedInvite?.taskId ?? null;
-  const players = useMemo(
-    () => (playersState.status === 'ready' ? playersState.data : []),
-    [playersState],
-  );
-  const candidates =
-    myPlayer !== null
-      ? players.filter((player) => player.status === 'approved' && player.id !== myPlayer.id)
-      : [];
-  const takenBy = useMemo(
-    () =>
-      takenInRoundBy(
-        players,
-        claimsState.status === 'ready' ? claimsState.data : [],
-        myPlayer?.id ?? null,
-        turnus?.currentDay ?? null,
-      ),
-    [players, claimsState, myPlayer, turnus],
-  );
+  const myReservedTaskId = world.reservation?.taskId ?? world.acceptedInvite?.taskId ?? null;
   const allTasks = useMemo(
     () =>
       tasksState.status === 'ready' ? tasksState.data.filter((task) => isAdmin || task.active) : [],
@@ -141,6 +101,8 @@ export function TasksScreen() {
   // Live status of a task, all from public data: who holds it in the current round and whether it
   // carries a reservation for the next one (mine vs. another player's interest, the latter an
   // existence-only count with my own reservation subtracted).
+  // The live task, so the sheet follows a change made meanwhile.
+  const acting = allTasks.find((task) => task.id === actingId) ?? null;
   const reservationCounts =
     countsState.status === 'ready' && countsState.data ? countsState.data.counts : {};
   const statusFor = (
@@ -168,7 +130,7 @@ export function TasksScreen() {
         availTomorrow={availTomorrow}
         onAvailTomorrowChange={setAvailTomorrow}
         showAvailability={myPlayer !== null}
-        {...(isAdmin ? { onAdd: () => setEditing(null) } : {})}
+        {...(isAdmin ? { onAdd: () => openScreen('/tasks/new') } : {})}
       />
 
       {filtered.length === 0 ? (
@@ -176,33 +138,17 @@ export function TasksScreen() {
       ) : (
         <CardGrid>
           {filtered.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              {...statusFor(task)}
-              isAdmin={isAdmin}
-              {...(myPlayer !== null && settings !== null ? { onOpen: () => setActing(task) } : {})}
-              onEdit={() => setEditing(task)}
-            />
+            <TaskCard key={task.id} task={task} {...statusFor(task)} onOpen={setActingId} />
           ))}
         </CardGrid>
       )}
 
-      {editing !== undefined && turnus !== null && (
-        <TaskEditDialog task={editing} onClose={() => setEditing(undefined)} turnusId={turnus.id} />
-      )}
-
-      {acting !== null && turnus !== null && settings !== null && myPlayer !== null && (
-        <TaskActionDialog
+      {acting !== null && (
+        <TaskActionsSheet
           task={acting}
-          myPlayer={myPlayer}
-          settings={settings}
-          candidates={candidates}
-          reservation={myReservation}
-          acceptedInvite={acceptedInvite}
-          takenBy={takenBy}
-          turnusId={turnus.id}
-          onClose={() => setActing(null)}
+          world={world}
+          isAdmin={isAdmin}
+          onClose={() => setActingId(null)}
         />
       )}
     </section>

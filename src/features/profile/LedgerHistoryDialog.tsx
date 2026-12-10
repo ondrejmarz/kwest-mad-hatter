@@ -10,49 +10,49 @@ import { Spinner } from '../../ui/Spinner';
 import { usePlayers, useSession } from '../session';
 
 import { LedgerHistory } from './ledgerView';
+import { RevertAdjustDialog } from './RevertAdjustDialog';
 import { usePlayerLedger } from './useLedgers';
 
+interface LedgerHistoryDialogProps {
+  readonly myPlayer: Player | null;
+  readonly myEntries: readonly LedgerEntryDoc[];
+  readonly publicProfiles: boolean;
+  readonly onClose: () => void;
+}
+
 /**
- * The full, scrollable coin history (spec 9.1) — the profile card shows only a preview. With public
+ * The full, scrollable coin history (spec 9.1); the profile card shows only a preview. With public
  * profiles on, a picker top right opens any player's history. It starts on the viewer's own, or on
  * the first player by name when they have no character; turning public profiles off falls back to
- * the own history.
+ * the own history. An organizer can undo an adjustment from here, whoever's history it is.
  */
-export function LedgerHistoryDialog({
-  myPlayer,
-  myEntries,
-  publicProfiles,
-  onClose,
-}: {
-  myPlayer: Player | null;
-  myEntries: readonly LedgerEntryDoc[];
-  publicProfiles: boolean;
-  onClose: () => void;
-}) {
+export function LedgerHistoryDialog(props: LedgerHistoryDialogProps) {
   const { t } = useTranslation();
-  const { turnus } = useSession();
+  const { turnus, role } = useSession();
   const playersState = usePlayers();
   const [pickedId, setPickedId] = useState<string | null>(null);
+  const [reverting, setReverting] = useState<LedgerEntryDoc | null>(null);
 
+  const own = props;
   const players =
-    publicProfiles && playersState.status === 'ready'
+    own.publicProfiles && playersState.status === 'ready'
       ? playersState.data
           .filter((player) => player.status === 'approved')
           .sort(byName((player) => player.name))
       : [];
-  const shownId = publicProfiles
-    ? (pickedId ?? myPlayer?.id ?? players[0]?.id ?? null)
-    : (myPlayer?.id ?? null);
-  const mine = myPlayer !== null && shownId === myPlayer.id;
-  const shown = mine ? myPlayer : (players.find((player) => player.id === shownId) ?? null);
+  const shownId = own.publicProfiles
+    ? (pickedId ?? own.myPlayer?.id ?? players[0]?.id ?? null)
+    : (own.myPlayer?.id ?? null);
+  const mine = own.myPlayer !== null && shownId === own.myPlayer.id;
+  const shown = mine ? own.myPlayer : (players.find((player) => player.id === shownId) ?? null);
   // The own ledger is already live on the profile; only someone else's needs its own listener.
   const otherLedger = usePlayerLedger(turnus?.id ?? null, mine ? null : (shown?.id ?? null));
-  const entries = mine ? myEntries : otherLedger.status === 'ready' ? otherLedger.data : [];
+  const entries = mine ? own.myEntries : otherLedger.status === 'ready' ? otherLedger.data : [];
 
   return (
     <Dialog
       open
-      onClose={onClose}
+      onClose={props.onClose}
       title={t('ledger.historyTitle')}
       action={
         players.length > 0 ? (
@@ -77,7 +77,15 @@ export function LedgerHistoryDialog({
           <Spinner />
         </div>
       ) : (
-        <LedgerHistory entries={entries} coins={shown?.coins ?? 0} showOpening />
+        <LedgerHistory
+          entries={entries}
+          coins={shown?.coins ?? 0}
+          showOpening
+          {...(role === 'admin' ? { onRevert: setReverting } : {})}
+        />
+      )}
+      {reverting !== null && shown !== null && (
+        <RevertAdjustDialog entry={reverting} player={shown} onClose={() => setReverting(null)} />
       )}
     </Dialog>
   );

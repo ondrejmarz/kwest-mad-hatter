@@ -13,9 +13,7 @@ import { subscribeMyVoters, subscribePolls } from '../../data/repositories/polls
 import type { PollDoc, VoterDoc } from '../../data/schemas/poll';
 import type { Subscription } from '../../data/subscriptions';
 import type { PollId } from '../../domain/ids';
-import { useMyPlayer, usePlayers, useSession } from '../session';
-
-import { PollDialog } from './PollDialog';
+import { useMyPlayer, useOpenScreen, usePlayers, useSession } from '../session';
 
 interface PollsValue {
   readonly polls: readonly PollDoc[];
@@ -25,7 +23,7 @@ interface PollsValue {
   readonly loaded: boolean;
   /** The time the polls are judged by; it moves on whenever a deadline passes. */
   readonly now: number;
-  /** Opens one poll in a dialog over whatever is on screen, the way the inbox leads to it. */
+  /** Opens one poll's detail on a screen of its own, the way the inbox leads to it. */
   readonly openPoll: (pollId: PollId) => void;
 }
 
@@ -118,11 +116,11 @@ export function PollsProvider({ children }: { children: ReactNode }) {
   }, [polls, votersState]);
 
   const now = usePollClock(polls);
-  const [openId, setOpenId] = useState<PollId | null>(null);
-  const openPoll = useCallback((pollId: PollId) => setOpenId(pollId), []);
-  const opened = openId !== null ? (polls.find((poll) => poll.id === openId) ?? null) : null;
-  // A poll deleted while open just closes.
-  if (openId !== null && opened === null && pollsState.status === 'ready') setOpenId(null);
+  const openScreen = useOpenScreen();
+  const openPoll = useCallback(
+    (pollId: PollId) => openScreen(`/board/polls/${pollId}`),
+    [openScreen],
+  );
 
   const loaded = pollsState.status === 'ready' && playersReady && votersState.status === 'ready';
   const value = useMemo<PollsValue>(
@@ -130,12 +128,7 @@ export function PollsProvider({ children }: { children: ReactNode }) {
     [polls, myBallots, loaded, now, openPoll],
   );
 
-  return (
-    <PollsContext.Provider value={value}>
-      {children}
-      {opened !== null && <PollDialog poll={opened} onClose={() => setOpenId(null)} />}
-    </PollsContext.Provider>
-  );
+  return <PollsContext.Provider value={value}>{children}</PollsContext.Provider>;
 }
 
 export function usePolls(): PollsValue {

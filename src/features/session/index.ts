@@ -15,3 +15,5 @@ export { useIsOwner } from './useIsOwner';
 export { useMyPlayer } from './useMyPlayer';
 export { type ShellContext, useShell } from './shellContext';
 export { useTabNavigate } from './useTabNavigate';
+export { useOpenScreen } from './useOpenScreen';
+export { useRoutePlayer } from './useRoutePlayer';

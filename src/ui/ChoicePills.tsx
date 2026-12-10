@@ -13,17 +13,21 @@ export interface ChoiceOption<Id extends string> {
  * Choosing one or a few from a short list, such as a pair partner or a punishment's targets
  * (spec 7, 8): every option is a pill in a wrapping row, the look of the rules' section shortcuts.
  * With `max` 1 a tap moves the choice; above it, a tap adds or drops one, and once `max` are chosen
- * the others rest until one is dropped. A counter beside the label shows how many are chosen.
+ * the others rest until one is dropped. A counter beside the label shows how many are chosen. With
+ * `ariaLabel` instead of `label` the row stands alone, such as a switch between two directions.
  */
 export function ChoicePills<Id extends string>({
   label,
+  ariaLabel,
   hint,
   options,
   selected,
   max,
   onChange,
 }: {
-  label: string;
+  label?: string;
+  /** The group's accessible name when no visible `label` heads it. */
+  ariaLabel?: string;
   /** A line under the pills, such as why some are struck through. */
   hint?: string;
   options: readonly ChoiceOption<Id>[];
@@ -42,17 +46,24 @@ export function ChoicePills<Id extends string>({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <span id={labelId} className="text-sm font-medium text-content-muted">
-          {label}
-        </span>
-        {max > 1 && (
-          <span className="shrink-0 text-sm tabular-nums text-content-muted">
-            {selected.length}/{max}
+      {label !== undefined && (
+        <div className="flex items-baseline justify-between gap-3">
+          <span id={labelId} className="text-sm font-medium text-content-muted">
+            {label}
           </span>
-        )}
-      </div>
-      <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2">
+          {max > 1 && (
+            <span className="shrink-0 text-sm tabular-nums text-content-muted">
+              {selected.length}/{max}
+            </span>
+          )}
+        </div>
+      )}
+      <div
+        role="group"
+        aria-labelledby={label !== undefined ? labelId : undefined}
+        aria-label={label === undefined ? ariaLabel : undefined}
+        className="flex flex-wrap gap-2"
+      >
         {options.map((option) => {
           const chosen = selected.includes(option.id);
           const resting = !chosen && (option.blocked === true || full);

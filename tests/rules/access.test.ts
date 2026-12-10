@@ -206,6 +206,33 @@ describe('coin ledger', () => {
     await assertFails(setDoc(doc(authed('alice'), path('players/p1/ledger/e1')), entry));
   });
 
+  it('lets only an organizer mark an adjustment undone, never a player on any history', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), path('players/p1/ledger/e1')), entry);
+      await setDoc(doc(ctx.firestore(), path('players/p2/ledger/e1')), entry);
+    });
+    // Their own history and someone else's alike: no undo mark, no undo entry.
+    await assertFails(
+      updateDoc(doc(authed('alice'), path('players/p1/ledger/e1')), { revertedBy: 'e2' }),
+    );
+    await assertFails(
+      updateDoc(doc(authed('alice'), path('players/p2/ledger/e1')), { revertedBy: 'e2' }),
+    );
+    await assertFails(
+      setDoc(doc(authed('alice'), path('players/p2/ledger/e2')), { ...entry, revertsId: 'e1' }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(authed('admin'), path('players/p1/ledger/e1')), { revertedBy: 'e2' }),
+    );
+    await assertSucceeds(
+      setDoc(doc(authed('admin'), path('players/p1/ledger/e2')), {
+        ...entry,
+        delta: -10,
+        revertsId: 'e1',
+      }),
+    );
+  });
+
   it('opens every ledger to members while public profiles are on, even without a character', async () => {
     await env.withSecurityRulesDisabled((ctx) =>
       updateDoc(doc(ctx.firestore(), `turnuses/${T}`), { publicProfiles: true }),

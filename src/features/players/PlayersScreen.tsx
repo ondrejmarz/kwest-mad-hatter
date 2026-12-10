@@ -16,14 +16,14 @@ import {
   useMyPlayer,
   usePurchases,
   useReservationCounts,
+  useOpenScreen,
   useSession,
   useTurnus,
 } from '../session';
 
-import { CreatePlayerDialog } from './components/CreatePlayerDialog';
 import { PendingPlayersSection } from './components/PendingPlayersSection';
-import { PlayerDetailDialog } from './components/PlayerDetailDialog';
-import { PlayerEditDialog } from './components/PlayerEditDialog';
+import { PlayerActionsSheet } from './components/PlayerActionsSheet';
+import { PlayerChips } from './components/PlayerChips';
 import type { FactFilter } from './components/PlayerFactCards';
 import { selectPlayerFacts } from './components/PlayerFacts';
 import { PlayerRow } from './components/PlayerRow';
@@ -47,8 +47,9 @@ function playerComparator(sort: PlayerSort): (a: Player, b: Player) => number {
 }
 
 /**
- * The players (spec 9.1): the own card first, then the sorted roster, the characters waiting for
- * approval, and adding, claiming and editing a character.
+ * The players (spec 9.1): the own card first, then the sorted roster and the characters waiting for
+ * approval. A tap on a card offers what the viewer may do with that character, each on a screen of
+ * its own; "+" adds a character.
  */
 export function PlayersScreen() {
   const { t } = useTranslation();
@@ -62,9 +63,8 @@ export function PlayersScreen() {
 
   const [sort, setSort] = usePersistentState<PlayerSort>('kwest.players.sort', 'nameAsc');
   const [factFilter, setFactFilter] = usePersistentState<FactFilter>('kwest.players.facts', 'all');
-  const [createOpen, setCreateOpen] = useState(false);
-  const [selected, setSelected] = useState<Player | null>(null);
-  const [editing, setEditing] = useState<Player | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const openScreen = useOpenScreen();
 
   if (turnus === null) return null;
   const turnusId = turnus.id;
@@ -92,6 +92,10 @@ export function PlayersScreen() {
   // Who holds a reservation for tomorrow — a public existence flag, no task revealed (spec 7).
   const reservedPlayers =
     countsState.status === 'ready' && countsState.data ? countsState.data.players : {};
+  const publicProfiles =
+    turnusState.status === 'ready' && turnusState.data ? turnusState.data.publicProfiles : false;
+  // The live doc, so the sheet follows a change made meanwhile.
+  const selected = players.find((player) => player.id === selectedId) ?? null;
   const approved = players.filter((player) => player.status === 'approved');
   const pending = players
     .filter((player) => player.status === 'pending')
@@ -127,7 +131,7 @@ export function PlayersScreen() {
           variant="secondary"
           size="icon"
           aria-label={t('players.addPlayer')}
-          onClick={() => setCreateOpen(true)}
+          onClick={() => openScreen('/players/new')}
         >
           <Icon name="plus" className="h-5 w-5" />
         </Button>
@@ -144,12 +148,10 @@ export function PlayersScreen() {
               <PlayerRow
                 player={myPlayer}
                 mine
-                isAdmin={isAdmin}
                 hasReservation={reservedPlayers[myPlayer.id] === true}
                 factFilter={factFilter}
                 {...selectPlayerFacts(purchases, myPlayer.id, currentDay)}
-                onOpen={() => setSelected(myPlayer)}
-                onEdit={() => setEditing(myPlayer)}
+                onOpen={setSelectedId}
               />
             </div>
           )}
@@ -158,12 +160,10 @@ export function PlayersScreen() {
               key={player.id}
               player={player}
               mine={false}
-              isAdmin={isAdmin}
               hasReservation={reservedPlayers[player.id] === true}
               factFilter={factFilter}
               {...selectPlayerFacts(purchases, player.id, currentDay)}
-              onOpen={() => setSelected(player)}
-              onEdit={() => setEditing(player)}
+              onOpen={setSelectedId}
             />
           ))}
         </CardGrid>
@@ -171,25 +171,21 @@ export function PlayersScreen() {
 
       <PendingPlayersSection pending={pending} isAdmin={isAdmin} turnusId={turnusId} />
 
-      <CreatePlayerDialog
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        turnusId={turnusId}
-      />
       {selected !== null && (
-        <PlayerDetailDialog
+        <PlayerActionsSheet
           player={selected}
-          onClose={() => setSelected(null)}
-          turnusId={turnusId}
-          hasReservation={reservedPlayers[selected.id] === true}
-        />
-      )}
-      {editing !== null && (
-        // The live doc, so the dialog follows what it changes (devices released, a rename).
-        <PlayerEditDialog
-          player={players.find((player) => player.id === editing.id) ?? editing}
-          onClose={() => setEditing(null)}
-          turnusId={turnusId}
+          chips={
+            <PlayerChips
+              player={selected}
+              mine={selected.id === myPlayer?.id}
+              {...selectPlayerFacts(purchases, selected.id, currentDay)}
+              hasReservation={reservedPlayers[selected.id] === true}
+            />
+          }
+          mine={selected.id === myPlayer?.id}
+          isAdmin={isAdmin}
+          publicProfiles={publicProfiles}
+          onClose={() => setSelectedId(null)}
         />
       )}
     </section>

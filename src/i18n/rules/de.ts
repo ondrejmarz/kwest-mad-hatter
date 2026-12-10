@@ -74,7 +74,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Umfragen',
         blocks: [
-          'Umfragen stehen auf der Pinnwand unter Aktuelle Runde. Abgestimmt wird in den Details der Umfrage (die Schaltfläche „Details“), wo du auch die Ergebnisse findest. Solange die Umfrage läuft, kannst du deine Stimme ändern.',
+          'Umfragen stehen auf der Pinnwand unter Aktuelle Runde. Abgestimmt wird in den Details der Umfrage (tippe auf die Umfrage und wähle „Details anzeigen“), wo du auch die Ergebnisse findest. Solange die Umfrage läuft, kannst du deine Stimme ändern.',
           'Es stimmt die Figur ab, nicht das Gerät. Der Organisator legt fest, ob man eine oder mehrere Antworten wählt, ob die Umfrage anonym ist und ob die Abstimmung ein Ende hat.',
           'Die Ergebnisse siehst du, sobald du selbst abgestimmt hast oder die Umfrage vorbei ist. Der Organisator sieht sie die ganze Zeit, in einer anonymen Umfrage weiß aber auch er nicht, wer wie gestimmt hat.',
           'Umfragen bewegen keine Münzen, und abstimmen kannst du auch in einer gesperrten Runde. Beendete Umfragen findest du unter dem Link Frühere Umfragen.',
@@ -266,7 +266,7 @@ export const rulesDe: RulesContent = {
             'ein anderes Paar annimmt,',
             'in der laufenden Runde zu einer anderen Aufgabe wechselt.',
           ],
-          'Im Dialog der Aufgabe warnt dich die App vorher, das Annehmen einer anderen Einladung storniert das Paar aber ohne Warnung. „Wartet auf dich“ sagt deinem Partner dann, warum er keine Aufgabe oder Reservierung hat.',
+          'Bevor du es bestätigst, warnt dich die App, das Annehmen einer anderen Einladung storniert das Paar aber ohne Warnung. „Wartet auf dich“ sagt deinem Partner dann, warum er keine Aufgabe oder Reservierung hat.',
           'Ein Paar für die laufende Runde brichst du auf deiner Karte im Profil mit „Für beide abbrechen“ ab, außer der Organisator hat das Tauschen von Aufgaben ausgeschaltet. Für Gruppenaufgaben gilt nichts davon: Geht einer, behalten die anderen die Aufgabe.',
         ],
       },
@@ -440,6 +440,13 @@ export const rulesDe: RulesContent = {
     adjustments: {
       summary:
         'Der Organisator kann Münzen von Hand hinzufügen oder abziehen. Den Grund siehst du immer im Verlauf.',
+      detail: {
+        title: 'Anpassungen der Münzen',
+        blocks: [
+          'Der Organisator kann einem Spieler Münzen geben oder abziehen, oder mehreren Spielern auf einmal denselben Betrag. Jede Anpassung steht mit ihrem Grund im Verlauf.',
+          'Vertut sich der Organisator, macht er die Anpassung rückgängig. Gelöscht wird nichts: Die ursprüngliche bleibt im Verlauf, markiert mit „Rückgängig gemacht“, und eine neue mit dem umgekehrten Betrag kommt dazu. Hast du die Münzen inzwischen ausgegeben und ist ein negativer Stand nicht erlaubt, wird dir nur so viel zurückgenommen, wie du hast.',
+        ],
+      },
     },
     negativeBalance: {
       summary: 'Ob ein Stand unter null fallen kann, entscheidet der Organisator.',

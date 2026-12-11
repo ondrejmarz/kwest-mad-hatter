@@ -23,8 +23,23 @@ import { RouteError } from './ErrorBoundary';
 import { RequireTurnus } from './guards/RequireTurnus';
 import { GameProviders } from './providers/GameProviders';
 
-// The app owner's page is for one person; everyone else never loads it.
+// The app owner's pages are for one person; everyone else never loads them.
 const OwnerScreen = lazyWithRetry(async () => (await import('../features/owner')).OwnerScreen);
+const NewGroupScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).NewGroupScreen,
+);
+const FinishGroupScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).FinishGroupScreen,
+);
+const LibraryListScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).LibraryListScreen,
+);
+const LibraryItemEditScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).LibraryItemEditScreen,
+);
+const LibraryImportScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).LibraryImportScreen,
+);
 // The organizer's screens come with the admin chunk, which players never load.
 const PlayerCoinsScreen = lazyWithRetry(
   async () => (await import('../features/admin')).PlayerCoinsScreen,
@@ -48,6 +63,12 @@ const OrganizersScreen = lazyWithRetry(
 const InviteScreen = lazyWithRetry(async () => (await import('../features/admin')).InviteScreen);
 const GroupCodeScreen = lazyWithRetry(
   async () => (await import('../features/admin')).GroupCodeScreen,
+);
+const AddFromLibraryScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).AddFromLibraryScreen,
+);
+const LibraryUpdatesScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).LibraryUpdatesScreen,
 );
 
 /** A lazily loaded screen, with a spinner while its chunk arrives. */
@@ -94,6 +115,58 @@ export const router = createBrowserRouter([
           </Lazy>
         ),
       },
+      // Founding a group and the library (spec 4), each a page of its own.
+      {
+        path: 'new',
+        element: (
+          <Lazy>
+            <NewGroupScreen />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'finish/:slug',
+        element: (
+          <Lazy>
+            <FinishGroupScreen />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'library/import',
+        element: (
+          <Lazy>
+            <LibraryImportScreen />
+          </Lazy>
+        ),
+      },
+      ...(['tasks', 'rewards'] as const).flatMap((kind) => [
+        {
+          path: `library/${kind}`,
+          element: (
+            <Lazy>
+              <LibraryListScreen kind={kind} />
+            </Lazy>
+          ),
+        },
+        {
+          path: `library/${kind}/new`,
+          element: (
+            <Lazy>
+              <LibraryItemEditScreen kind={kind} />
+            </Lazy>
+          ),
+        },
+        {
+          path: `library/${kind}/:itemId`,
+          element: (
+            <Lazy>
+              <LibraryItemEditScreen key={kind} kind={kind} />
+            </Lazy>
+          ),
+        },
+      ]),
+      { path: '*', element: <Navigate to="/owner" replace /> },
     ],
   },
   {
@@ -118,12 +191,28 @@ export const router = createBrowserRouter([
               // else back to the list.
               { path: 'tasks', element: <TasksScreen /> },
               { path: 'tasks/new', element: <TaskEditScreen /> },
+              {
+                path: 'tasks/library',
+                element: (
+                  <Lazy>
+                    <AddFromLibraryScreen kind="tasks" />
+                  </Lazy>
+                ),
+              },
               { path: 'tasks/:taskId/edit', element: <TaskEditScreen /> },
               { path: 'tasks/:taskId/take', element: <TaskTakeScreen /> },
               { path: 'tasks/:taskId/reserve', element: <TaskReserveScreen /> },
               { path: 'tasks/:taskId/cancel', element: <TaskCancelScreen /> },
               { path: 'rewards', element: <RewardsScreen /> },
               { path: 'rewards/new', element: <RewardEditScreen /> },
+              {
+                path: 'rewards/library',
+                element: (
+                  <Lazy>
+                    <AddFromLibraryScreen kind="rewards" />
+                  </Lazy>
+                ),
+              },
               { path: 'rewards/:rewardId/edit', element: <RewardEditScreen /> },
               { path: 'rewards/:rewardId/bid', element: <RewardBidScreen /> },
               { path: 'players', element: <PlayersScreen /> },
@@ -162,6 +251,14 @@ export const router = createBrowserRouter([
                 element: (
                   <Lazy>
                     <ImportScreen />
+                  </Lazy>
+                ),
+              },
+              {
+                path: 'profile/library-updates',
+                element: (
+                  <Lazy>
+                    <LibraryUpdatesScreen />
                   </Lazy>
                 ),
               },

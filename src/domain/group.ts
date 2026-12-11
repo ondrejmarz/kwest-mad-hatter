@@ -30,6 +30,21 @@ export const DEFAULT_GROUP_SETTINGS: GroupSettings = {
   allowTaskSwitch: true,
 };
 
+/**
+ * Just the settings out of anything that carries them, such as another group's document a new
+ * group copies (spec 4).
+ */
+export const groupSettingsOf = (source: GroupSettings): GroupSettings => ({
+  startingCoins: source.startingCoins,
+  failPenalty: source.failPenalty,
+  noPickPenalty: source.noPickPenalty,
+  allowNegativeBalance: source.allowNegativeBalance,
+  maxActiveRewardsPerPlayer: source.maxActiveRewardsPerPlayer,
+  maxActivePunishesPerPlayer: source.maxActivePunishesPerPlayer,
+  publicProfiles: source.publicProfiles,
+  allowTaskSwitch: source.allowTaskSwitch,
+});
+
 export const MAX_GROUP_NAME_LENGTH = 80;
 export const MAX_SLUG_LENGTH = 40;
 export const MIN_GROUP_CODE_LENGTH = 4;
@@ -113,6 +128,17 @@ export function validateGroupDraft(
   return ok({ name, slug, playerCode: playerCode.value, settings: settings.value });
 }
 
+/**
+ * What a group being founded is still to receive (spec 4): the library items picked for it, or the
+ * group it copies. It lives on the group doc until everything is in, so founding that broke off
+ * halfway can be finished from any device; nobody can join the group meanwhile.
+ */
+export interface GroupSetup {
+  readonly copyFrom: string | null;
+  readonly taskIds: readonly string[];
+  readonly rewardIds: readonly string[];
+}
+
 /** The group document a new group starts as: hidden, first round, open to nothing yet. */
 export interface NewGroup extends GroupSettings {
   readonly name: string;
@@ -123,18 +149,20 @@ export interface NewGroup extends GroupSettings {
   readonly memberEpoch: 0;
   readonly nextDayCategories: readonly string[];
   readonly currentDayCategories: readonly string[];
+  readonly setup: GroupSetup;
 }
 
-export function newGroup(draft: GroupDraft): NewGroup {
+export function newGroup(draft: GroupDraft, setup: GroupSetup): NewGroup {
   return {
     name: draft.name,
     slug: draft.slug,
-    ...draft.settings,
+    ...groupSettingsOf(draft.settings),
     archived: true,
     currentDay: 1,
     dayLocked: false,
     memberEpoch: 0,
     nextDayCategories: [],
     currentDayCategories: [],
+    setup,
   };
 }

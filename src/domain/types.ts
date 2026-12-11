@@ -47,7 +47,22 @@ export interface Player {
   readonly activeTask: ActiveTask | null;
 }
 
-export interface Task {
+/** Where a group's task or reward came from: copied from the library, or made in the group. */
+export type ItemOrigin = 'library' | 'group';
+
+/**
+ * A group item's tie to the library (spec 4): a copy remembers which library item it came from and
+ * at which version, so a newer one can be offered; `modified` says the group has edited the copy
+ * since, so taking an update would overwrite that. A group's own item has no source.
+ */
+export interface ItemSource {
+  readonly origin: ItemOrigin;
+  readonly sourceId: string | null;
+  readonly sourceVersion: number | null;
+  readonly modified: boolean;
+}
+
+export interface Task extends ItemSource {
   readonly id: TaskId;
   readonly name: LocalizedText;
   readonly description: LocalizedText;
@@ -61,7 +76,7 @@ export interface Task {
   readonly active: boolean;
 }
 
-export interface Reward {
+export interface Reward extends ItemSource {
   readonly id: RewardId;
   readonly name: LocalizedText;
   readonly description: LocalizedText;

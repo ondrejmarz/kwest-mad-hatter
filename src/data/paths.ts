@@ -9,9 +9,12 @@ import { collection, doc, type Firestore } from 'firebase/firestore';
  * (or admins), never by ordinary clients.
  */
 
-// Global catalog templates, copied into a turnus on import.
-export const catalogTasksCol = (db: Firestore) => collection(db, 'catalogTasks');
-export const catalogRewardsCol = (db: Firestore) => collection(db, 'catalogRewards');
+// The library (spec 4): the app owner's tasks and rewards, which a group copies, never links to.
+// The collections keep the names of the old global catalog they grew out of.
+export const libraryTasksCol = (db: Firestore) => collection(db, 'catalogTasks');
+export const libraryTaskDoc = (db: Firestore, id: string) => doc(db, 'catalogTasks', id);
+export const libraryRewardsCol = (db: Firestore) => collection(db, 'catalogRewards');
+export const libraryRewardDoc = (db: Firestore, id: string) => doc(db, 'catalogRewards', id);
 
 // Turnus root + code/membership docs used by rules.
 export const turnusesCol = (db: Firestore) => collection(db, 'turnuses');

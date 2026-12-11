@@ -61,6 +61,7 @@ const newGroup = (overrides: Record<string, unknown> = {}): Record<string, unkno
   allowTaskSwitch: true,
   nextDayCategories: [],
   currentDayCategories: [],
+  setup: { copyFrom: null, taskIds: [], rewardIds: [] },
   ...overrides,
 });
 
@@ -159,13 +160,12 @@ describe('the app owner', () => {
     await assertFails(setDoc(doc(authed('boss'), 'owners/boss'), { since: 1 }));
   });
 
-  it('founds a group with its code and first invite in one commit, and nobody else does', async () => {
+  it('founds a group with its code in one commit, and nobody else does', async () => {
     const found = (uid: string) => {
       const db = authed(uid);
       const batch = writeBatch(db);
       batch.set(doc(db, 'turnuses/letni-tabor'), newGroup());
       batch.set(doc(db, 'turnuses/letni-tabor/private/config'), { playerCode: 'LETO26' });
-      batch.set(doc(db, `turnuses/letni-tabor/organizerInvites/${INVITE}`), inviteData(uid));
       return batch.commit();
     };
     await assertFails(found('admin'));
@@ -186,6 +186,17 @@ describe('the app owner', () => {
     await assertFails(found('letni-tabor', newGroup({ startingCoins: -10 })));
     await assertFails(found('letni-tabor', newGroup({ nextDayCategories: ['c'] })));
     await assertFails(found('letni-tabor', newGroup({ adminCode: 'X' })));
+    // It always carries its plan (spec 4), never one that copies the group itself.
+    await assertFails(found('letni-tabor', newGroup({ setup: null })));
+    await assertFails(
+      found(
+        'letni-tabor',
+        newGroup({ setup: { copyFrom: 'letni-tabor', taskIds: [], rewardIds: [] } }),
+      ),
+    );
+    await assertFails(
+      found('letni-tabor', newGroup({ setup: { copyFrom: null, taskIds: [], extra: 1 } })),
+    );
     const { publicProfiles: _dropped, ...missing } = newGroup();
     await assertFails(found('letni-tabor', missing));
     await assertFails(found('Letni_Tabor', newGroup({ slug: 'Letni_Tabor' })));
@@ -366,9 +377,11 @@ describe('the owner reads nothing secret', () => {
     await assertFails(getDoc(doc(owner, path('roles/alice'))));
   });
 
-  it('nor the rest of the game, which is for members', async () => {
+  it('nor the rest of the game, which is for members, but the tasks and rewards to copy', async () => {
     const owner = authed('boss');
-    await assertFails(getDocs(collection(owner, path('tasks'))));
+    // A new group may copy this one's catalog (spec 4).
+    await assertSucceeds(getDocs(collection(owner, path('tasks'))));
+    await assertSucceeds(getDocs(collection(owner, path('rewards'))));
     await assertFails(getDocs(collection(owner, path('taskClaims'))));
     await assertFails(getDocs(collection(owner, path('polls'))));
     await assertFails(getDocs(collection(owner, path('purchases'))));

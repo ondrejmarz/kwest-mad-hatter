@@ -51,3 +51,21 @@ export function formatPlayersDative(locale: Locale, count: number): string {
       return `${count} ${count === 1 ? 'Spieler' : 'Spielern'}`;
   }
 }
+
+const ITEM_WORDS: Record<Locale, Record<'tasks' | 'rewards', readonly [string, string, string]>> = {
+  // one, a few (cs 2 to 4), many
+  cs: { tasks: ['úkol', 'úkoly', 'úkolů'], rewards: ['odměna', 'odměny', 'odměn'] },
+  en: { tasks: ['task', 'tasks', 'tasks'], rewards: ['reward', 'rewards', 'rewards'] },
+  de: {
+    tasks: ['Aufgabe', 'Aufgaben', 'Aufgaben'],
+    rewards: ['Belohnung', 'Belohnungen', 'Belohnungen'],
+  },
+};
+
+/** A number of tasks or rewards with the right plural: cs "1 úkol", "3 úkoly", "84 úkolů". */
+export function formatItems(locale: Locale, count: number, kind: 'tasks' | 'rewards'): string {
+  const [one, few, many] = ITEM_WORDS[locale][kind];
+  const n = Math.abs(count);
+  const word = n === 1 ? one : locale === 'cs' && n >= 2 && n <= 4 ? few : many;
+  return `${count} ${word}`;
+}

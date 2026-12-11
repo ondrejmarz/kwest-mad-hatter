@@ -26,6 +26,12 @@ service cloud.firestore {
     // a members doc from an earlier one no longer counts: every device has to enter the new code.
     // Docs from before generations existed carry none, which reads as generation 0.
     function memberEpoch(t) { return get(turnusRef(t)).data.get('memberEpoch', 0); }
+
+    // A group is being founded while its plan is on its doc (spec 4): the owner is still filling it,
+    // and nobody joins it yet. Read after the write, so a commit that changes the plan is judged by
+    // what it leaves.
+    function founding(t) { return getAfter(turnusRef(t)).data.get('setup', null) != null; }
+
     function isMember(t) {
       return signedIn() && exists(memberRef(t))
         && get(memberRef(t)).data.get('epoch', 0) == memberEpoch(t);
@@ -59,6 +65,7 @@ service cloud.firestore {
     // player; the admin code, or an invite used up in the same commit, makes an organizer.
     function joinsWithCode(t) {
       return exists(joinAttemptRef(t))
+        && !founding(t)
         && request.resource.data.get('epoch', 0) == memberEpoch(t)
         && ((request.resource.data.role == 'player' && joinCode(t) == codes(t).playerCode)
           || (request.resource.data.role == 'admin'
@@ -95,15 +102,25 @@ service cloud.firestore {
 
     // A group the owner founds (spec 2): its id is its slug, it starts hidden (`archived`) at the
     // first round with no membership generation moved on yet, and carries the settings an organizer
-    // later tunes.
+    // later tunes, and the plan of what it is still to receive (spec 4): the library items picked
+    // for it, or the group it copies.
     function validGroupName(name) { return name is string && name.size() > 0 && name.size() <= 80; }
+    function validSetup(t, setup) {
+      return setup is map
+        && setup.keys().hasOnly(['copyFrom', 'taskIds', 'rewardIds'])
+        && setup.keys().hasAll(['copyFrom', 'taskIds', 'rewardIds'])
+        && setup.taskIds is list
+        && setup.rewardIds is list
+        && (setup.copyFrom == null || (setup.copyFrom is string && setup.copyFrom != t));
+    }
     function validNewTurnus(t) {
       let d = request.resource.data;
       let fields = ['name', 'slug', 'archived', 'currentDay', 'dayLocked', 'memberEpoch',
         'startingCoins', 'failPenalty', 'noPickPenalty', 'allowNegativeBalance',
         'maxActiveRewardsPerPlayer', 'maxActivePunishesPerPlayer', 'publicProfiles',
-        'allowTaskSwitch', 'nextDayCategories', 'currentDayCategories'];
+        'allowTaskSwitch', 'nextDayCategories', 'currentDayCategories', 'setup'];
       return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && validSetup(t, d.setup)
         && validGroupName(d.name)
         && d.slug == t && t.size() <= 40 && t.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
         && d.archived == true
@@ -362,9 +379,25 @@ service cloud.firestore {
             && b.playerId == myPlayerId(t)));
     }
 
-    // Global catalog templates — read-only for clients; copied into a turnus by admins.
-    match /catalogTasks/{id} { allow read: if signedIn(); allow write: if false; }
-    match /catalogRewards/{id} { allow read: if signedIn(); allow write: if false; }
+    // The library (spec 4): the app owner keeps it, anyone signed in reads it, and a group copies
+    // from it. Every save moves the version on by one and stamps the time, which is how a group can
+    // tell a newer one is out. An item is switched off, never deleted.
+    function validLibrarySave() {
+      let d = request.resource.data;
+      return d.version is int
+        && d.version == (resource == null ? 1 : resource.data.get('version', 1) + 1)
+        && d.updatedAt == request.time;
+    }
+    match /catalogTasks/{id} {
+      allow read: if signedIn();
+      allow create, update: if isOwner() && validLibrarySave();
+      allow delete: if false;
+    }
+    match /catalogRewards/{id} {
+      allow read: if signedIn();
+      allow create, update: if isOwner() && validLibrarySave();
+      allow delete: if false;
+    }
 
     // The app owner role (spec 2), granted by hand in the console, never by a client. Each owner
     // reads only their own, to learn that they are one.
@@ -378,13 +411,21 @@ service cloud.firestore {
       allow read: if signedIn();
       // Only the app owner founds a group (spec 2), hidden until they open it.
       allow create: if isOwner() && validNewTurnus(t);
-      // Organizers run the game; the owner only opens, archives or renames a group.
-      allow update: if isAdmin(t)
+      // Organizers run the game but never touch the founding plan; the owner only opens, archives or
+      // renames a group, and clears its plan once it is filled (spec 4), never sets one again. A
+      // group is opened only once it is founded.
+      allow update: if (isAdmin(t)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['setup']))
         || (isOwner()
-          && onlyChanged(['archived', 'name'])
+          && onlyChanged(['archived', 'name', 'setup'])
           && request.resource.data.archived is bool
-          && validGroupName(request.resource.data.name));
-      allow delete: if false;
+          && validGroupName(request.resource.data.name)
+          && (request.resource.data.get('setup', null) == null
+            || request.resource.data.setup == resource.data.get('setup', null))
+          && (request.resource.data.archived == true
+            || request.resource.data.get('setup', null) == null));
+      // A group whose founding never finished may be thrown away: nobody can be in it yet.
+      allow delete: if isOwner() && resource.data.get('setup', null) != null;
 
       // Codes: no client ever reads them; rules read via get(). An admin may set them, and the owner
       // too: the player code of a group they found, or switching the admin code off.
@@ -545,8 +586,17 @@ service cloud.firestore {
         }
       }
 
-      match /tasks/{id} { allow read: if isMember(t); allow write: if isAdmin(t); }
-      match /rewards/{id} { allow read: if isMember(t); allow write: if isAdmin(t); }
+      // The group's tasks and rewards: its members read them, its organizers write them. The app
+      // owner reads them too, to copy a group into a new one (spec 4), and writes them only into a
+      // group being founded.
+      match /tasks/{id} {
+        allow read: if isMember(t) || isOwner();
+        allow write: if isAdmin(t) || (isOwner() && founding(t));
+      }
+      match /rewards/{id} {
+        allow read: if isMember(t) || isOwner();
+        allow write: if isAdmin(t) || (isOwner() && founding(t));
+      }
 
       // Reservations are secret: readable only by the initiator, the invited players and admins.
       // A locked day freezes them (players can't reserve, answer or cancel until evaluation);

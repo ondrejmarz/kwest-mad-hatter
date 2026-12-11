@@ -21,7 +21,8 @@ import { useTaskWorld } from './useTaskWorld';
 
 /**
  * Task catalog (spec 9.2): category filter, sort, availability toggles. A tap on a task offers what
- * can be done with it, each on a screen of its own; an organizer adds one with "+". Players see only
+ * can be done with it, each on a screen of its own; an organizer adds one with "+" or copies some in
+ * from the library (spec 4). Players see only
  * active tasks; an admin also sees the inactive ones, greyed out at the end, so a deactivated task
  * can be reopened and switched back on.
  */
@@ -130,7 +131,12 @@ export function TasksScreen() {
         availTomorrow={availTomorrow}
         onAvailTomorrowChange={setAvailTomorrow}
         showAvailability={myPlayer !== null}
-        {...(isAdmin ? { onAdd: () => openScreen('/tasks/new') } : {})}
+        {...(isAdmin
+          ? {
+              onAddFromLibrary: () => openScreen('/tasks/library'),
+              onAdd: () => openScreen('/tasks/new'),
+            }
+          : {})}
       />
 
       {filtered.length === 0 ? (

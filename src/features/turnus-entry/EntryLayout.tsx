@@ -38,7 +38,9 @@ export function EntryLayout() {
   const mainRef = useRef<HTMLElement>(null);
   const [leaving, setLeaving] = useState(false);
   const inviteLink = readInviteLink(location.search);
-  const onOwnerPage = location.pathname === OWNER_PATH;
+  // The owner's page and the library and founding pages under it.
+  const onOwnerPage =
+    location.pathname === OWNER_PATH || location.pathname.startsWith(`${OWNER_PATH}/`);
 
   // Joining fades the entry screen out first (fast) and only then persists the group and goes in,
   // so the app's tab bar rises into an empty screen.
@@ -56,10 +58,11 @@ export function EntryLayout() {
 
   const context = useMemo<EntryOutletContext>(() => ({ beginEnter }), [beginEnter]);
 
-  // The rules and the home share the one scrolling `main`; each opens at its top.
+  // The rules and the home share the one scrolling `main`; each opens at its top, and so does each
+  // step of the founding wizard (`?step=`).
   useLayoutEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   // Still booting, or resolving the remembered turnus's role — hold on a spinner rather than flash
   // the picker before redirecting a returning member in.

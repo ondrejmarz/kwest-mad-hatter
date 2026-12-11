@@ -38,6 +38,8 @@ export type IconName =
   | 'calendar'
   | 'calendarOff'
   | 'gavel'
+  | 'library'
+  | 'refresh'
   | 'close';
 
 // Line icons on a 24px grid, drawn with the current text colour (Lucide shapes, ISC licence).
@@ -277,6 +279,20 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="m8 8 6-6" />
       <path d="m9 7 8 8" />
       <path d="m21 11-8-8" />
+    </>
+  ),
+  library: (
+    <>
+      <path d="M12 7v14" />
+      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+    </>
+  ),
+  refresh: (
+    <>
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
     </>
   ),
   close: (

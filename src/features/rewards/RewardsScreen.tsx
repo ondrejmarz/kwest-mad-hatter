@@ -47,7 +47,7 @@ function rewardComparator(sort: RewardSort, locale: Locale): (a: Reward, b: Rewa
 /**
  * Reward catalog (spec 9.3): sort, filter by form. A tap on a reward offers what can be done with it
  * (a bid in the hidden auction, an organizer's edit), each on a screen of its own; an organizer adds
- * one with "+".
+ * one with "+" or copies some in from the library (spec 4).
  * Players see only active rewards; an admin also sees the inactive ones, greyed out at the end, so a
  * deactivated reward can be reopened and switched back on.
  */
@@ -121,6 +121,16 @@ export function RewardsScreen() {
             ))}
           </Select>
         </div>
+        {isAdmin && (
+          <Button
+            variant="secondary"
+            size="icon"
+            aria-label={t('library.addTitle')}
+            onClick={() => openScreen('/rewards/library')}
+          >
+            <Icon name="library" className="h-5 w-5" />
+          </Button>
+        )}
         {isAdmin && (
           <Button
             variant="secondary"

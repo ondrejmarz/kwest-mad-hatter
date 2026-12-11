@@ -6,6 +6,7 @@ import { Spinner } from '../../ui/Spinner';
 import { useIsOwner, useSession } from '../session';
 
 import { GoogleSignInCard } from './GoogleSignInCard';
+import { OwnerLibrarySection } from './library/OwnerLibrarySection';
 import { NotOwnerCard } from './NotOwnerCard';
 import { OwnerGroups } from './OwnerGroups';
 import { useGoogleAccount } from './useGoogleAccount';
@@ -14,7 +15,7 @@ import { useGoogleAccount } from './useGoogleAccount';
  * "Správa aplikace" (spec 2), a page of the entry screen reached by a long press on the app's name
  * (or, for the owner, from the app menu on the entry screen or the profile, which its back arrow
  * returns to). Anyone may land here: without Google it offers the sign-in; signed in but not the
- * owner, the uid to register in the console; the owner gets the groups.
+ * owner, the uid to register in the console; the owner gets the groups and the library (spec 4).
  */
 export function OwnerScreen() {
   const { t } = useTranslation();
@@ -54,6 +55,7 @@ export function OwnerScreen() {
             </p>
           )}
           <OwnerGroups />
+          <OwnerLibrarySection />
         </>
       ) : google === null ? (
         <GoogleSignInCard

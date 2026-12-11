@@ -777,6 +777,10 @@ describe('runRollover', () => {
     coinReward: 150,
     usedByPlayerIds: [],
     active: true,
+    origin: 'group',
+    sourceId: null,
+    sourceVersion: null,
+    modified: false,
   });
   const input = (): RolloverInput => ({
     turnus: {
@@ -813,6 +817,10 @@ describe('runRollover', () => {
     maxTargets: 0,
     exclusivePerDay: false,
     active: true,
+    origin: 'group',
+    sourceId: null,
+    sourceVersion: null,
+    modified: false,
   };
 
   it('settles the day and advances the round', async () => {

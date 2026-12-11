@@ -1,7 +1,9 @@
 import { expectTypeOf, it } from 'vitest';
 import type { z } from 'zod';
 
+import type { GroupSetup } from '../../../domain/group';
 import type { LedgerEntry } from '../../../domain/ledger';
+import type { LibraryReward, LibraryTask, StoredTask } from '../../../domain/library';
 import type { PairNotice } from '../../../domain/pairNotice';
 import type { Ballot, Poll } from '../../../domain/poll';
 import type { RoundResult } from '../../../domain/roundResult';
@@ -15,7 +17,7 @@ import type {
   Task,
   TurnusSettings,
 } from '../../../domain/types';
-import { rewardSchema, taskSchema } from '../catalog';
+import { libraryRewardSchema, libraryTaskSchema, rewardSchema, taskSchema } from '../catalog';
 import { ledgerEntrySchema } from '../ledger';
 import { noticeSchema } from '../notice';
 import { activeTaskSchema, playerSchema } from '../player';
@@ -54,6 +56,22 @@ it('schemas stay compatible with the domain types', () => {
   expectTypeOf<keyof z.infer<typeof rewardBidSchema>>().toEqualTypeOf<keyof RewardBid>();
 
   expectTypeOf<z.infer<typeof taskSchema>>().toExtend<Task>();
+  expectTypeOf<z.infer<typeof taskSchema>>().toExtend<StoredTask>();
+  expectTypeOf<StoredTask>().toExtend<z.infer<typeof taskSchema>>();
+
+  // A library item is the pure one plus when it was last saved.
+  type StoredLibraryTask = Omit<z.infer<typeof libraryTaskSchema>, 'updatedAt'>;
+  expectTypeOf<StoredLibraryTask>().toExtend<LibraryTask>();
+  expectTypeOf<LibraryTask>().toExtend<StoredLibraryTask>();
+  expectTypeOf<keyof StoredLibraryTask>().toEqualTypeOf<keyof LibraryTask>();
+  type StoredLibraryReward = Omit<z.infer<typeof libraryRewardSchema>, 'updatedAt'>;
+  expectTypeOf<StoredLibraryReward>().toExtend<LibraryReward>();
+  expectTypeOf<LibraryReward>().toExtend<StoredLibraryReward>();
+  expectTypeOf<keyof StoredLibraryReward>().toEqualTypeOf<keyof LibraryReward>();
+
+  type StoredSetup = NonNullable<z.infer<typeof turnusSchema>['setup']>;
+  expectTypeOf<StoredSetup>().toExtend<GroupSetup>();
+  expectTypeOf<GroupSetup>().toExtend<StoredSetup>();
   expectTypeOf<z.infer<typeof purchaseSchema>>().toExtend<Purchase>();
   expectTypeOf<z.infer<typeof turnusSchema>>().toExtend<TurnusSettings>();
   expectTypeOf<z.infer<typeof ledgerEntrySchema>>().toExtend<LedgerEntry>();

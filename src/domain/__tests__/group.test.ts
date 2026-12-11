@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_GROUP_SETTINGS,
   type GroupDraft,
+  groupSettingsOf,
   isValidSlug,
   MAX_GROUP_NAME_LENGTH,
   MAX_SLUG_LENGTH,
@@ -140,9 +141,17 @@ describe('validateGroupDraft', () => {
   });
 });
 
+describe('groupSettingsOf', () => {
+  it("takes only the settings out of another group's document", () => {
+    const other = { ...DEFAULT_GROUP_SETTINGS, startingCoins: 7, name: 'Jiná', currentDay: 9 };
+    expect(groupSettingsOf(other)).toEqual({ ...DEFAULT_GROUP_SETTINGS, startingCoins: 7 });
+  });
+});
+
 describe('newGroup', () => {
   it('starts hidden, at the first round, with nothing open and no generation moved on', () => {
-    expect(newGroup(draft())).toEqual({
+    const setup = { copyFrom: null, taskIds: ['task-1'], rewardIds: [] };
+    expect(newGroup(draft(), setup)).toEqual({
       name: 'Letní tábor 2027',
       slug: 'letni-tabor-2027',
       ...DEFAULT_GROUP_SETTINGS,
@@ -152,6 +161,7 @@ describe('newGroup', () => {
       memberEpoch: 0,
       nextDayCategories: [],
       currentDayCategories: [],
+      setup,
     });
   });
 });

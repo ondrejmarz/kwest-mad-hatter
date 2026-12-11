@@ -63,6 +63,10 @@ export const makeTask = (over: Partial<Task> = {}): Task => ({
   coinReward: 150,
   usedByPlayerIds: [],
   active: true,
+  origin: 'group',
+  sourceId: null,
+  sourceVersion: null,
+  modified: false,
   ...over,
 });
 
@@ -77,6 +81,10 @@ export const makeReward = (over: Partial<Reward> = {}): Reward => ({
   maxTargets: 0,
   exclusivePerDay: false,
   active: true,
+  origin: 'group',
+  sourceId: null,
+  sourceVersion: null,
+  modified: false,
   ...over,
 });
 

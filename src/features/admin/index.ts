@@ -9,3 +9,6 @@ export { GroupCodeScreen } from './screens/GroupCodeScreen';
 export { GroupSettingsScreen } from './screens/GroupSettingsScreen';
 export { ImportScreen } from './screens/ImportScreen';
 export { InviteScreen, OrganizersScreen } from './screens/OrganizersScreen';
+// The library in a group (spec 4): adding from it, and taking its updates.
+export { AddFromLibraryScreen } from './library/AddFromLibraryScreen';
+export { LibraryUpdatesScreen } from './library/LibraryUpdatesScreen';

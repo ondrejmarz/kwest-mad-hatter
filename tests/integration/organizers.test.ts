@@ -10,10 +10,11 @@ import {
   disableAdminCode,
   setGroupArchived,
 } from '../../src/data/organizerAdmin';
+import { fillGroup, finishGroup } from '../../src/data/groupSetup';
 import { createGroup } from '../../src/data/transactions/createGroup';
 import { joinTurnus } from '../../src/data/transactions/joinTurnus';
 import { removeOrganizer } from '../../src/data/transactions/removeOrganizer';
-import { DEFAULT_GROUP_SETTINGS, type GroupDraft } from '../../src/domain/group';
+import { DEFAULT_GROUP_SETTINGS, type GroupDraft, type GroupSetup } from '../../src/domain/group';
 import { INVITE_LIFETIME_MS } from '../../src/domain/organizers';
 
 /**
@@ -90,8 +91,10 @@ beforeEach(async () => {
 });
 
 describe('createGroup', () => {
-  it('founds a hidden group with its code and a first invite', async () => {
-    const result = await createGroup(asDb('boss'), 'boss', draft());
+  const EMPTY: GroupSetup = { copyFrom: null, taskIds: [], rewardIds: [] };
+
+  it('founds a hidden group with its code, then a first invite once it is finished', async () => {
+    const result = await createGroup(asDb('boss'), draft(), EMPTY);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.turnusId).toBe('letni-tabor');
@@ -102,34 +105,48 @@ describe('createGroup', () => {
       currentDay: 1,
       memberEpoch: 0,
       startingCoins: DEFAULT_GROUP_SETTINGS.startingCoins,
+      setup: EMPTY,
     });
     expect(await read('turnuses/letni-tabor/private/config')).toEqual({ playerCode: 'LETO26' });
-    const invite = await read(`turnuses/letni-tabor/organizerInvites/${result.value.invite.code}`);
+    expect(await fillGroup(asDb('boss'), 'letni-tabor')).toEqual({
+      ok: true,
+      value: { tasks: 0, rewards: 0 },
+    });
+    const finished = await finishGroup(asDb('boss'), 'boss', 'letni-tabor');
+    if (!finished.ok) throw new Error('not finished');
+    expect((await read('turnuses/letni-tabor'))?.setup).toBeNull();
+    const invite = await read(`turnuses/letni-tabor/organizerInvites/${finished.value.code}`);
     expect(invite?.createdBy).toBe('boss');
   });
 
   it('refuses a slug that is taken, and anyone but the owner', async () => {
-    expect(await createGroup(asDb('boss'), 'boss', draft({ slug: T }))).toEqual({
+    expect(await createGroup(asDb('boss'), draft({ slug: T }), EMPTY)).toEqual({
       ok: false,
       error: { code: 'GROUP_SLUG_TAKEN' },
     });
-    expect((await createGroup(asDb('admin'), 'admin', draft())).ok).toBe(false);
+    expect((await createGroup(asDb('admin'), draft(), EMPTY)).ok).toBe(false);
     expect(await read('turnuses/letni-tabor')).toBeUndefined();
   });
 
   it('refuses a bad draft before touching anything', async () => {
-    expect(await createGroup(asDb('boss'), 'boss', draft({ slug: 'a/b' }))).toEqual({
+    expect(await createGroup(asDb('boss'), draft({ slug: 'a/b' }), EMPTY)).toEqual({
       ok: false,
       error: { code: 'GROUP_SLUG_INVALID' },
     });
   });
 
-  it('lets the new group take its first organizer by the invite, then open', async () => {
-    const result = await createGroup(asDb('boss'), 'boss', draft());
+  it('keeps everyone out until it is finished, then takes its first organizer and opens', async () => {
+    const result = await createGroup(asDb('boss'), draft(), EMPTY);
     if (!result.ok) throw new Error('not created');
-    expect(
-      await joinTurnus(asDb('cyril'), 'letni-tabor', 'cyril', result.value.invite.code),
-    ).toEqual({ ok: true, value: 'admin' });
+    expect((await joinTurnus(asDb('bara'), 'letni-tabor', 'bara', 'leto26')).ok).toBe(false);
+    // Not open while it is being founded.
+    expect((await setGroupArchived(asDb('boss'), 'letni-tabor', false)).ok).toBe(false);
+    const finished = await finishGroup(asDb('boss'), 'boss', 'letni-tabor');
+    if (!finished.ok) throw new Error('not finished');
+    expect(await joinTurnus(asDb('cyril'), 'letni-tabor', 'cyril', finished.value.code)).toEqual({
+      ok: true,
+      value: 'admin',
+    });
     expect(await joinTurnus(asDb('bara'), 'letni-tabor', 'bara', 'leto26')).toEqual({
       ok: true,
       value: 'player',

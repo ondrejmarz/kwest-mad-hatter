@@ -34,6 +34,16 @@ export const turnusSchema = z.object({
   memberEpoch: z.number().int().nonnegative().default(0),
   nextDayCategories: z.array(z.string()).readonly(),
   currentDayCategories: z.array(z.string()).readonly(),
+  // What a group being founded is still to receive (spec 4); null once it is all in, and on every
+  // group from before the founding wizard.
+  setup: z
+    .object({
+      copyFrom: z.string().nullable(),
+      taskIds: z.array(z.string()).readonly(),
+      rewardIds: z.array(z.string()).readonly(),
+    })
+    .nullable()
+    .default(null),
 });
 
 export type Turnus = z.infer<typeof turnusSchema>;

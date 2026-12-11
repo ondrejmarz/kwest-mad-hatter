@@ -223,7 +223,7 @@ Hard rules:
   round can't swap it — no switch, no same-round pair to initiate or accept. Players without a task
   still take one. Enforced by domain (`TASK_SWITCH_DISABLED`, checked last in `canTakeToday` so the
   UI can say "free, but switching is off"; `canJoinPairPick`) and rules (`switchAllowed`). Only the
-  app owner founds a group (below); its form reuses these fields (`SettingsFields`) with the
+  app owner founds a group (below); its wizard reuses these fields (`SettingsFields`) with the
   defaults in `domain/group.DEFAULT_GROUP_SETTINGS`.
 - **Admin self-downgrade (`leaveAdmin`).** An admin can drop back to player (a batch removes
   their `members`+`roles` admin→player), allowed by a dedicated self-downgrade rule.
@@ -233,13 +233,16 @@ Hard rules:
   with Google by linking it to the device's anonymous account (`linkWithPopup`, `data/ownerAuth`),
   so the uid and its memberships stay; a Google account already linked to another device signs in
   as that one instead (`signInWithCredential`) and the page says this device's groups need their
-  codes again. The owner founds groups (`createGroup`, one transaction: the turnus doc under its
-  slug, hidden with `archived: true` and fresh-game values that `validNewTurnus` checks field by
-  field, `private/config` with the `playerCode` and no admin code, and the first organizer invite),
-  opens or archives and renames them (the owner may change only `archived` and `name`), switches a
-  group's admin code off (`disableAdminCode`), and lists, invites and demotes its organizers. The
-  owner does **not** see into groups: members, the roster and invites, never reservations, bids,
-  round results or a ledger that public profiles don't open (a rules test pins it). To play or
+  codes again. The owner founds groups in a wizard (next decision: `createGroup` writes the turnus
+  doc under its slug, hidden with `archived: true`, fresh-game values that `validNewTurnus` checks
+  field by field and the founding plan `setup`, and `private/config` with the `playerCode` and no
+  admin code; `finishGroup` later clears the plan with the first organizer invite), opens or
+  archives and renames them (the owner may change only `archived` and `name`, and clear `setup`),
+  switches a group's admin code off (`disableAdminCode`), and lists, invites and
+  demotes its organizers. The
+  owner does **not** see into groups: members, the roster, the invites and the tasks and rewards (a
+  new group may copy them), never reservations, bids, round results or a ledger that public
+  profiles don't open (a rules test pins it). To play or
   organize, the owner joins like anyone. **Organizers** come from one-time invites,
   `turnuses/{t}/organizerInvites/{code}` (8 characters of `lib/codeAlphabet` from
   `platform/random`, valid 24 h against `request.time`), made by the group's organizers or the
@@ -249,6 +252,42 @@ Hard rules:
   (`domain/organizers.listOrganizers`) and the invites (to list and cancel the unused ones); either
   demotes another organizer, members and roles to player in one batch (`removeOrganizer`,
   `demotesOrganizer`), oneself through `leaveAdmin`.
+- **Library and copies in a group (Knihovna).** The app owner keeps one library of tasks and
+  rewards (`catalogTasks`/`catalogRewards`, read by anyone signed in, written only by `isOwner()`;
+  `validLibrarySave` demands `version` 1 on create and exactly one more on every edit, stamped
+  `updatedAt`; never deleted, switched off with `active`). A group never links to it, it takes a
+  **copy**: a running game must not change under the players when the library does, and every
+  group may edit its own. A copy keeps the library item's id; an item the group makes itself gets
+  an auto id. Every group item carries `origin` (`library` | `group`), `sourceId` and
+  `sourceVersion` (the library item and the version taken; null for the group's own) and
+  `modified` (an organizer's edit or a TSV re-import that changes a copy's content sets it,
+  `domain/library.editMarksModified`); schema defaults read older items as the group's own, so no
+  migration. **Founding** is a wizard on the owner's page (`/owner/new`: Základ, Nastavení, Úkoly,
+  Odměny, Shrnutí; or "Zkopírovat ze skupiny…" instead of the middle three, which takes the
+  settings through `groupSettingsOf` and every task and reward, inactive ones too, keeping their
+  `sourceId`/`sourceVersion`; for that the owner may read any group's tasks and rewards, nothing
+  else). `createGroup` writes the hidden group with its plan `setup` (`copyFrom`, `taskIds`,
+  `rewardIds`), `fillGroup` copies what the plan names and the group lacks in batches of at most
+  500 writes (`data/batches`), `finishGroup` clears `setup` and creates the first organizer invite
+  in one commit. While `setup` is set (`founding(t)` in the rules) nobody joins, only the owner
+  writes the group's items, the group can't be opened, and the owner may delete it
+  (`deleteUnfinishedGroup`). The owner's list marks such a group "Rozpracovaná" and
+  `/owner/finish/:slug` finishes it, copying only what is missing so a founding cut off halfway
+  resumes, or deletes it. Picking is `features/library/LibraryPicker`: "Vše", "Podle kategorií"
+  (task types, reward forms and tags as keys) and "Po jednom" with search and filters all work on
+  one selection (pure `domain/librarySelection.selectLibraryItems`); only active library items are
+  offered and what the group has is greyed out. In a group the organizer has "Přidat z knihovny"
+  (a book icon beside "+" on Úkoly and Odměny, `/tasks/library`, `/rewards/library`) and
+  "Aktualizace z knihovny" with a count in "Organizátor" (`/profile/library-updates`): every copy
+  whose `sourceVersion` is behind the library, field by field (`diffLibraryItem`; an empty diff is
+  no update), taken one by one or all at once. **Taking an update** overwrites the copy's content
+  and manual coins with the library's, sets `sourceVersion` and clears `modified`; whether it is
+  active and who has done it stay the group's. A `modified` copy is offered with the warning that
+  the update overwrites the group's edits, and a task says how many reservations for the next
+  round it carries, which the evaluation then judges by the new version (a player doing it now
+  keeps the `activeTask` snapshot). The library has its own TSV import (matched by the Czech name;
+  a row that changes nothing leaves the version alone) and the group's task and reward forms
+  (`TaskForm`, `RewardForm`).
 - **Rules can't run queries** — a `uid -> playerId` index doc backs "my player" checks.
 - **No audit-event log.** An earlier write-only `turnuses/{t}/events` collection (nothing read
   it, it flooded the DB) was removed entirely — paths, schema, repo, rules match, and the

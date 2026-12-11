@@ -68,7 +68,8 @@ once. The emulator needs none of them.
    matter). The page picks it up by itself. Owners are only ever added here, never by the app.
 4. **Rules:** deploy them with `firebase deploy --only firestore:rules`.
 
-The owner then founds groups and invites their first organizers from "Správa aplikace". Locally,
+The owner then fills the library of tasks and rewards, founds groups from it (or as a copy of
+another group) and invites their first organizers, all from "Správa aplikace". Locally,
 Google sign-in goes through the Auth emulator's own account picker, and the `owners` document is
 added in the Emulator UI (`http://localhost:4000/firestore`).
 

@@ -26,11 +26,13 @@ počítači.
 
 1. Nasaď verzi, kterou chceš testovat, a poznamenej si její číslo (build ho tvoří jako
    `RRRR.MM.DD.HHmm`).
-2. Založ **prázdnou skupinu**, na každý průchod novou, např. s id `test-20260926`. Buď v aplikaci
+2. Založ **novou skupinu**, na každý průchod novou, např. s id `test-20260926`. Buď v aplikaci
    jako správce, nebo ručně v konzoli:
-   - **V aplikaci** projdi na C [Správu aplikace](#správa-aplikace) (S.1 až S.4). Skupina pak nemá
+   - **V aplikaci** projdi na C [Správu aplikace](#správa-aplikace) (S.1 až S.6): testovací katalog
+     nahraješ do knihovny a skupinu založíš průvodcem s výběrem podle kategorií. Skupina pak nemá
      admin kód a C se v kroku 3.1 stane organizátorem pozvánkou.
-   - **V konzoli**:
+   - **V konzoli** (bez účtu správce) založíš prázdnou skupinu. Krok 3.6 pak začni až importem,
+     který ukáže „Náhled: 15 nových, 0 úprav“ (v 3.7 „5 nových“), a kroky Z.22 až Z.24 vynech:
    - dokument `turnuses/test-20260926` s poli `name` (string, např. „Test 26. 9.“), `slug`
      (string, stejné jako id), `archived` = `false`, `currentDay` = `1`, `dayLocked` = `false`,
      `publicProfiles` = `false`, `startingCoins` = `0`, `failPenalty` = `100`, `noPickPenalty` =
@@ -80,21 +82,51 @@ project setup“). Všechno na C, ještě před Fází 0.
 - [ ] **S.2** · C — **Přihlásit se přes Google** účtem správce.
   - „Přihlášen jako …“ a sekce „Skupiny“ s odkazem **Nová skupina** nad kartou se všemi skupinami,
     i skrytými, každá s adresou, počtem organizátorů a štítkem „Otevřená“ nebo „Skrytá“.
+  - Pod ní sekce „Knihovna“ s řádky **Úkoly** a **Odměny**, každý s počtem, a **Import z tabulky**.
   - Zpět na úvodní obrazovce má sekce „Aplikace“ nový řádek **Správa aplikace**.
-- [ ] **S.3** · C — **Nová skupina**. Napiš název „Test 26. 9.“: adresa se sama vyplní `test-26-9`.
-  - Přepiš adresu na adresu některé existující skupiny → **Založit skupinu**: „Tuhle adresu už má
-    jiná skupina.“
+- [ ] **S.3** · C — Knihovna → **Import z tabulky**: obrazovka „Import do knihovny“ → **Úkoly** →
+      vlož celý `tasks.tsv`.
+  - V prázdné knihovně „Náhled: 15 nových, 0 úprav“ → **Naimportovat** → „Hotovo: 15 nových, 0
+    úprav.“ Má-li knihovna úkoly z minulého průchodu, ukáže „0 nových, 0 úprav“: řádek, který nic
+    nemění, nic nepřepíše. Po kroku Z.22 minulého průchodu jsou to „0 nových, 2 úprav“ (S1 a S4),
+    import je vrátí podle tabulky. Počty v dalších krocích platí pro knihovnu jen s testovacími
+    daty.
+  - Vlož to samé znovu: „Náhled: 0 nových, 0 úprav“.
+  - **Odměny** → vlož `rewards.tsv` → „Náhled: 5 nových, 0 úprav“ (nebo 0 nových) →
+    **Naimportovat**.
+- [ ] **S.4** · C — Šipkou zpět a v Knihovně **Úkoly**.
+  - „Úkoly v knihovně“ se šipkou zpět a **+**, pod tím hledání a výběr kategorie a obtížnosti.
+    Karty vypadají jako ve hře: S1 má +100 a pruh obtížnosti, P1–P4 chip „Dvojice“.
+  - Hledej „schody“: zbude S4. Hledání vyčisti, kategorie **Dvojice** nechá P1–P4. Kategorii vrať
+    na všechny a **Obtížnost 4** nechá G2 a S6. Filtry vrať.
+  - Ťukni na S1: nabídka s celým popisem, chipem „Verze …“ a **Upravit úkol**. Zavři ji.
+- [ ] **S.5** · C — Šipkou zpět a v Skupinách **Nová skupina**: obrazovka „Nová skupina“ a pod
+      nadpisem kroky „1. Základ 2. Nastavení 3. Úkoly 4. Odměny 5. Shrnutí“, Základ zvýrazněný.
+  - Napiš název „Test 26. 9.“: adresa se sama vyplní `test-26-9`. Přepiš adresu na adresu některé
+    existující skupiny → **Pokračovat**: „Tuhle adresu už má jiná skupina.“
   - Adresa `test-20260926`, kód přepiš na `ab` (pole ho zvětší na `AB`): „Kód musí mít aspoň 4
-    znaky.“ Pak `TEST1`. Nastavení nech, jak je (100, 50, 30, 1, 1, záporný zůstatek a měnění
-    úkolů zapnuté, veřejné profily vypnuté) → **Založit skupinu**.
-  - „Skupina Test 26. 9. je založená a zatím skrytá…“ a pod tím velký osmiznakový kód pozvánky,
-    „Platí do …“ (zítra ve stejnou dobu), **Zkopírovat kód** a **Sdílet odkaz** (nebo **Zkopírovat
-    odkaz**). Kód si opiš na krok 3.1 → **Hotovo**.
-- [ ] **S.4** · C — Nová skupina je v seznamu se štítkem „Skrytá“ a „test-20260926 · Organizátoři:
+    znaky.“ Pak `TEST1` → **Pokračovat**.
+  - Nastavení: nahoře řádek **Zkopírovat ze skupiny…**, pod ním nastavení. Nech, jak je (100, 50,
+    30, 1, 1, záporný zůstatek a měnění úkolů zapnuté, veřejné profily vypnuté) → **Pokračovat**.
+  - Úkoly: „Úkoly z knihovny“, vpravo „0 / 15“, pilulky **Vše**, **Podle kategorií** a **Po
+    jednom**. Podle kategorií jsou nahoře Jednotlivci 9, Dvojice 4, Skupiny 2, pod nimi štítky
+    Hlava, Pohyb, Spolupráce a Tým. Zaškrtni **Jednotlivci** a **Dvojice**: „13 / 15“ a dole
+    „Vybráno: 13 úkolů“. Hlava, Pohyb i Spolupráce mají fajfku samy, Skupiny a Tým ne.
+  - **Po jednom**: hledej „G1“, ťukni na něj („14 / 15“) a zase zpátky („13 / 15“) →
+    **Pokračovat**.
+  - Odměny: **Vše** → „5 / 5“, „Vybráno: 5 odměn“. Druhé ťuknutí na **Vše** vybere zase nic,
+    třetí všech pět → **Pokračovat**.
+  - Shrnutí: Název, Adresa, Kód, „Úkoly 13 úkolů“, „Odměny 5 odměn“ a „Skupina bude zatím
+    skrytá…“. Šipka zpět vede krokem zpět a výběr zůstal. → **Založit skupinu**.
+  - Chvíli „Zakládám skupinu…“, pak „Skupina Test 26. 9. je založená a zatím skrytá…“ a pod tím
+    velký osmiznakový kód pozvánky, „Platí do …“ (zítra ve stejnou dobu), **Zkopírovat kód** a
+    **Sdílet odkaz** (nebo **Zkopírovat odkaz**). Kód si opiš na krok 3.1 → **Hotovo** vrátí na
+    Správu aplikace.
+- [ ] **S.6** · C — Nová skupina je v seznamu se štítkem „Skrytá“ a „test-20260926 · Organizátoři:
       0“. Na úvodní obrazovce v „Skupinách“ není.
   - Ťukni na ni: detail s **Organizátoři: 0**, **Nová pozvánka organizátora**, **Otevřít hráčům** a
     **Vypnout admin kód**. **Organizátoři** ukáže „Skupina zatím nemá žádného organizátora.“ a pod
-    tím „Nepoužité pozvánky“ s kódem ze S.3 a **Zrušit**.
+    tím „Nepoužité pozvánky“ s kódem ze S.5 a **Zrušit**.
   - **Otevřít hráčům**: štítek se změní na „Otevřená“, text pod ním „Hráči ji vidí v nabídce
     skupin.“ Na úvodní obrazovce je skupina v „Skupinách“.
 
@@ -204,7 +236,7 @@ project setup“). Všechno na C, ještě před Fází 0.
   - Otevře se „Admin přístup“ s textem „Admin kód skupiny nebo jednorázová pozvánka
     organizátora.“ Se špatným kódem **Odemknout** ukáže „Kód neplatí. Pozvánka mohla vypršet nebo
     ji už někdo použil.“
-  - Zadej admin kód (skupina z konzole) nebo kód pozvánky ze S.3 (skupina z aplikace). Pak
+  - Zadej admin kód (skupina z konzole) nebo kód pozvánky ze S.5 (skupina z aplikace). Pak
     přibudou na Nástěnce v „Současném kole“ tlačítka **Kategorie** a **Vyhodnotit
     kolo** a pod nimi sekce „Ankety“ s odkazem **Nová anketa** a „Zatím tu není žádná anketa.“
     Na Profilu je nová sekce „Organizátor“ s **Import z tabulky**, **Nastavení skupiny**,
@@ -248,15 +280,18 @@ project setup“). Všechno na C, ještě před Fází 0.
     **Přidat nebo odebrat mince**, **Historie mincí**, **Upravit postavu** a **Přístup k postavě**.
     A na své kartě vidí jen **Historii mincí**, na cizí jen **Přihlásit se k postavě**. Nabídku
     zavři.
-- [ ] **3.6** · C — **Profil** → **Import z tabulky** (samostatná obrazovka) → **Úkoly** → vlož
-      celý `tasks.tsv`.
-  - Ukáže se „Náhled: 15 nových, 0 úprav“. **Naimportovat** → „Hotovo: 15 nových, 0 úprav.“
-  - Vlož to samé znovu: „Náhled: 0 nových, 15 úprav“ → **Naimportovat**.
+- [ ] **3.6** · C — **Úkoly**: vpravo vedle **+** je ikona knihy **Přidat z knihovny** (A ani B ji
+      nemají). Otevře samostatnou obrazovku „Přidat z knihovny“, Úkoly v liště dál svítí.
+  - Vpravo „0 / 2“. **Po jednom** ukáže 13 úkolů zašedlých s „Ve skupině“, nejdou zaškrtnout.
+    **Podle kategorií**: Jednotlivci a Dvojice jsou zašedlé, zaškrtni **Skupiny** → „Vybráno: 2
+    úkoly“ → **Přidat 2 úkoly**. Obrazovka se zavře a na Úkolech jsou i G1 a G2.
+  - **Profil** → **Import z tabulky** (samostatná obrazovka) → **Úkoly** → vlož celý `tasks.tsv`.
+    Ukáže se „Náhled: 0 nových, 15 úprav“. **Naimportovat** → „Hotovo: 0 nových, 15 úprav.“
   - Všichni vidí na Úkolech 15 úkolů, žádný dvakrát. P1–P4 mají chip „Dvojice“, G1 „Skupina
     (3–4)“, G2 „Skupina (4–6)“. Karty úkolů vypadají jako karty odměn, obtížnost je pruh u
     pravého okraje, plněný zdola: S1 má +100 a pruh plný z jedné šestiny, S6 +160 a ze čtyř.
 - [ ] **3.7** · C — Import → **Odměny** → vlož `rewards.tsv`.
-  - Ukáže se „Náhled: 5 nových, 0 úprav“ → **Naimportovat**.
+  - Ukáže se „Náhled: 0 nových, 5 úprav“ → **Naimportovat**.
   - Pět odměn a každá má chip formy (Odměna / Trest pro někoho / Trest pro všechny).
 - [ ] **3.8** · C — Ťukni na **S4 Schody**.
   - Nabídka ukáže úkol celý, s popisem, „Tahle kategorie není v příštím kole otevřená.“ (kategorie
@@ -905,9 +940,39 @@ nic není, sekce zmizí.
   - „Organizátoři: 1“ a v seznamu Cyril. Správce u něj má **Odebrat**, jen když to není on sám.
   - **Vypnout admin kód** → potvrdit: řádek se změní na „Admin kód je vypnutý“. Skupina z konzole
     pak admin kód v „Admin přístupu“ nepřijme.
-- [ ] **Z.22** · Úklid — Ve Správě aplikace u skupiny **Archivovat** (nebo v konzoli `archived` =
-      `true`).
-  - Skupina zmizí z výběru. Ve Správě aplikace zůstane se štítkem „Skrytá“.
+- [ ] **Z.22** · C — Jen s účtem správce. Na úvodní stránce **Správa aplikace** → Knihovna →
+      **Úkoly** → S1 → **Upravit úkol**: stejný formulář jako ve skupině. Popis přepiš na „Udělej 25 dřepů.|Do 25
+      squats.|Mach 25 Kniebeugen.“ → **Uložit**.
+  - Zpátky v seznamu má S1 nový popis a v nabídce chip o verzi víc než předtím.
+  - S4 → **Upravit úkol** → Obtížnost **4** → **Uložit**. S4 má +160.
+- [ ] **Z.23** · C — Zpátky na úvodní stránce ťukni na testovací skupinu (ikona vstupu). Profil →
+      Organizátor: **Aktualizace z knihovny** má vpravo 2.
+  - Obrazovka „Aktualizace z knihovny“: karta S1 s chipem „Úkol“ a pod ní „Popis“, starý text
+    přeškrtnutý a nový pod ním. Karta S4 má navíc chip „Upraveno ve skupině“ (obtížnost se měnila
+    v 3.8) a změnu „Obtížnost“ 3 na 4 a „Mince“ 140 na 160. Dole **Převzít všechny (2)**.
+  - Ťukni na S1: nabídka se stejnými změnami, „Žádná rezervace na příští kolo.“ a **Převzít
+    aktualizaci** → S1 ze seznamu zmizí. Na Úkolech má S1 nový popis a pořád +100.
+  - **Převzít všechny (1)**: dialog „Převzít všechny aktualizace“ s „Ve skupině upravené,
+    aktualizace úpravy přepíše.“ a „Žádná rezervace na příští kolo.“ → **Převzít všechny (1)** →
+    „Všechno z knihovny je aktuální.“ V Organizátoru už u řádku číslo není a S4 má +160.
+  - A ani B na Profilu řádek nemají a na Úkolech nevidí ikonu knihy.
+- [ ] **Z.24** · C — Kopie skupiny. Profil → **Odejít ze skupiny** → Správa aplikace → **Nová
+      skupina**: název „Test kopie“, adresa `test-20260926-kopie`, kód `KOPIE1` → **Pokračovat** →
+      **Zkopírovat ze skupiny…**.
+  - Kroky pod nadpisem jsou teď „1. Základ 2. Skupina 3. Shrnutí“. Seznam skupin bez rozpracovaných,
+    **Pokračovat** je zašedlé, dokud žádnou nevybereš. Vyber „Test 26. 9.“ → **Pokračovat**.
+  - Shrnutí: „Kopie skupiny Test 26. 9.“ a „Nastavení, úkoly i odměny se zkopírují, i ty vypnuté.
+    Hráči, rezervace ani mince ne.“ → **Založit skupinu** → pozvánka. **Sdílet odkaz** (nebo
+    **Zkopírovat odkaz**) si pošli na C → **Hotovo**.
+  - Otevři odkaz: dialog skupiny „Test kopie“ s vyplněným kódem → **Vstoupit**. Úkolů
+    je 16 (H4 i úpravy jako S1 a P3 +150), odměn 6, Hráči prázdní. **Nastavení skupiny** má stejné
+    hodnoty jako testovací skupina. **Aktualizace z knihovny** nemá číslo a obrazovka říká
+    „Všechno z knihovny je aktuální.“ **Přidat z knihovny** na Úkolech ukáže „0 / 0“ a všechno
+    zašedlé.
+  - Profil → **Odejít ze skupiny**.
+- [ ] **Z.25** · Úklid — Ve Správě aplikace u testovací skupiny i „Test kopie“ **Archivovat** (nebo
+      v konzoli `archived` = `true`).
+  - Skupiny zmizí z výběru. Ve Správě aplikace zůstanou se štítkem „Skrytá“.
 
 ---
 
@@ -927,8 +992,9 @@ Pravidla, která se na třech lidech nedají pořádně vyvolat, hlídají autom
 verify` a `npm run test:rules`). Patří sem ořezání přeplněné skupiny na nejchudší hráče,
 automatické doplnění terčů při překročení limitu, shoda přihozů a pořadí dražby, vlastní řádek
 v žebříčku místo pátého místa (se třemi hráči nikdo z první pětky nevypadne), vypršení pozvánky
-organizátora po 24 hodinách, přihlášení účtem Google, který už patří jinému zařízení, a všechna
-oprávnění ve Firestore Rules. Tenhle scénář ověřuje, že celek drží pohromadě na skutečných
+organizátora po 24 hodinách, přihlášení účtem Google, který už patří jinému zařízení, zakládání
+skupiny přerušené uprostřed (štítek „Rozpracovaná“, dokončení nebo smazání) a všechna oprávnění ve
+Firestore Rules. Tenhle scénář ověřuje, že celek drží pohromadě na skutečných
 zařízeních a v reálných prohlížečích.
 
 ## Jak scénář rozšiřovat
@@ -938,8 +1004,8 @@ zařízeních a v reálných prohlížečích.
 - Každý krok říká, kdo, co udělat (přesný text tlačítka) a co ověřit (přesný text, který má
   aplikace ukázat).
 - Když krok hýbe mincemi, přepočítej [tahák](#tahák-zůstatky-mincí) a kontroly v dalších kolech.
-- Když potřebuje nová data, doplň je do `tasks.tsv` / `rewards.tsv` a oprav počty v krocích 3.6,
-  3.7 a Z.4.
+- Když potřebuje nová data, doplň je do `tasks.tsv` / `rewards.tsv` a oprav počty v krocích S.3,
+  S.5, 3.6, 3.7, Z.4 a Z.24.
 
 ## Záznam z testování
 

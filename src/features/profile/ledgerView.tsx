@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 
 import type { LedgerEntryDoc } from '../../data/schemas/ledger';
-import { deriveOpeningBalance, derivePlayerStats } from '../../domain/ledger';
+import { canRevert, deriveOpeningBalance, derivePlayerStats } from '../../domain/ledger';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { localize } from '../../i18n/localize';
 import { type Locale, type TranslationKey, type TranslationParams } from '../../i18n/translate';
@@ -31,20 +31,24 @@ export function LedgerStats({ entries }: { entries: readonly LedgerEntryDoc[] })
 }
 
 /**
- * The coin history. `limit` shows only the most recent N entries (the profile-card preview);
- * omitting it shows every entry with the opening-balance row on top (the full-view dialog). Running
- * balances are always computed over the whole ledger, so a truncated preview still reads true.
+ * The coin history. `limit` shows only the most recent N entries (the profile preview, which says
+ * nothing about the older ones: "Zobrazit více" opens them); omitting it shows every entry with the
+ * opening-balance row on top (the full-view dialog). Running balances are always computed over the
+ * whole ledger, so a truncated preview still reads true. An undone adjustment says so to everyone;
+ * with `onRevert` (an organizer) one that can still be undone offers "Vrátit".
  */
 export function LedgerHistory({
   entries,
   coins,
   limit,
   showOpening = false,
+  onRevert,
 }: {
   entries: readonly LedgerEntryDoc[];
   coins: number;
   limit?: number;
   showOpening?: boolean;
+  onRevert?: (entry: LedgerEntryDoc) => void;
 }) {
   const { t, locale } = useTranslation();
   const opening = deriveOpeningBalance(coins, entries);
@@ -56,7 +60,6 @@ export function LedgerHistory({
     return { entry, balance: running };
   });
   const rows = limit !== undefined ? allRows.slice(-limit) : allRows;
-  const truncated = limit !== undefined && allRows.length > rows.length;
 
   if (allRows.length === 0) {
     return <p className="py-2 text-sm text-content-muted">{t('ledger.empty')}</p>;
@@ -70,7 +73,6 @@ export function LedgerHistory({
           <CoinAmount amount={opening} />
         </li>
       )}
-      {truncated && <li className="py-1 text-center text-xs text-content-muted">…</li>}
       {rows.map(({ entry, balance }) => {
         const { primary, secondary } = describeEntry(entry, t, locale);
         return (
@@ -79,6 +81,18 @@ export function LedgerHistory({
               <span className="block truncate text-content">{primary}</span>
               {secondary !== undefined && (
                 <span className="block truncate text-xs text-content-muted">{secondary}</span>
+              )}
+              {entry.kind === 'adjust' && entry.revertedBy !== null && (
+                <span className="block text-xs text-content-muted">{t('ledger.reverted')}</span>
+              )}
+              {onRevert !== undefined && canRevert(entry) && (
+                <button
+                  type="button"
+                  onClick={() => onRevert(entry)}
+                  className="text-xs font-medium text-accent"
+                >
+                  {t('ledger.revert')}
+                </button>
               )}
             </span>
             <span className="flex shrink-0 flex-col items-end">

@@ -9,6 +9,7 @@ import { isOnline } from '../../platform/connectivity/isOnline';
 import {
   playerDoc,
   playerLedgerCol,
+  playerRoundResultDoc,
   punishTargetCountsDoc,
   purchaseDoc,
   reservationCountsDoc,
@@ -82,6 +83,14 @@ export async function runRollover(
         createdAt: serverTimestamp(),
       });
     });
+    // Each player's account of the round (spec 6), kept because the reservations and bids it
+    // explains are deleted above.
+    for (const roundResult of result.results) {
+      tx.set(playerRoundResultDoc(db, t, roundResult.playerId, roundResult.day), {
+        ...roundResult,
+        createdAt: serverTimestamp(),
+      });
+    }
     return ok(undefined);
   });
 }

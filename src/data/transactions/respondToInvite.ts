@@ -3,6 +3,7 @@ import { type Firestore, runTransaction } from 'firebase/firestore';
 import { hasUsedTask } from '../../domain/eligibility';
 import type { DomainError } from '../../domain/errors';
 import type { PlayerId } from '../../domain/ids';
+import { type PairNotice, reservationLeftNotices } from '../../domain/pairNotice';
 import { hasAccepted, withResponse } from '../../domain/reservation';
 import type { Reservation } from '../../domain/types';
 import { invariant } from '../../lib/invariant';
@@ -12,7 +13,7 @@ import { reservationCountsDoc, reservationDoc, taskDoc } from '../paths';
 import { parseTask } from '../schemas/catalog';
 import { parseReservation } from '../schemas/reservation';
 
-import { dropReservation, readPlayer, readTurnus } from './shared';
+import { dropReservation, readPlayer, readTurnus, writeNotices } from './shared';
 
 /**
  * An invited player accepts or declines a pair invite (spec 7). It only sets that player's own key in
@@ -23,7 +24,8 @@ import { dropReservation, readPlayer, readTurnus } from './shared';
  * belong to. A pair is done together or not at all, so each is cancelled for both of its members: the
  * player's own reservation is dropped (taking it from a partner who had accepted it), and so is every
  * other pair they had accepted (`leaveInviterIds`, from the caller's live invites) — otherwise they
- * would be double-booked and the abandoned pair would still hold them. Secret, so no public event.
+ * would be double-booked and the abandoned pair would still hold them. Each member left behind hears
+ * about it in their inbox. Secret, so no public event.
  */
 export async function respondToInvite(
   db: Firestore,
@@ -47,6 +49,7 @@ export async function respondToInvite(
     // Every read precedes the writes. Only the accept path leaves the player's other reservations:
     // their own, and each other pair they accepted (a distinct id list, never the one answered here).
     const leaving: Reservation[] = [];
+    let notices: readonly PairNotice[] = [];
     if (accept) {
       const me = await readPlayer(tx, db, t, myPlayerId);
       const taskSnap = await tx.get(taskDoc(db, t, invitation.taskId));
@@ -66,11 +69,15 @@ export async function respondToInvite(
         const other = snap.exists() ? parseReservation(snap.id, snap.data() ?? {}) : null;
         if (other !== null && hasAccepted(other, myPlayerId)) leaving.push(other);
       }
+      notices = leaving.flatMap((reservation) =>
+        reservationLeftNotices(reservation, me, turnus.currentDay),
+      );
     }
 
     const next = withResponse(invitation, myPlayerId, accept);
     tx.update(reservationDoc(db, t, initiatorPlayerId), { responses: next.responses });
     for (const reservation of leaving) dropReservation(tx, db, t, reservation);
+    writeNotices(tx, db, t, notices);
 
     // Accepting commits this player to the pair for the round; declining releases them. Public
     // existence flag only — which task the pair holds stays secret. Set last, so dropping the

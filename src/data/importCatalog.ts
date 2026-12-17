@@ -1,8 +1,11 @@
-import { doc, type Firestore, getDocs, writeBatch } from 'firebase/firestore';
+import { doc, type Firestore, getDocs } from 'firebase/firestore';
 
 import { deriveReward } from '../domain/coins';
-import type { LocalizedText, RewardForm } from '../domain/types';
+import { editMarksModified, type StoredTask } from '../domain/library';
+import type { LocalizedText, Reward, RewardForm } from '../domain/types';
 
+import { type BatchWrite, commitInBatches } from './batches';
+import { OWN_ITEM } from './catalogAdmin';
 import { rewardDoc, rewardsCol, taskDoc, tasksCol } from './paths';
 import { parseReward, parseTaskDoc } from './schemas/catalog';
 
@@ -180,45 +183,47 @@ export async function applyTaskImport(
   parsed: readonly ParsedTask[],
 ): Promise<{ created: number; updated: number }> {
   const snap = await getDocs(tasksCol(db, t));
-  const existing = new Map<string, { id: string; manualCoins: boolean }>();
+  const existing = new Map<string, StoredTask>();
   for (const docSnap of snap.docs) {
     const parsedDoc = parseTaskDoc(docSnap.id, docSnap.data());
-    if (parsedDoc)
-      existing.set(parsedDoc.name.cs, { id: docSnap.id, manualCoins: parsedDoc.manualCoins });
+    if (parsedDoc) existing.set(parsedDoc.name.cs, parsedDoc);
   }
 
-  const batch = writeBatch(db);
+  const writes: BatchWrite[] = [];
   let created = 0;
   let updated = 0;
   for (const task of parsed) {
     const coinReward = deriveReward(task.difficulty);
     const match = existing.get(task.name.cs);
     if (match) {
-      const fields: Record<string, unknown> = {
+      const next = {
         name: task.name,
         description: task.description,
         categories: task.categories,
         difficulty: task.difficulty,
         minPlayers: task.minPlayers,
         maxPlayers: task.maxPlayers,
+        coinReward: match.manualCoins ? match.coinReward : coinReward,
       };
-      if (!match.manualCoins) {
-        fields.coinReward = coinReward;
-      }
-      batch.update(taskDoc(db, t, match.id), fields);
+      // A copy from the library that the import changes counts as edited in the group (spec 4).
+      const modified = editMarksModified(match, next);
+      writes.push((batch) => batch.update(taskDoc(db, t, match.id), { ...next, modified }));
       updated += 1;
     } else {
-      batch.set(doc(tasksCol(db, t)), {
-        ...task,
-        coinReward,
-        usedByPlayerIds: [],
-        active: true,
-        manualCoins: false,
-      });
+      writes.push((batch) =>
+        batch.set(doc(tasksCol(db, t)), {
+          ...task,
+          coinReward,
+          usedByPlayerIds: [],
+          active: true,
+          manualCoins: false,
+          ...OWN_ITEM,
+        }),
+      );
       created += 1;
     }
   }
-  await batch.commit();
+  await commitInBatches(db, writes);
   return { created, updated };
 }
 
@@ -228,40 +233,47 @@ export async function applyRewardImport(
   parsed: readonly ParsedReward[],
 ): Promise<{ created: number; updated: number }> {
   const snap = await getDocs(rewardsCol(db, t));
-  const existing = new Map<string, string>();
+  const existing = new Map<string, Reward>();
   for (const docSnap of snap.docs) {
     const reward = parseReward(docSnap.id, docSnap.data());
-    if (reward) existing.set(reward.name.cs, docSnap.id);
+    if (reward) existing.set(reward.name.cs, reward);
   }
 
-  const batch = writeBatch(db);
+  const writes: BatchWrite[] = [];
   let created = 0;
   let updated = 0;
   for (const reward of parsed) {
-    const id = existing.get(reward.name.cs);
-    if (id !== undefined) {
+    const match = existing.get(reward.name.cs);
+    if (match !== undefined) {
       // A re-import no longer manages tags (the form is the tag), so existing `categories` are left
       // untouched rather than cleared.
-      batch.update(rewardDoc(db, t, id), {
+      const next = {
         name: reward.name,
         description: reward.description,
+        categories: match.categories,
         price: reward.price,
         form: reward.form,
         ...defaultTargets(reward.form),
-      });
+      };
+      const modified = editMarksModified(match, next);
+      const { categories: _kept, ...fields } = next;
+      writes.push((batch) => batch.update(rewardDoc(db, t, match.id), { ...fields, modified }));
       updated += 1;
     } else {
-      batch.set(doc(rewardsCol(db, t)), {
-        ...reward,
-        categories: [],
-        ...defaultTargets(reward.form),
-        // Exclusivity is inherent to the auction (one winner per reward per day), so it is always on.
-        exclusivePerDay: true,
-        active: true,
-      });
+      writes.push((batch) =>
+        batch.set(doc(rewardsCol(db, t)), {
+          ...reward,
+          categories: [],
+          ...defaultTargets(reward.form),
+          // Exclusivity is inherent to the auction (one winner per reward per day), so it is always on.
+          exclusivePerDay: true,
+          active: true,
+          ...OWN_ITEM,
+        }),
+      );
       created += 1;
     }
   }
-  await batch.commit();
+  await commitInBatches(db, writes);
   return { created, updated };
 }

@@ -9,22 +9,35 @@ import {
   getDocs,
   setDoc,
   Timestamp,
+  updateDoc,
 } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { parseRoundResult } from '../../src/data/schemas/roundResult';
 import { acceptPairPick } from '../../src/data/transactions/acceptPairPick';
 import { adjustCoins } from '../../src/data/transactions/adjustCoins';
+import {
+  adjustCoinsMany,
+  MAX_BULK_ADJUST_PLAYERS,
+} from '../../src/data/transactions/adjustCoinsMany';
 import { approvePlayer } from '../../src/data/transactions/approvePlayer';
 import { bidReward } from '../../src/data/transactions/bidReward';
+import { cancelPairPick } from '../../src/data/transactions/cancelPairPick';
 import { cancelReservation } from '../../src/data/transactions/cancelReservation';
+import { changeOwnPin } from '../../src/data/transactions/changeOwnPin';
 import { claimPlayer } from '../../src/data/transactions/claimPlayer';
 import { declinePairPick } from '../../src/data/transactions/declinePairPick';
 import { initiatePairPick } from '../../src/data/transactions/initiatePairPick';
 import { joinTurnus } from '../../src/data/transactions/joinTurnus';
+import { leavePairTask } from '../../src/data/transactions/leavePairTask';
 import { pickTaskNow } from '../../src/data/transactions/pickTaskNow';
+import { releasePlayerDevices } from '../../src/data/transactions/releasePlayerDevices';
 import { reserveTask } from '../../src/data/transactions/reserveTask';
+import { resetGroupCode } from '../../src/data/transactions/resetGroupCode';
 import { respondToInvite } from '../../src/data/transactions/respondToInvite';
+import { revertAdjustment } from '../../src/data/transactions/revertAdjustment';
 import { runRollover } from '../../src/data/transactions/runRollover';
+import { setPlayerPin } from '../../src/data/transactions/setPlayerPin';
 import { Day, PlayerId, RewardId, TaskId } from '../../src/domain/ids';
 import type { RolloverInput } from '../../src/domain/rollover/types';
 import type { ActiveTask, Player, Reward, Task } from '../../src/domain/types';
@@ -202,6 +215,30 @@ const readCollection = async (suffix: string): Promise<Record<string, unknown>[]
   return rows;
 };
 
+/** The notices in a player's inbox, each checked for its server stamp and shown without it. */
+const noticesOf = async (playerId: string): Promise<Record<string, unknown>[]> =>
+  (await readCollection(`players/${playerId}/notices`)).map(({ createdAt, ...rest }) => {
+    expect(createdAt).toBeInstanceOf(Timestamp);
+    return rest;
+  });
+
+/** What a notice about a pair holds, for the fixtures' round 1. */
+const notice = (
+  kind: string,
+  round: string,
+  from: string,
+  fromName: string,
+  taskId: string,
+): Record<string, unknown> => ({
+  kind,
+  round,
+  fromPlayerId: from,
+  fromName,
+  taskId,
+  taskName: L(taskId),
+  day: 1,
+});
+
 describe('joinTurnus', () => {
   it('joins with the correct player code and writes member + role', async () => {
     const result = await joinTurnus(asDb('newbie'), T, 'newbie', 'PLAY01');
@@ -241,6 +278,48 @@ describe('claimPlayer', () => {
     expect((await read('players/p2'))?.ownerUids).toEqual(['dan']);
     expect((await read('players/free'))?.ownerUids).toEqual([]);
     expect((await read('ownerIndex/dan'))?.playerId).toBe('p2');
+  });
+});
+
+describe('character access', () => {
+  it('changes the own PIN only with the current one', async () => {
+    await claimPlayer(asDb('dan'), T, 'free', 'dan', '1234');
+    expect(await changeOwnPin(asDb('dan'), T, 'free', 'dan', '0000', '5678')).toEqual({
+      ok: false,
+      error: { code: 'WRONG_PIN' },
+    });
+    expect((await changeOwnPin(asDb('dan'), T, 'free', 'dan', '1234', '5678')).ok).toBe(true);
+    expect((await read('players/free/private/auth'))?.recoveryPin).toBe('5678');
+  });
+
+  it('lets an admin set a PIN and release a character from all its devices', async () => {
+    await claimPlayer(asDb('dan'), T, 'free', 'dan', '1234');
+    await claimPlayer(asDb('eve'), T, 'free', 'eve', '1234');
+    expect((await setPlayerPin(asDb('admin'), T, 'free', '4444')).ok).toBe(true);
+    expect((await releasePlayerDevices(asDb('admin'), T, 'free', ['dan', 'eve'])).ok).toBe(true);
+    expect((await read('players/free'))?.ownerUids).toEqual([]);
+    expect(await read('ownerIndex/dan')).toBeUndefined();
+    expect(await read('ownerIndex/eve')).toBeUndefined();
+    expect((await claimPlayer(asDb('dan'), T, 'free', 'dan', '1234')).ok).toBe(false);
+    expect((await claimPlayer(asDb('dan'), T, 'free', 'dan', '4444')).ok).toBe(true);
+  });
+});
+
+describe('resetGroupCode', () => {
+  it('moves the group to a new code and generation, keeping the admin in', async () => {
+    expect((await resetGroupCode(asDb('admin'), T, 'admin', 'NEW001')).ok).toBe(true);
+    expect((await readTurnus())?.memberEpoch).toBe(1);
+    expect((await read('members/admin'))?.epoch).toBe(1);
+    expect(await read('roles/admin')).toEqual({ role: 'admin', epoch: 1 });
+    expect(await joinTurnus(asDb('alice'), T, 'alice', 'PLAY01')).toEqual({
+      ok: false,
+      error: { code: 'INVALID_CODE' },
+    });
+    expect(await joinTurnus(asDb('alice'), T, 'alice', 'NEW001')).toEqual({
+      ok: true,
+      value: 'player',
+    });
+    expect(await read('roles/alice')).toEqual({ role: 'player', epoch: 1 });
   });
 });
 
@@ -323,6 +402,8 @@ describe('respondToInvite', () => {
     const counts = await read('reservationCounts/2');
     expect(counts?.counts).toMatchObject({ t3: 0, t2: 1 });
     expect(counts?.players).toMatchObject({ free: false, p1: true, p2: true });
+    expect(await noticesOf('free')).toEqual([notice('pairCancelled', 'next', 'p1', 'A', 't3')]);
+    expect(await noticesOf('p2')).toEqual([]);
   });
 });
 
@@ -349,6 +430,19 @@ describe('a pair is cancelled for both', () => {
     const counts = await read('reservationCounts/2');
     expect(counts?.counts).toMatchObject({ t2: 0 });
     expect(counts?.players).toMatchObject({ p1: false, p2: false });
+    expect(await noticesOf('p2')).toEqual([notice('pairCancelled', 'next', 'p1', 'A', 't2')]);
+  });
+
+  it('tells a pending invitee when the initiator withdraws the invite', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(
+        doc(ctx.firestore(), `turnuses/${T}/reservations/p1`),
+        pairReservation('p1', 't2', 'p2'),
+      ),
+    );
+    const result = await cancelReservation(asDb('alice'), T, 'p1', PlayerId('p1'));
+    expect(result.ok).toBe(true);
+    expect(await noticesOf('p2')).toEqual([notice('inviteWithdrawn', 'next', 'p1', 'A', 't2')]);
   });
 
   it('refuses an invitee who has not accepted', async () => {
@@ -372,6 +466,7 @@ describe('a pair is cancelled for both', () => {
     const counts = await read('reservationCounts/2');
     expect(counts?.counts).toMatchObject({ t2: 0, t3: 1 });
     expect(counts?.players).toMatchObject({ p1: true, p2: false });
+    expect(await noticesOf('p2')).toEqual([notice('pairCancelled', 'next', 'p1', 'A', 't2')]);
   });
 
   it('takes the pair from the partner when the initiator replaces it', async () => {
@@ -392,6 +487,7 @@ describe('a pair is cancelled for both', () => {
     const counts = await read('reservationCounts/2');
     expect(counts?.counts).toMatchObject({ t2: 0, t3: 1 });
     expect(counts?.players).toMatchObject({ p1: true, p2: false });
+    expect(await noticesOf('p2')).toEqual([notice('pairCancelled', 'next', 'p1', 'A', 't2')]);
   });
 
   // p1 (alice) and p2 do pair task tp together in the current round.
@@ -431,6 +527,7 @@ describe('a pair is cancelled for both', () => {
     expect((await read('players/p1'))?.activeTask).toMatchObject({ taskId: 't3' });
     expect((await read('players/p2'))?.activeTask).toBeNull();
     expect((await read('players/p2'))?.needsPick).toBe(true);
+    expect(await noticesOf('p2')).toEqual([notice('partnerLeft', 'current', 'p1', 'A', 'tp')]);
   });
 
   it('releases the old partner when a member joins another same-round pair', async () => {
@@ -456,6 +553,83 @@ describe('a pair is cancelled for both', () => {
       partnerIds: ['p1'],
     });
     expect((await read('players/p2'))?.activeTask).toBeNull();
+    expect(await noticesOf('p2')).toEqual([notice('partnerLeft', 'current', 'p1', 'A', 'tp')]);
+  });
+
+  // The invitee's acceptance moves the initiator off their old pair, so it is the invitee's commit
+  // that tells the initiator's old partner, in the initiator's name.
+  it('tells the old partner of an initiator whom the acceptance moves', async () => {
+    await seedPairToday();
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      const merge = (suffix: string, data: Record<string, unknown>): Promise<void> =>
+        setDoc(doc(db, `turnuses/${T}/${suffix}`), data, { merge: true });
+      await merge('players/p1', { activeTask: null, needsPick: true });
+      await merge('players/free', { activeTask: pairTaskWith('tp', 'p2', 'B'), needsPick: false });
+      await merge('players/p2', { activeTask: pairTaskWith('tp', 'free', 'Free') });
+      await merge('taskClaims/1_tq', {
+        day: 1,
+        taskId: 'tq',
+        playerId: 'free',
+        invitee: 'p1',
+        accepted: false,
+        createdAt: Timestamp.now(),
+      });
+    });
+    const result = await acceptPairPick(asDb('alice'), T, 'tq', PlayerId('p1'));
+    expect(result.ok).toBe(true);
+    expect((await read('players/p2'))?.activeTask).toBeNull();
+    expect(await noticesOf('p2')).toEqual([notice('partnerLeft', 'current', 'free', 'Free', 'tp')]);
+  });
+
+  it('lets a member call off the pair task for both, and tells the partner', async () => {
+    await seedPairToday();
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `turnuses/${T}/taskClaims/1_tp`), {
+        day: 1,
+        taskId: 'tp',
+        playerId: 'p2',
+        invitee: 'p1',
+        accepted: true,
+        createdAt: Timestamp.now(),
+      }),
+    );
+    const result = await leavePairTask(asDb('alice'), T, PlayerId('p1'));
+    expect(result.ok).toBe(true);
+    for (const id of ['p1', 'p2']) {
+      expect(await read(`players/${id}`)).toMatchObject({ activeTask: null, needsPick: true });
+    }
+    expect(await read('taskClaims/1_tp')).toBeUndefined();
+    expect(await noticesOf('p2')).toEqual([notice('partnerLeft', 'current', 'p1', 'A', 'tp')]);
+  });
+
+  it('refuses to call off the pair task while switching is off', async () => {
+    await seedPairToday();
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `turnuses/${T}`), { allowTaskSwitch: false }, { merge: true }),
+    );
+    const result = await leavePairTask(asDb('alice'), T, PlayerId('p1'));
+    expect(result).toEqual({ ok: false, error: { code: 'TASK_SWITCH_DISABLED' } });
+    expect((await read('players/p2'))?.activeTask).toMatchObject({ taskId: 'tp' });
+  });
+
+  it('tells the invitee when the initiator withdraws a same-round pick', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `turnuses/${T}/taskClaims/1_t3`), {
+        day: 1,
+        taskId: 't3',
+        playerId: 'p1',
+        invitee: 'p2',
+        accepted: false,
+        createdAt: Timestamp.now(),
+      }),
+    );
+    const result = await cancelPairPick(asDb('alice'), T, 't3', 1, PlayerId('p1'));
+    expect(result.ok).toBe(true);
+    expect(await read('taskClaims/1_t3')).toBeUndefined();
+    expect(await noticesOf('p2')).toEqual([
+      { ...notice('inviteWithdrawn', 'current', 'p1', 'A', 't3'), taskName: L('Task 3') },
+    ]);
   });
 });
 
@@ -603,6 +777,10 @@ describe('runRollover', () => {
     coinReward: 150,
     usedByPlayerIds: [],
     active: true,
+    origin: 'group',
+    sourceId: null,
+    sourceVersion: null,
+    modified: false,
   });
   const input = (): RolloverInput => ({
     turnus: {
@@ -639,6 +817,10 @@ describe('runRollover', () => {
     maxTargets: 0,
     exclusivePerDay: false,
     active: true,
+    origin: 'group',
+    sourceId: null,
+    sourceVersion: null,
+    modified: false,
   };
 
   it('settles the day and advances the round', async () => {
@@ -654,6 +836,29 @@ describe('runRollover', () => {
     const p1Ledger = await readCollection('players/p1/ledger');
     expect(p1Ledger).toHaveLength(1);
     expect(p1Ledger[0]).toMatchObject({ kind: 'task', outcome: 'completed', delta: 150, day: 1 });
+  });
+
+  it("stores each player's account of the round, readable back as the app reads it", async () => {
+    const rolled = await runRollover(asDb('admin'), T, input());
+    expect(rolled.ok).toBe(true);
+
+    const stored = await read('players/p2/roundResults/1');
+    expect(stored).toMatchObject({
+      playerId: 'p2',
+      day: 1,
+      coinsBefore: 100,
+      coinsAfterSettlement: 25,
+      coinsAfter: 25,
+      task: { outcome: 'failed', taskName: L('t2'), delta: -75, nominal: -75 },
+      reservation: null,
+      lapsedInvites: [],
+      bids: [],
+      targetedBy: [],
+    });
+    const parsed = parseRoundResult('1', stored ?? {});
+    expect(parsed?.task.outcome).toBe('failed');
+    expect(typeof parsed?.createdAt).toBe('number');
+    expect(await read('players/p1/roundResults/1')).toMatchObject({ coinsAfter: 250 });
   });
 
   it('resolves the reward auction: charges the winner and consumes the bid', async () => {
@@ -695,6 +900,18 @@ describe('runRollover', () => {
     const p1Ledger = await readCollection('players/p1/ledger');
     expect(p1Ledger.some((entry) => entry.kind === 'task' && entry.delta === 150)).toBe(true);
     expect(p1Ledger.some((entry) => entry.kind === 'reward' && entry.delta === -60)).toBe(true);
+    // The round result keeps the won bid after the bid itself is gone.
+    expect((await read('players/p1/roundResults/1'))?.bids).toEqual([
+      {
+        outcome: 'won',
+        rewardName: L('Reward 1'),
+        description: L(''),
+        form: 'reward',
+        amount: 60,
+        targetNames: [],
+        droppedTargetNames: [],
+      },
+    ]);
   });
 });
 
@@ -711,5 +928,139 @@ describe('adjustCoins', () => {
   it('writes no ledger entry when the change nets to zero', async () => {
     await adjustCoins(asDb('admin'), T, 'p1', 0, 'noop');
     expect(await readCollection('players/p1/ledger')).toEqual([]);
+  });
+});
+
+/** Changes the group or a player behind the rules' back, as if something else had happened. */
+const poke = (suffix: string, data: Record<string, unknown>): Promise<void> =>
+  env.withSecurityRulesDisabled((ctx) =>
+    updateDoc(
+      doc(ctx.firestore(), suffix === '' ? `turnuses/${T}` : `turnuses/${T}/${suffix}`),
+      data,
+    ),
+  );
+
+/** A player's history, each entry with its id (in id order, not by time). */
+const ledgerOf = async (
+  playerId: string,
+): Promise<({ id: string } & Record<string, unknown>)[]> => {
+  let rows: ({ id: string } & Record<string, unknown>)[] = [];
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const snap = await getDocs(
+      collection(ctx.firestore(), `turnuses/${T}/players/${playerId}/ledger`),
+    );
+    rows = snap.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+  });
+  return rows;
+};
+
+describe('adjustCoinsMany', () => {
+  it('gives every chosen player the change and an entry of their own', async () => {
+    const result = await adjustCoinsMany(asDb('admin'), T, ['p1', 'p2'], 40, 'Úklid');
+    expect(result.ok).toBe(true);
+    expect((await read('players/p1'))?.coins).toBe(140);
+    expect((await read('players/p2'))?.coins).toBe(140);
+    expect((await read('players/free'))?.coins).toBe(0); // not chosen
+    for (const id of ['p1', 'p2']) {
+      expect(await ledgerOf(id)).toEqual([
+        expect.objectContaining({ kind: 'adjust', delta: 40, note: 'Úklid', day: 1 }),
+      ]);
+    }
+  });
+
+  it('floors each player on their own balance', async () => {
+    await poke('', { allowNegativeBalance: false });
+    await poke('players/p2', { coins: 20 });
+    await adjustCoinsMany(asDb('admin'), T, ['p1', 'p2', 'free'], -30, 'Pokuta');
+    expect((await read('players/p1'))?.coins).toBe(70);
+    expect((await read('players/p2'))?.coins).toBe(0);
+    expect((await read('players/free'))?.coins).toBe(0);
+    expect(await ledgerOf('p1')).toEqual([expect.objectContaining({ delta: -30 })]);
+    expect(await ledgerOf('p2')).toEqual([expect.objectContaining({ delta: -20 })]);
+    // Already at zero: nothing moved, so nothing is recorded.
+    expect(await ledgerOf('free')).toEqual([]);
+  });
+
+  it('refuses more players than one transaction can write, touching nobody', async () => {
+    const ids = Array.from({ length: MAX_BULK_ADJUST_PLAYERS + 1 }, (_, i) => `x${i}`);
+    const result = await adjustCoinsMany(asDb('admin'), T, ['p1', ...ids], 10, 'Bonus');
+    expect(result).toEqual({
+      ok: false,
+      error: { code: 'TOO_MANY_PLAYERS', max: MAX_BULK_ADJUST_PLAYERS },
+    });
+    expect((await read('players/p1'))?.coins).toBe(100);
+  });
+
+  it('is a transaction only an organizer may run', async () => {
+    await expect(adjustCoinsMany(asDb('alice'), T, ['p1'], 40, 'Úklid')).rejects.toThrow();
+    expect((await read('players/p1'))?.coins).toBe(100);
+  });
+});
+
+/** The id of the one entry a player's history holds. */
+const onlyEntryId = async (playerId: string): Promise<string> => {
+  const ledger = await ledgerOf(playerId);
+  expect(ledger).toHaveLength(1);
+  return ledger[0]?.id ?? '';
+};
+
+describe('revertAdjustment', () => {
+  it('writes the opposite change and links the two entries, deleting nothing', async () => {
+    await adjustCoins(asDb('admin'), T, 'p1', 40, 'Bonus');
+    const bonusId = await onlyEntryId('p1');
+    const result = await revertAdjustment(asDb('admin'), T, 'p1', bonusId, 'Vráceno: Bonus');
+    expect(result.ok).toBe(true);
+    expect((await read('players/p1'))?.coins).toBe(100);
+
+    const ledger = await ledgerOf('p1');
+    expect(ledger).toHaveLength(2);
+    const undo = ledger.find((entry) => entry.id !== bonusId);
+    expect(undo).toMatchObject({
+      kind: 'adjust',
+      delta: -40,
+      note: 'Vráceno: Bonus',
+      revertsId: bonusId,
+    });
+    expect(ledger.find((entry) => entry.id === bonusId)).toMatchObject({
+      delta: 40,
+      revertedBy: undo?.id,
+    });
+  });
+
+  it('takes back only what is left when the player spent it and the group stops at zero', async () => {
+    await poke('', { allowNegativeBalance: false });
+    await adjustCoins(asDb('admin'), T, 'p1', 50, 'Bonus');
+    const bonusId = await onlyEntryId('p1');
+    await poke('players/p1', { coins: 20 }); // spent since
+    const result = await revertAdjustment(asDb('admin'), T, 'p1', bonusId, 'Vráceno: Bonus');
+    expect(result.ok).toBe(true);
+    expect((await read('players/p1'))?.coins).toBe(0);
+    const undo = (await ledgerOf('p1')).find((entry) => entry.id !== bonusId);
+    expect(undo).toMatchObject({ delta: -20, revertsId: bonusId });
+  });
+
+  it('refuses a second undo and undoing the undo, changing nothing', async () => {
+    await adjustCoins(asDb('admin'), T, 'p1', 40, 'Bonus');
+    const bonusId = await onlyEntryId('p1');
+    await revertAdjustment(asDb('admin'), T, 'p1', bonusId, 'Vráceno: Bonus');
+    const undoId = (await ledgerOf('p1')).find((entry) => entry.id !== bonusId)?.id ?? '';
+
+    expect(await revertAdjustment(asDb('admin'), T, 'p1', bonusId, 'again')).toEqual({
+      ok: false,
+      error: { code: 'ADJUSTMENT_ALREADY_REVERTED' },
+    });
+    expect(await revertAdjustment(asDb('admin'), T, 'p1', undoId, 'again')).toEqual({
+      ok: false,
+      error: { code: 'ADJUSTMENT_IS_REVERT' },
+    });
+    expect((await read('players/p1'))?.coins).toBe(100);
+    expect(await ledgerOf('p1')).toHaveLength(2);
+  });
+
+  it('refuses an entry that is no adjustment', async () => {
+    expect(await revertAdjustment(asDb('admin'), T, 'p1', 'missing', 'x')).toEqual({
+      ok: false,
+      error: { code: 'NOT_AN_ADJUSTMENT' },
+    });
   });
 });

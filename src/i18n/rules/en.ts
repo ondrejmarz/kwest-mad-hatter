@@ -38,14 +38,44 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Rounds',
         blocks: [
-          'A round lasts from one evaluation to the next. It does not have to be a day, but a day is recommended, because the tasks in the catalogue are made to take a whole day. The organizer can still evaluate several times a day or once every few days, whatever you agree on.',
+          'A round lasts from one evaluation to the next. Usually that is one day, but it is up to the organizer.',
           'During a round you:',
           [
-            'work on your task for the current round,',
+            'do your task for the current round,',
             'reserve a task for the next round,',
             'bid on rewards in the auction.',
           ],
-          'At the end of the round the organizer marks who completed their task. The app pays out the coins, hands out the tasks for the next round, settles the auction and starts a new round.',
+          'At the end of the round the organizer marks who completed their task. The app pays out the coins, settles the auction, hands out the tasks for the next round and starts a new round.',
+        ],
+      },
+    },
+    inbox: {
+      summary:
+        'At the top of the Board, “Waiting on you” lists what the game needs from you right now.',
+      detail: {
+        title: 'Waiting on you',
+        blocks: [
+          'At the top of the Board you find:',
+          [
+            'the results of the last round, until you accept them,',
+            'pair invites waiting for your answer,',
+            'a reminder when you have no task for the current round or no reservation for the next one and that round already has open categories. If your partner left you without one, the reminder says why,',
+            'polls you haven’t voted in yet.',
+          ],
+          'The organizer also sees characters waiting for approval here.',
+          'The number on the Board icon in the bottom bar tells you how many of these there are. You settle the results with “Accept”, an invite by answering it, and a reminder by doing what it asks or with “Hide”. What you hid or accepted is remembered on each device separately.',
+        ],
+      },
+    },
+    polls: {
+      summary: 'The organizer can run a poll on the Board. Every approved character votes once.',
+      detail: {
+        title: 'Polls',
+        blocks: [
+          'Polls sit on the Board under Current round. You vote in the poll’s details (tap the poll and choose “Show details”), where you also find the results. While the poll runs you can change your vote.',
+          'A character votes, not a device. The organizer decides whether you pick one option or several, whether the poll is anonymous and whether voting has an end.',
+          'You see the results once you have voted yourself, or when the poll is over. The organizer sees them all along, but in an anonymous poll not even they know who voted for what.',
+          'Polls don’t move coins, and you can vote even while the round is locked. Finished polls are under the Earlier polls link.',
         ],
       },
     },
@@ -55,7 +85,9 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Joining a group',
         blocks: [
-          'On the Groups tab, tap your group and enter the code. You only do this once, next time the app takes you straight in. The icon on the left of the header leaves the group, and you can come back without the code.',
+          'On the start screen, tap your group under Groups and enter the code. You only do this once, next time the app takes you straight in. You leave the group in Profile with “Leave the group”, and you can come back without the code.',
+          'When the organizer changes the group code, every device is signed out of the group. The app tells you why, you enter the new code and your character is still yours.',
+          'You become an organizer with a one-time invite from an organizer. Enter it instead of the code when you join the group, or inside the group after a long press on a screen heading. An invite is valid for 24 hours and works once.',
           'Tip: Install the app on your home screen before you join. On an iPhone the installed app keeps its own storage, separate from Safari. If you join in Safari and install afterwards, you have to enter the code and your character’s PIN again in the app.',
         ],
       },
@@ -67,7 +99,7 @@ export const rulesEn: RulesContent = {
         title: 'A new character',
         blocks: [
           'On the Players tab, tap +, enter a name and a PIN. Until the organizer approves the character, it waits greyed out under “Waiting for approval” and nobody can claim it. Once approved, it receives the starting coins.',
-          'Remember your PIN. Without it you can’t reach your character from another device.',
+          'Remember your PIN. Without it you can’t reach your character from another device. You can change it in Profile if you know the current one. The organizer sets a new one if you forget it.',
         ],
       },
     },
@@ -77,11 +109,12 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Your character',
         blocks: [
-          'Tap your character in the Players list and claim it by entering its PIN. You need the PIN only once, so nobody picks someone else’s character by mistake. Your device then remembers that you are signed in as this character.',
+          'Tap your character on the Players tab and claim it by entering its PIN. You need the PIN only once, so nobody picks someone else’s character by mistake. Your device then remembers that you are signed in as this character.',
           [
             'Claiming a different character on a device releases the previous one.',
             'You can have your character on several devices at once, say your phone and a tablet.',
-            'To sign out, use “Sign out of this character” on its card.',
+            'To disconnect, use “Disconnect the character from this device” in Profile or on its card.',
+            'Profile shows how many devices the character is signed in on. More than you expected? The organizer can disconnect it from all of them and give it a new PIN.',
           ],
         ],
       },
@@ -92,7 +125,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Coins for tasks',
         blocks: [
-          'Every task has a difficulty (the dots on its card) and a reward based on it. The easiest task pays 100 coins, the hardest 200. The task card shows what it pays.',
+          'Every task has a difficulty (the bar along the right edge of its card, the harder the fuller) and a reward based on it. The easiest task pays 100 coins, the hardest 200. The task card shows what it pays.',
           [
             'A failed task costs the failed-task penalty. It is the same for everyone, whether the task was easy or hard.',
             'A round without a task costs the no-task penalty.',
@@ -153,22 +186,14 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'The poorer-player rule',
         blocks: [
-          'When several players reserve the same task for the next round, the one with fewer coins gets it. The game gives a hand to those who haven’t been so lucky yet.',
-          'What counts is the balance after the ending round is settled, so it already includes the reward or penalty for the task in that round. Not the one you see during the round. Coins spent in the auction at the same evaluation don’t count, because the auction comes after the tasks are handed out.',
-          'When two players want the task, the one with the lower balance wins.',
+          'When several players reserve the same task for the next round, it goes to the one with fewer coins. The game helps those who haven’t done so well so far.',
+          'What counts is the balance after the whole evaluation, already including the coins for the task of the round that is ending and after paying for rewards won in the auction.',
           {
             example:
-              'Example: after settlement Bára has 380 coins and Cyril 220. Cyril gets the task.',
+              'Example: After settlement Adam has 200 coins and Bára 250. Bára then pays 100 in the auction and is left with 150. Bára gets the task.',
           },
-          'A pair counts with the balance of its poorer member.',
-          {
-            example:
-              'Example: Adam (300) and Bára (150) count as 150 as a pair. They beat Cyril (200) and Dana (250), who count as 200.',
-          },
-          'In group tasks, groups don’t compete with each other. Players compete for the seats in the group, and if more sign up than there are seats, the poorest get them.',
-          'If both sides have the same balance, the earlier reservation wins. For a pair, what counts is when the initiator reserved it, not when the partner accepted. Cancelling a reservation and reserving again gives it a new time.',
-          'If the time is the same too, a fixed order in the system decides, never chance, so the same situation always ends the same way. In practice this almost never happens.',
-          'Whoever doesn’t get the task is left without one in the next round.',
+          'A pair counts with the balance of its poorer member. For a group task the places go to the poorest of those who signed up.',
+          'With equal balances, the earlier reservation wins. For a pair, the time the initiator reserved it counts. Cancelling and reserving again gets you a new time.',
         ],
       },
     },
@@ -178,7 +203,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'When it doesn’t work out',
         blocks: [
-          'Whoever doesn’t get a task at the evaluation starts the new round with the “No task” chip. That happens when they lose to a poorer player, when their pair or group doesn’t come together, or when they reserved nothing.',
+          'Whoever doesn’t get a task at the evaluation starts the new round with the “No task” chip. That happens when they lose to a poorer player, when their pair or group doesn’t come together, or when they reserved nothing. The round results tell you why.',
           'No replacement task is handed out automatically. Take a free task from the categories open for the current round. Whoever still has no task at the evaluation pays the no-task penalty.',
         ],
       },
@@ -189,13 +214,12 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Take for the current round',
         blocks: [
-          'Tap “Take for the current round” on a task. This works only for tasks from categories open for the current round that nobody has taken this round yet. Taken tasks show the “Taken” chip. If two of you tap at the same moment, only one gets it.',
+          'On a task, tap “Take for the current round”. It works only for tasks from categories open for the current round that nobody has taken this round yet. If two of you tap at once, only one gets it.',
           [
-            'A solo task is yours at once.',
-            'A pair starts with an invite, and you both get the task once your partner accepts. While the invite waits, the task is taken for everyone else. If the partner declines, it is free again.',
+            'A solo task is yours right away.',
+            'A pair starts with an invite, and you both get the task once your partner accepts. While the invite waits, the task is taken for everyone else. If your partner declines, the task becomes free again.',
             'A group task can’t be taken for the current round, only reserved.',
           ],
-          'A task taken for the current round is evaluated the same way as a reserved one.',
         ],
       },
     },
@@ -205,7 +229,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Swapping a task',
         blocks: [
-          'Open another free task and tap “Switch to this”. Your original task becomes free for the others and doesn’t count as used.',
+          'Open another free task and tap “Switch to this”, or for a pair task “Take for the current round” and invite a partner. Your original task becomes free for the others and doesn’t count as used.',
           'The organizer can turn swapping off. A player who already has a task then can’t swap it, and can’t start or accept a pair for the current round either. A player without a task can always take one.',
           'Careful: leaving a pair task takes it from your partner too.',
         ],
@@ -216,14 +240,13 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Pair invites',
         blocks: [
-          'On a pair task, choose a partner and tap “Reserve for the next round” or “Take for the current round”. Your partner sees an invite card at the top with “Accept” and “Decline”. The answer can’t be taken back. You both see it on the card until you hide it with the cross.',
+          'On a pair task, pick a partner and tap “Reserve for the next round” or “Take for the current round”. The invite pops up for your partner with “Accept” and “Decline” and waits for them in “Waiting on you”. An answer can’t be taken back.',
+          'An invite you sent is on your card in Profile together with your partner’s answer. Your partner sees it there once they accept.',
           [
-            'You can only invite someone who hasn’t done that task yet.',
-            'You can receive several invites but accept only one. Accepting another cancels the previous pair, for both of you.',
-            'Accepting an invite cancels your own reservation.',
-            'An invite for the next round that the partner hasn’t accepted by the evaluation expires. Neither of you gets the task.',
+            'You can receive several invites but accept only one for each round. Accepting another cancels the earlier one, for both of you.',
+            'Accepting an invite for the next round cancels your own reservation.',
+            'An invite for the next round that your partner hasn’t accepted by the evaluation lapses. Then neither of you gets the task.',
           ],
-          'Under the poorer-player rule, a pair counts with the balance of its poorer member.',
         ],
       },
     },
@@ -235,11 +258,12 @@ export const rulesEn: RulesContent = {
           'A pair is cancelled for both of you when either of you:',
           [
             'taps “Cancel for both” or cancels the reservation,',
-            'reserves a different task,',
+            'reserves another task,',
             'accepts another pair,',
-            'switches to a different task during the current round.',
+            'switches to another task in the current round.',
           ],
-          'The app always warns you before this happens. It doesn’t apply to group tasks: when one member leaves, the others keep the task.',
+          'The app warns you before you confirm it, but accepting another invite cancels the pair without a warning. “Waiting on you” then tells your partner why they have no task or reservation.',
+          'You call off a pair for the current round on your card in Profile with “Cancel for both”, unless the organizer has turned task swapping off. None of this applies to group tasks: when one player leaves, the others keep the task.',
         ],
       },
     },
@@ -249,18 +273,12 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Group tasks',
         blocks: [
-          'A group task has a range of players, for example 3 to 4. You don’t invite anyone, everyone reserves the task on their own. The task card shows how many have signed up so far.',
-          'At the evaluation:',
-          [
-            'with fewer players than the minimum, the group falls through and nobody gets the task,',
-            'with a number within the range, everyone gets the task,',
-            'with more players than the maximum, the poorest get the seats (on a tie, the earlier reservation) and the rest are left without a task.',
-          ],
+          'A group task has a range of players, say 3 to 4. Everyone reserves it on their own, and the task card shows how many others have signed up so far.',
+          'If fewer than the minimum turn up at the evaluation, the group lapses and nobody gets the task. If there are more than the maximum, the poorest get the places and the rest are left without a task.',
           {
             example:
-              'Example: five players with 120, 90, 300, 90 and 200 coins reserve a task for 3 to 4 players. The players with 90, 90, 120 and 200 get it. The one with 300 is left without a task.',
+              'Example: Five people with 120, 90, 300, 90 and 200 coins reserve a task for 3 to 4 players. The ones with 90, 90, 120 and 200 get it. The player with 300 is left without a task.',
           },
-          'Your card then shows who is in your group.',
         ],
       },
     },
@@ -270,7 +288,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Blind auction',
         blocks: [
-          'The price on a reward card is the starting price, the lowest possible bid. You can bid more to improve your chances. Nobody sees who bid how much, a reward only shows the number of bidders.',
+          'The price on a reward card is the starting price, the lowest possible bid. You can bid more to improve your chances. Until the evaluation nobody but the organizers sees who bid how much, a reward only shows the number of bidders. Afterwards the round results tell you who won the reward and for how much.',
           'Until the round is locked you can change or withdraw your bid. Your Profile lists your bids.',
           'With equal bids, the earlier one wins. Changing a bid moves its time to the moment of the change.',
         ],
@@ -293,7 +311,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Reward limit',
         blocks: [
-          'The organizer sets the limit, and by default it is 1 reward per round. Once you reach it, you can’t place another bid until you withdraw one.',
+          'The organizer sets the limit. Once you reach it, you can’t place another bid until you withdraw one.',
           'The limit applies to wins as well. If you would win more rewards than allowed, the extra ones go to the next highest bid. All forms count, rewards and punishments alike.',
         ],
       },
@@ -303,8 +321,8 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'A reward you won',
         blocks: [
-          'Everyone sees who won what after the evaluation. The winner’s card shows “Has a reward”, and a player hit by a punishment gets the “Targeted” chip. It stays on the cards until the next evaluation and in the transaction history for good.',
-          'The organizers arrange the reward or punishment itself. The app only records who won what.',
+          'After the evaluation everyone sees who won what on the Board under “Who won what”. The winner’s card shows “Has a reward” and the target of a punishment for someone gets the “Targeted” chip. The cards keep it until the next evaluation, and the winner keeps the reward in their transaction history too.',
+          'The organizers take care of the reward or punishment itself. The app only records who won what.',
         ],
       },
     },
@@ -329,52 +347,57 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Picking targets',
         blocks: [
-          'The reward says how many targets to pick, for example 1 to 2. You can change the targets together with your bid until the round is locked. The final targets are decided at the evaluation, so they may differ from your picks.',
+          'The reward says how many targets to pick, for example 1 to 2. You can change the targets together with your bid until the round is locked. The final targets are decided at the evaluation, so they may differ from your picks. The round results show whom the punishment finally lands on.',
         ],
       },
     },
     targetLimit: {
       summary:
-        'A player can only be a target a limited number of times per round. A player who is fully booked shows as “already taken”.',
+        'A player can be a target only a limited number of times per round. A player who is full is struck through in the list.',
       detail: {
         title: 'Target limit',
         blocks: [
-          'The organizer sets the limit, and by default each player can be the target of one punishment per round. It doesn’t apply to punishments for everyone.',
-          'During the round: once as many bids aim at a player as the limit allows, new bids can’t pick them. They become free again as soon as one of those bids changes its target or is withdrawn. A bid that already has them keeps them.',
-          'At the evaluation the targets are handed out again, starting with the highest winning bid:',
-          [
-            'the winner gets their picks, as long as those players haven’t reached the limit,',
-            'picks that have reached the limit are dropped,',
-            'if that leaves fewer targets than the minimum, the rest are filled from the players targeted the least. The fill order changes every round, so it doesn’t always land on the same people.',
-          ],
+          'The organizer sets the limit. It doesn’t apply to a punishment for everyone.',
+          'When as many bids aim at a player as the limit allows, new bids can’t pick them. They become free as soon as one of those bids changes its target or is withdrawn. A bid that already has them keeps them.',
+          'At the evaluation the limit is checked again, starting from the highest winning bid. If a winner is a target short because of it, one is filled in from the players targeted least.',
         ],
       },
     },
     lockedRound: {
       summary:
-        'Once the organizer locks the round, everything freezes. Tasks, reservations, invites and bids can’t be changed.',
+        'Once the organizer locks the round, tasks, reservations, invites and bids can’t be changed.',
       detail: {
         title: 'A locked round',
         blocks: [
-          'The organizer locks the round when they start evaluating it, and it stays locked only until the evaluation is done. Meanwhile nobody can take or change tasks, reserve, cancel reservations, answer invites, bid or withdraw bids. The round stays exactly as the organizer evaluates it.',
+          'The organizer locks the round when they start evaluating it, and it stays locked only until the evaluation is done. Meanwhile nobody can take or change tasks, reserve, cancel reservations, answer invites, bid or withdraw bids. Polls stay open. The round stays exactly as the organizer evaluates it.',
         ],
       },
     },
     evaluationOrder: {
       summary:
-        'The evaluation runs in a fixed order: tasks are settled, reservations are handed out, then the auction.',
+        'The evaluation runs in a fixed order: tasks are settled, then the auction, then reservations are handed out.',
       detail: {
         title: 'How the evaluation works',
         blocks: [
           {
             steps: [
               'Settlement: the organizer marks who completed their task. A completed task pays its reward, an unmarked one costs the failed-task penalty. Players without a task pay the no-task penalty.',
-              'Reservations: tasks for the next round are handed out by the poorer-player rule, using the balances after settlement.',
               'Auction: each reward goes to the highest bid that can afford it, paid from the balance after settlement.',
+              'Reservations: tasks for the next round are handed out by the poorer-player rule, using the balances after settlement and the auction.',
               'New round: reservations become tasks and won rewards take effect.',
             ],
           },
-          'Thanks to this order, spending in the auction never decides whether you get your reserved task.',
+        ],
+      },
+    },
+    roundResults: {
+      summary:
+        'After the evaluation the round results pop up: how your task, reservation and bids turned out.',
+      detail: {
+        title: 'Round results',
+        blocks: [
+          'Right after the evaluation the app shows you how your task, your reservation for the next round and each bid turned out, whether someone’s punishment hits you and how your balance changed. If your reservation didn’t work out, it also tells you why.',
+          'If you lose an auction, you see who won the reward and for how much. If you win, you don’t learn who else bid. Tasks work the same way: whoever gets a task only learns how many others wanted it.',
         ],
       },
     },
@@ -385,25 +408,26 @@ export const rulesEn: RulesContent = {
         title: 'A new round',
         blocks: [
           [
-            'Whoever won their reservation has a task for the new round, with their partners’ names for a pair or group.',
+            'Whoever won their reservation has a task for the new round, for pairs and groups with the partners’ names.',
             'Whoever didn’t has “No task” and can take a free task.',
-            'The next round’s categories become the new round’s categories. The organizer opens the offer for the round after again.',
-            'Reservations and bids are cleared, you start the next round from scratch.',
-            'Rewards and targets from the previous round disappear from the cards. They stay in the transaction history.',
+            'The next round’s categories become the new round’s categories. The organizer opens the next round’s offer again.',
+            'Reservations and bids are deleted, for the next round you reserve and bid again.',
+            'Rewards and targets from the previous round disappear from the cards. The winner keeps the reward in their transaction history.',
           ],
         ],
       },
     },
     profile: {
       summary:
-        'Your Profile shows your stats and transaction history. Only you and the organizers can see them.',
+        'Your Profile shows your stats and transaction history. Only you and the organizers can see them, unless the organizer turns on public profiles.',
       detail: {
         title: 'Profile',
         blocks: [
           [
-            'Your card: task, reservation, bids and rewards won.',
-            'Stats: tasks completed, rewards won, coins earned and coins spent. Earned counts only coins from completed tasks, spent only coins paid for rewards won. Penalties and organizer adjustments are in the history.',
-            'Transaction history: every task reward, penalty, reward won and organizer adjustment, with your balance after each change. The full history (“Show more”) starts with your opening balance.',
+            'Your card: what you have in the current round, what you have lined up for the next one, and your bids.',
+            'Stats: tasks completed, rewards won, coins earned and spent. Earned counts only coins for completed tasks, spent only coins for won rewards.',
+            'Transaction history: every change of your coins with the balance after it.',
+            'Public profiles: when the organizer turns them on, “Show more” under Statistics shows the best players, and in the full history you can pick any player.',
           ],
         ],
       },
@@ -411,6 +435,13 @@ export const rulesEn: RulesContent = {
     adjustments: {
       summary:
         'The organizer can add or remove coins by hand. You always see the reason in your history.',
+      detail: {
+        title: 'Coin adjustments',
+        blocks: [
+          'The organizer can add or remove coins for one player, or the same amount for several players at once. Every adjustment goes into the history with its reason.',
+          'When the organizer makes a mistake, they undo the adjustment. Nothing is deleted: the original stays in the history marked “Undone” and a new one with the opposite amount joins it. If you spent the coins in the meantime and a negative balance isn’t allowed, only what you have is taken back.',
+        ],
+      },
     },
     negativeBalance: {
       summary: 'Whether a balance can go below zero is up to the organizer.',
@@ -440,9 +471,13 @@ export const rulesEn: RulesContent = {
           [
             'what you have reserved,',
             'what you bid on, how much, and whom you want to punish,',
+            'your round results,',
             'your stats and transaction history.',
           ],
+          'When the organizer turns on public profiles, everyone sees the stats and transaction history. Your round results stay yours.',
+          'Whoever loses an auction sees the winning bid after the evaluation.',
           'A pair invite is seen only by the two of you.',
+          'In an anonymous poll nobody sees who voted for what. In a public one the organizer sees it all along, others once they have voted, and everyone once the poll is over.',
         ],
       },
     },
@@ -459,7 +494,8 @@ export const rulesEn: RulesContent = {
             'how many rewards a player can bid on and win per round,',
             'how many times a player can be the target of a punishment per round,',
             'whether a balance can go below zero,',
-            'whether a task can be swapped during the current round.',
+            'whether a task can be swapped during the current round,',
+            'whether profiles are public, so everyone sees the others’ stats and history.',
           ],
         ],
       },

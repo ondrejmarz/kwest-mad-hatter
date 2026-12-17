@@ -2,19 +2,21 @@ import { type Firestore, runTransaction } from 'firebase/firestore';
 
 import type { DomainError } from '../../domain/errors';
 import type { PlayerId } from '../../domain/ids';
+import { reservationLeftNotices } from '../../domain/pairNotice';
 import { canCancelReservation } from '../../domain/reservation';
 import { err, ok, type Result } from '../../lib/result';
 import { isOnline } from '../../platform/connectivity/isOnline';
 import { reservationDoc } from '../paths';
 import { parseReservation } from '../schemas/reservation';
 
-import { dropReservation, readTurnus } from './shared';
+import { dropReservation, readPlayer, readTurnus, writeNotices } from './shared';
 
 /**
  * Call off a reservation for the next round (spec 7) — the player's own, or a pair they accepted.
  * A pair is done together or not at all, so either member cancelling cancels it for both: the
  * reservation lives under its initiator, and deleting it also frees any invite still pending on it.
- * Secret, so no public event; only the public interest count and "has a reservation" flags move.
+ * The other member hears about it in their inbox. Secret, so no public event; only the public
+ * interest count and "has a reservation" flags move.
  */
 export async function cancelReservation(
   db: Firestore,
@@ -32,7 +34,9 @@ export async function cancelReservation(
 
     const allowed = canCancelReservation(reservation, myPlayerId, turnus);
     if (!allowed.ok) return allowed;
+    const me = await readPlayer(tx, db, t, myPlayerId);
     dropReservation(tx, db, t, reservation);
+    writeNotices(tx, db, t, reservationLeftNotices(reservation, me, turnus.currentDay));
     return ok(undefined);
   });
 }

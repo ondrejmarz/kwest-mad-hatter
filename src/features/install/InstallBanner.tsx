@@ -31,11 +31,12 @@ export function InstallBanner() {
 
   return (
     // No horizontal padding of its own — it sits in the entry shell's padded scroll area, so it
-    // matches the width of the cards below it; the bottom margin keeps them from touching.
-    <div className="mb-4">
-      {/* Same shape as the pair-invite cards (InviteBanner): the ✕ sits top-right, and the action
-          sits on its own full-width row below so it reaches the right wall, under the ✕. */}
-      <div className="rounded-2xl border border-border bg-surface-raised p-4 shadow-sm">
+    // matches the width of the cards below it; the bottom margin keeps them from touching. On a wide
+    // screen it keeps the group list's width instead of stretching across.
+    <div className="mx-auto mb-4 max-w-lg">
+      {/* A card with the ✕ top-right, and the action on its own full-width row below so it reaches
+          the right wall, under the ✕. */}
+      <div className="rounded-card border border-border bg-surface-raised p-4 shadow-sm">
         <div className="flex items-start gap-3">
           <img
             src="/pwa-192x192.png"
@@ -51,7 +52,7 @@ export function InstallBanner() {
             type="button"
             aria-label={t('common.close')}
             onClick={() => setDismissed(true)}
-            className="-mr-1 -mt-1 shrink-0 rounded-lg px-2 text-lg leading-none text-content-muted"
+            className="-mr-1 -mt-1 shrink-0 rounded-full px-2 text-lg leading-none text-content-muted"
           >
             ✕
           </button>

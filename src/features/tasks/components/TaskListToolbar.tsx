@@ -5,13 +5,14 @@ import { categoryLabel } from '../../../lib/category';
 import { TYPE_OPTIONS } from '../../../lib/group';
 import { Button } from '../../../ui/Button';
 import { Checkbox } from '../../../ui/Checkbox';
+import { Icon } from '../../../ui/Icon';
 import { Select } from '../../../ui/Select';
 import { TASK_SORTS, type TaskSort } from '../taskList';
 
 /**
- * The task list's controls (spec 9.2): sort and the one category filter share a row with the admin
- * add (+), and the two availability toggles — current round and next round — sit below it, each on
- * its own line. The category filter lists the three task types first, then every real tag; both
+ * The task list's controls (spec 9.2): sort and the one category filter share a row with the admin's
+ * "Přidat z knihovny" and add (+), and the two availability toggles — current round and next round —
+ * sit below it, each on its own line. The category filter lists the three task types first, then every real tag; both
  * filter alike. The toggles only make sense for a player with a character, so they hide otherwise.
  */
 export function TaskListToolbar({
@@ -25,6 +26,7 @@ export function TaskListToolbar({
   availTomorrow,
   onAvailTomorrowChange,
   showAvailability,
+  onAddFromLibrary,
   onAdd,
 }: {
   sort: TaskSort;
@@ -37,7 +39,9 @@ export function TaskListToolbar({
   availTomorrow: boolean;
   onAvailTomorrowChange: (checked: boolean) => void;
   showAvailability: boolean;
-  /** Present only for an admin — adds a new task. */
+  /** Present only for an admin: copies tasks in from the library. */
+  onAddFromLibrary?: () => void;
+  /** Present only for an admin: adds a new task. */
   onAdd?: () => void;
 }) {
   const { t, locale } = useTranslation();
@@ -66,15 +70,19 @@ export function TaskListToolbar({
             ))}
           </Select>
         </div>
-        {onAdd !== undefined && (
+        {onAddFromLibrary !== undefined && (
           <Button
             variant="secondary"
             size="icon"
-            className="shrink-0"
-            aria-label={t('tasks.add')}
-            onClick={onAdd}
+            aria-label={t('library.addTitle')}
+            onClick={onAddFromLibrary}
           >
-            +
+            <Icon name="library" className="h-5 w-5" />
+          </Button>
+        )}
+        {onAdd !== undefined && (
+          <Button variant="secondary" size="icon" aria-label={t('tasks.add')} onClick={onAdd}>
+            <Icon name="plus" className="h-5 w-5" />
           </Button>
         )}
       </div>

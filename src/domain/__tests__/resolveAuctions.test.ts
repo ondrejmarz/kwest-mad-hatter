@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PlayerId, RewardId } from '../ids';
-import { resolveAuctions } from '../rollover/resolveAuctions';
+import { compareBids, resolveAuctions } from '../rollover/resolveAuctions';
 
 import { makeReward, makeRewardBid } from './fixtures';
 
@@ -145,5 +145,81 @@ describe('resolveAuctions', () => {
     ]);
     expect(result.coinsAfter.get(PlayerId('greedy'))).toBe(210); // 300 − 90 (only r1)
     expect(result.coinsAfter.get(PlayerId('other'))).toBe(80);
+    expect(result.auctions[1]?.bids.map((resolved) => resolved.outcome)).toEqual(['limit', 'won']);
+  });
+
+  it('reports what became of every counted bid, in the order they were weighed', () => {
+    const bold = makeRewardBid({
+      playerId: PlayerId('bold'),
+      rewardId: RewardId('r1'),
+      amount: 90,
+    });
+    const payer = makeRewardBid({
+      playerId: PlayerId('payer'),
+      rewardId: RewardId('r1'),
+      amount: 50,
+    });
+    const late = makeRewardBid({
+      playerId: PlayerId('late'),
+      rewardId: RewardId('r1'),
+      amount: 30,
+    });
+    const ghost = makeRewardBid({
+      playerId: PlayerId('ghost'),
+      rewardId: RewardId('r1'),
+      amount: 99,
+    });
+    const result = resolveAuctions(
+      [makeReward({ id: RewardId('r1') }), makeReward({ id: RewardId('r2') })],
+      [late, ghost, payer, bold],
+      coins({ bold: 20, payer: 100, late: 100 }),
+      1,
+    );
+    // r2 drew no bid and is left out; the ghost has no balance on record and never counts.
+    expect(result.auctions).toEqual([
+      {
+        rewardId: 'r1',
+        winner: payer,
+        bids: [
+          { bid: bold, outcome: 'unaffordable', balance: 20 },
+          { bid: payer, outcome: 'won', balance: 100 },
+          { bid: late, outcome: 'outbid', balance: 100 },
+        ],
+      },
+    ]);
+  });
+
+  it('records an unsold reward with no winner', () => {
+    const result = resolveAuctions(
+      [makeReward({ id: RewardId('r1') })],
+      [makeRewardBid({ playerId: PlayerId('p1'), rewardId: RewardId('r1'), amount: 90 })],
+      coins({ p1: 20 }),
+      1,
+    );
+    expect(result.auctions[0]?.winner).toBeNull();
+  });
+});
+
+describe('compareBids', () => {
+  const bid = (playerId: string, amount: number, createdAt: number) =>
+    makeRewardBid({ playerId: PlayerId(playerId), amount, createdAt });
+
+  it('puts the higher bid first', () => {
+    expect(compareBids(bid('b', 50, 200), bid('a', 30, 100))).toBeLessThan(0);
+    expect(compareBids(bid('a', 30, 100), bid('b', 50, 200))).toBeGreaterThan(0);
+  });
+
+  it('then the earlier bid', () => {
+    expect(compareBids(bid('b', 40, 100), bid('a', 40, 200))).toBeLessThan(0);
+    expect(compareBids(bid('a', 40, 200), bid('b', 40, 100))).toBeGreaterThan(0);
+  });
+
+  it('then the smaller player id', () => {
+    expect(compareBids(bid('a', 40, 100), bid('b', 40, 100))).toBe(-1);
+    expect(compareBids(bid('b', 40, 100), bid('a', 40, 100))).toBe(1);
+  });
+
+  it('is zero for the same bid', () => {
+    expect(compareBids(bid('a', 40, 100), bid('a', 40, 100))).toBe(0);
   });
 });

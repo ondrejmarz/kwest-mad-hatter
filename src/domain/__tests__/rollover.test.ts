@@ -173,7 +173,7 @@ describe('resolveRollover — reservations (step 3)', () => {
     expect(pu(result, 'p1').needsPick).toBe(false);
     expect(pu(result, 'p2').activeTask).toBeNull();
     expect(pu(result, 'p2').needsPick).toBe(true);
-    expect(result.preview.losses.some((l) => l.playerId === 'p2')).toBe(true);
+    expect(result.results.find((r) => r.playerId === 'p2')?.reservation?.outcome).toBe('lost');
   });
 
   it('ranks on post-settlement coins, not yesterday — reversing the steps would flip the winner', () => {
@@ -197,6 +197,26 @@ describe('resolveRollover — reservations (step 3)', () => {
     // p1 fails (100 -> 20), p2 completes (50 -> 150): p1 is now poorer and wins.
     expect(pu(result, 'p1').coins).toBe(20);
     expect(pu(result, 'p2').coins).toBe(150);
+    expect(pu(result, 'p1').activeTask?.taskId).toBe('t1');
+    expect(pu(result, 'p2').activeTask).toBeNull();
+  });
+
+  it('ranks on the balance after the auction — a won reward makes its buyer poorer', () => {
+    const result = run({
+      turnus: chores,
+      players: [
+        makePlayer({ id: PlayerId('p1'), coins: 100 }),
+        makePlayer({ id: PlayerId('p2'), coins: 80 }),
+      ],
+      tasks: [t1],
+      reservations: [reserve('p1', 100), reserve('p2', 100)],
+      rewards: [makeReward({ id: RewardId('r1'), price: 10 })],
+      rewardBids: [
+        makeRewardBid({ playerId: PlayerId('p1'), rewardId: RewardId('r1'), amount: 50 }),
+      ],
+    });
+    // p1 pays 50 (100 -> 50) and so ranks ahead of p2's 80; before the auction p2 was poorer.
+    expect(pu(result, 'p1').coins).toBe(50);
     expect(pu(result, 'p1').activeTask?.taskId).toBe('t1');
     expect(pu(result, 'p2').activeTask).toBeNull();
   });
@@ -248,7 +268,7 @@ describe('resolveRollover — reservations (step 3)', () => {
     expect(pu(result, 'p1').activeTask?.taskId).toBe('t1');
     expect(pu(result, 'p2').needsPick).toBe(true);
     expect(pu(result, 'p3').needsPick).toBe(true);
-    expect(result.preview.losses).toHaveLength(2);
+    expect(result.results.filter((r) => r.reservation?.outcome === 'lost')).toHaveLength(2);
   });
 
   it('flags a player who reserved nothing as needing to pick', () => {
@@ -404,7 +424,11 @@ describe('resolveRollover — reward auctions (step 2)', () => {
     });
     expect(pu(result, 'p1').coins).toBe(40); // 100 − 60
     expect(result.preview.auctions).toEqual([
-      { rewardId: 'r1', rewardName: loc('Extra dessert'), winnerName: 'Jana', amount: 60 },
+      {
+        rewardId: 'r1',
+        rewardName: loc('Extra dessert'),
+        winner: { playerName: 'Jana', amount: 60 },
+      },
     ]);
     // The win becomes an owned-reward Purchase (price = what they paid).
     expect(result.purchases).toEqual([
@@ -427,6 +451,24 @@ describe('resolveRollover — reward auctions (step 2)', () => {
 
   it('creates no purchases when the auction has no winners', () => {
     const result = run({ turnus: { currentDay: Day(1), noPickPenalty: 0 } });
+    expect(result.purchases).toEqual([]);
+  });
+
+  it('lists a reward nobody could pay for as unsold, and leaves out one without bids', () => {
+    const result = run({
+      turnus: { currentDay: Day(1), noPickPenalty: 0 },
+      players: [makePlayer({ id: PlayerId('p1'), name: 'Jana', coins: 30 })],
+      rewards: [
+        makeReward({ id: RewardId('r1'), name: loc('Extra dessert'), price: 40 }),
+        makeReward({ id: RewardId('r2'), name: loc('Music'), price: 10 }),
+      ],
+      rewardBids: [
+        makeRewardBid({ playerId: PlayerId('p1'), rewardId: RewardId('r1'), amount: 40 }),
+      ],
+    });
+    expect(result.preview.auctions).toEqual([
+      { rewardId: 'r1', rewardName: loc('Extra dessert'), winner: null },
+    ]);
     expect(result.purchases).toEqual([]);
   });
 

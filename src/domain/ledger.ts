@@ -1,3 +1,7 @@
+import { err, ok, type Result } from '../lib/result';
+
+import { type AdjustmentPreview, previewAdjustment } from './coins';
+import type { DomainError } from './errors';
 import type { Day } from './ids';
 import type { LocalizedText, RewardForm } from './types';
 
@@ -33,10 +37,18 @@ export interface RewardLedgerEntry extends LedgerEntryShared {
   readonly form: RewardForm;
 }
 
-/** A manual coin change by an organizer, with the note they gave as its reason. */
+/**
+ * A manual coin change by an organizer, with the note they gave as its reason. Undoing one never
+ * deletes it: a new adjustment of the opposite sign points back at it (`revertsId`) and the original
+ * learns who undid it (`revertedBy`), so the history keeps both and still adds up to the balance.
+ */
 export interface AdjustLedgerEntry extends LedgerEntryShared {
   readonly kind: 'adjust';
   readonly note: string;
+  /** The entry this one undoes. */
+  readonly revertsId?: string | null;
+  /** The entry that undid this one. */
+  readonly revertedBy?: string | null;
 }
 
 export type LedgerEntry = TaskLedgerEntry | RewardLedgerEntry | AdjustLedgerEntry;
@@ -78,4 +90,38 @@ export function derivePlayerStats(entries: readonly LedgerEntry[]): PlayerStats 
     }
   }
   return { tasksCompleted, rewardsWon, coinsEarned, coinsSpent };
+}
+
+/** Whether the organizer may still undo this entry: an adjustment, not undone, not an undo itself. */
+export function canRevert(entry: LedgerEntry): entry is AdjustLedgerEntry {
+  return entry.kind === 'adjust' && !entry.revertedBy && !entry.revertsId;
+}
+
+/** Undoing an adjustment: the full opposite change asked for, and what the floor lets through. */
+export interface RevertPlan extends AdjustmentPreview {
+  readonly delta: number;
+}
+
+/**
+ * Plans undoing an organizer's adjustment against the player's balance now (spec 9.4). It asks for
+ * the opposite change, floored like any adjustment: a player who has spent a bonus since gives back
+ * only what they have when the group stops at zero, and the plan says so through `applied`. Only a
+ * live adjustment can be undone; an undo is never undone in turn, and a change the floor would
+ * flatten to nothing (or turn around) is refused rather than recorded.
+ */
+export function planRevert(
+  entry: LedgerEntry,
+  coins: number,
+  allowNegativeBalance: boolean,
+): Result<RevertPlan, DomainError> {
+  if (entry.kind !== 'adjust') return err({ code: 'NOT_AN_ADJUSTMENT' });
+  if (entry.revertsId) return err({ code: 'ADJUSTMENT_IS_REVERT' });
+  if (entry.revertedBy) return err({ code: 'ADJUSTMENT_ALREADY_REVERTED' });
+  const delta = -entry.delta;
+  const preview = previewAdjustment(coins, delta, allowNegativeBalance);
+  // Nothing to take back when the floor flattens the change to zero. It can even turn a removal into
+  // a gift, for a player left in debt from before the group stopped allowing it; undoing a bonus
+  // never hands out coins.
+  if (Math.sign(preview.applied) !== Math.sign(delta)) return err({ code: 'NOTHING_TO_REVERT' });
+  return ok({ delta, ...preview });
 }

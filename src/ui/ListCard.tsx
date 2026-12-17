@@ -9,28 +9,29 @@ import { CardLayout } from './CardLayout';
  * A row with `onClick` behaves as a button (players open a detail, a claimed player reserves a
  * task); without it, it is static. The detail dialogs reuse the same `CardLayout`, so a row and
  * its opened detail line up exactly. A `muted` row is greyed out — an inactive catalog item that only
- * an admin still sees.
+ * an admin still sees. An `edge` rides the card's right edge, in its padding, so it never shifts the
+ * layout (a task's difficulty).
  */
 export function ListCard({
   title,
-  topCenter,
   topRight,
   chips,
   description,
   footerLeft,
   footerRight,
+  edge,
   onClick,
   highlighted = false,
   muted = false,
   children,
 }: {
   title: ReactNode;
-  topCenter?: ReactNode;
   topRight?: ReactNode;
   chips?: ReactNode;
   description?: ReactNode;
   footerLeft?: ReactNode;
   footerRight?: ReactNode;
+  edge?: ReactNode;
   onClick?: () => void;
   highlighted?: boolean;
   muted?: boolean;
@@ -39,7 +40,7 @@ export function ListCard({
   const className = cx(
     // Uniform padding so nested content (the player's fact cards) sits the same distance from every
     // edge, not a tighter gap top/bottom than the sides.
-    'w-full rounded-xl border p-4 text-left',
+    'relative w-full rounded-card border p-4 text-left',
     highlighted ? 'border-accent bg-accent/5' : 'border-border bg-surface-raised',
     onClick !== undefined && 'tap-target cursor-pointer',
     muted && 'opacity-60',
@@ -49,7 +50,6 @@ export function ListCard({
     <>
       <CardLayout
         title={title}
-        {...(topCenter !== undefined ? { topCenter } : {})}
         {...(topRight !== undefined ? { topRight } : {})}
         {...(chips !== undefined ? { chips } : {})}
         {...(description !== undefined ? { description } : {})}
@@ -57,6 +57,7 @@ export function ListCard({
         {...(footerRight !== undefined ? { footerRight } : {})}
       />
       {children}
+      {edge}
     </>
   );
 

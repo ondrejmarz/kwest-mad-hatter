@@ -2,12 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
+  workflow_dispatch:
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 env:
   # Skip husky hook installation in CI.
@@ -15,8 +15,17 @@ env:
 
 jobs:
   verify:
+    concurrency:
+      group: verify-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
+      - name: Require develop for manual staging
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/develop'
+        run: |
+          echo "::error::Select develop to deploy staging."
+          exit 1
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -36,3 +45,73 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:rules
       - run: npm run build
+
+  deploy:
+    needs: verify
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: firebase-${{ github.ref }}
+      cancel-in-progress: false
+    environment: ${{ github.event_name == 'push' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_USE_EMULATORS: 'false'
+      PROVIDER: ${{ vars.WIF_PROVIDER }}
+      ACCOUNT: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check deployment configuration
+        shell: bash
+        env:
+          PRODUCTION_ID: ${{ vars.PRODUCTION_PROJECT_ID || 'kwest-mad-hatter' }}
+        run: |
+          set -eu
+          for key in PRODUCTION_ID VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_APP_ID PROVIDER ACCOUNT; do
+            if [[ -z "${!key:-}" ]]; then
+              echo "::error::Missing $key"
+              exit 1
+            fi
+          done
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            [[ "$VITE_FIREBASE_PROJECT_ID" == "$PRODUCTION_ID" ]]
+          else
+            [[ "$VITE_FIREBASE_PROJECT_ID" == kwest-test-mad-hatter ]]
+            [[ "$VITE_FIREBASE_PROJECT_ID" != "$PRODUCTION_ID" ]]
+          fi
+          [[ "$ACCOUNT" == *@"$VITE_FIREBASE_PROJECT_ID".iam.gserviceaccount.com ]]
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # Vite embeds the selected environment's web config at build time.
+      - run: npm ci
+      - run: npm run build
+      - name: Reject stale releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::error::Branch advanced. Deploy the latest commit."
+            exit 1
+          fi
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.PROVIDER }}
+          service_account: ${{ env.ACCOUNT }}
+          project_id: ${{ env.VITE_FIREBASE_PROJECT_ID }}
+      - name: Deploy Firebase
+        run: |
+          npx --no-install firebase deploy --non-interactive \
+            --project "$VITE_FIREBASE_PROJECT_ID" --only firestore,hosting

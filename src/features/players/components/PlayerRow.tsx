@@ -2,54 +2,43 @@ import { memo } from 'react';
 
 import type { PurchaseDoc } from '../../../data/schemas/purchase';
 import type { Player } from '../../../domain/types';
-import { CardTopRight } from '../../../ui/CardTopRight';
 import { CoinAmount } from '../../../ui/CoinAmount';
-import { EditButton } from '../../../ui/EditButton';
 import { ListCard } from '../../../ui/ListCard';
 
 import { PlayerChips } from './PlayerChips';
 import { type FactFilter, hasVisibleFacts, PlayerFactCards } from './PlayerFactCards';
 
 /**
- * One player in the list (spec 9.1): name, status chips, coins and (for an admin) an edit pencil.
- * Below the bands come the shared fact cards — task, won rewards, being a target, one card each — so
- * a row shows the same facts (and the same card shape) as the profile. Chips always state whether the
- * player has a task, and flag a won reward or being a target. All coin changes go through the edit
- * dialog, which requires a note.
+ * One player in the list (spec 9.1): name, status chips and coins. Below the bands come the shared
+ * fact cards — task, won rewards, being a target, one card each — so a row shows the same facts (and
+ * the same card shape) as the profile. Chips always state whether the player has a task, and flag a
+ * won reward or being a target. A tap on the card offers what the viewer may do with the character.
  */
 export const PlayerRow = memo(function PlayerRow({
   player,
   mine,
-  isAdmin,
   won,
   targetedBy,
   hasReservation,
   factFilter,
   onOpen,
-  onEdit,
 }: {
   player: Player;
   mine: boolean;
-  isAdmin: boolean;
   won: readonly PurchaseDoc[];
   targetedBy: readonly PurchaseDoc[];
   hasReservation: boolean;
   /** Which nested fact cards to show (the roster's per-tab filter, spec 9.1). */
   factFilter: FactFilter;
-  onOpen: () => void;
-  onEdit: () => void;
+  /** Called with the player's id, so the list can pass one stable callback to every row. */
+  onOpen: (playerId: string) => void;
 }) {
   return (
     <ListCard
-      onClick={onOpen}
+      onClick={() => onOpen(player.id)}
       highlighted={mine}
       title={player.name}
-      topRight={
-        <CardTopRight
-          coins={<CoinAmount amount={player.coins} />}
-          {...(isAdmin ? { edit: <EditButton onClick={onEdit} /> } : {})}
-        />
-      }
+      topRight={<CoinAmount amount={player.coins} />}
       chips={
         <PlayerChips
           player={player}

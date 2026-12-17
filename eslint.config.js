@@ -133,7 +133,7 @@ export default tseslint.config(
     files: [
       'tests/**/*.{ts,tsx}',
       'seed/**/*.ts',
-      'scripts/**/*.{ts,mjs}',
+      'scripts/**/*.ts',
       'vite.config.ts',
       'vitest.config.ts',
       'vitest.rules.config.ts',

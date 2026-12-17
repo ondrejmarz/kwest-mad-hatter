@@ -32,9 +32,10 @@ because it's a PWA it installs to the home screen and loads instantly from cache
 
 - **Vite + React 19 + TypeScript** (strict) with `react-router-dom`
 - **Tailwind CSS** with semantic design tokens (light + dark)
-- **Firebase** - Firestore + Anonymous Auth (modular SDK), nothing else
+- **Firebase** - Firestore + Anonymous Auth (modular SDK), plus Google sign-in for the app
+  owner only, nothing else
 - **zod** validates everything read from Firestore
-- **Vitest** + Testing Library + `@firebase/rules-unit-testing`
+- **Vitest** + `@firebase/rules-unit-testing`
 - **ESLint** (with enforced architecture boundaries), Prettier, husky
 - **vite-plugin-pwa** for the service worker and installable manifest
 
@@ -51,6 +52,26 @@ npm run dev
 configuration needed. To run against a real Firebase project instead, copy `.env.example` to
 `.env`, fill it in, and use `npm run dev:cloud`. Run `npm run verify` (lint + typecheck +
 tests + build) before committing.
+
+## Firebase project setup
+
+A real project needs a few clicks in the [Firebase console](https://console.firebase.google.com)
+once. The emulator needs none of them.
+
+1. **Authentication → Sign-in method:** enable **Anonymous** (every player) and **Google** (the
+   app owner only).
+2. **Authentication → Settings → Authorized domains:** add every domain the app is served from
+   (`localhost` is there already).
+3. **The app owner:** open the app, long-press its name on the entry screen to reach "Správa
+   aplikace" and sign in with Google. The page shows your uid; in **Firestore Database** create a
+   document with that uid as its id in a collection `owners` (add any field, the content does not
+   matter). The page picks it up by itself. Owners are only ever added here, never by the app.
+4. **Rules:** deploy them with `firebase deploy --only firestore:rules`.
+
+The owner then fills the library of tasks and rewards, founds groups from it (or as a copy of
+another group) and invites their first organizers, all from "Správa aplikace". Locally,
+Google sign-in goes through the Auth emulator's own account picker, and the `owners` document is
+added in the Emulator UI (`http://localhost:4000/firestore`).
 
 ## Architecture
 

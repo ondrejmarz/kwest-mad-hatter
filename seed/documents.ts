@@ -45,6 +45,46 @@ interface SeedReward {
 
 const SAMPLE_PLAYERS = ['Jana', 'Kuba', 'Míša', 'Tom', 'Eliška'];
 
+/**
+ * The library and the groups' copies (spec 4). The last few tasks and rewards are the groups' own,
+ * the rest come from the library at version 1. A few library items already have a version 2 the
+ * groups have not taken, and the demo group edited one copy itself, so "Aktualizace z knihovny"
+ * has something to show, its warning included.
+ */
+const OWN_TASKS = 3;
+const OWN_REWARDS = 2;
+const EDITED_TASK = 1;
+const TASK_UPDATES: Record<number, (task: SeedTask) => SeedTask> = {
+  0: (task) => ({ ...task, difficulty: Math.min(6, task.difficulty + 1) }),
+  1: (task) => ({ ...task, description: loc(`${task.description.cs} Nově i s fotkou.`) }),
+};
+const REWARD_UPDATES: Record<number, (reward: SeedReward) => SeedReward> = {
+  0: (reward) => ({ ...reward, price: reward.price + 20 }),
+};
+
+const OWN_ITEM = { origin: 'group', sourceId: null, sourceVersion: null, modified: false };
+const fromLibrary = (sourceId: string, modified: boolean) => ({
+  origin: 'library',
+  sourceId,
+  sourceVersion: 1,
+  modified,
+});
+
+const libraryTask = (task: SeedTask) => ({
+  ...task,
+  coinReward: 80 + task.difficulty * 20,
+  manualCoins: false,
+  active: true,
+});
+
+const libraryReward = (reward: SeedReward) => ({
+  ...reward,
+  minTargets: reward.form === 'punish_someone' ? 1 : 0,
+  maxTargets: reward.form === 'punish_someone' ? 1 : 0,
+  exclusivePerDay: false,
+  active: true,
+});
+
 function nonEmptyLines(tsv: string): string[] {
   return tsv
     .split('\n')
@@ -172,52 +212,52 @@ export function buildSeedDocuments(): SeedDocument[] {
     });
 
     tasks.forEach((task, index) => {
-      const coinReward = 80 + task.difficulty * 20;
-
-      const catalog = {
-        ...task,
-        coinReward,
-        manualCoins: false,
-        active: true,
-      };
-
-      // Globální katalog stačí vytvořit jednou.
-      if (turnus.id === turnuses[0].id) {
+      const own = index >= tasks.length - OWN_TASKS;
+      const catalog = libraryTask(task);
+      // The library goes in once; a newer version waits there for the groups to take it.
+      if (turnus.id === turnuses[0].id && !own) {
+        const update = TASK_UPDATES[index];
         docs.push({
           path: `catalogTasks/task-${index}`,
-          data: catalog,
+          data: {
+            ...(update === undefined ? catalog : libraryTask(update(task))),
+            version: update === undefined ? 1 : 2,
+            updatedAt: new Date(),
+          },
         });
       }
 
+      // The demo group edited one copy itself, so its update warns that it overwrites that.
+      const edited = turnus.id === 'demo' && index === EDITED_TASK;
       docs.push({
         path: `turnuses/${turnus.id}/tasks/task-${index}`,
         data: {
           ...catalog,
+          ...(edited ? { name: loc(`${task.name.cs} (po našem)`) } : {}),
           usedByPlayerIds: [],
+          ...(own ? OWN_ITEM : fromLibrary(`task-${index}`, edited)),
         },
       });
     });
 
     rewards.forEach((reward, index) => {
-      const catalog = {
-        ...reward,
-        minTargets: reward.form === 'punish_someone' ? 1 : 0,
-        maxTargets: reward.form === 'punish_someone' ? 1 : 0,
-        exclusivePerDay: false,
-        active: true,
-      };
-
-      // Globální katalog také pouze jednou.
-      if (turnus.id === turnuses[0].id) {
+      const own = index >= rewards.length - OWN_REWARDS;
+      const catalog = libraryReward(reward);
+      if (turnus.id === turnuses[0].id && !own) {
+        const update = REWARD_UPDATES[index];
         docs.push({
           path: `catalogRewards/reward-${index}`,
-          data: catalog,
+          data: {
+            ...(update === undefined ? catalog : libraryReward(update(reward))),
+            version: update === undefined ? 1 : 2,
+            updatedAt: new Date(),
+          },
         });
       }
 
       docs.push({
         path: `turnuses/${turnus.id}/rewards/reward-${index}`,
-        data: catalog,
+        data: { ...catalog, ...(own ? OWN_ITEM : fromLibrary(`reward-${index}`, false)) },
       });
     });
 

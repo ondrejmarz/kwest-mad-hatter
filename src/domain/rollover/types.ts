@@ -1,5 +1,6 @@
 import type { Day, PlayerId, RewardId, TaskId } from '../ids';
 import type { LedgerEntry } from '../ledger';
+import type { RankReason, RoundResult } from '../roundResult';
 import type {
   ActiveTask,
   LocalizedText,
@@ -31,6 +32,8 @@ export interface Settlement {
   readonly playerName: string;
   readonly coins: number;
   readonly delta: number;
+  /** What the rule asked for before the balance floor: the reward, or a penalty as a negative number. */
+  readonly nominal: number;
   readonly outcome: SettlementOutcome;
   readonly usedTaskId: TaskId | null;
 }
@@ -44,6 +47,33 @@ export interface Claim {
   readonly createdAt: number;
   readonly key: string;
 }
+
+/** How one claim fared in the assignment: the claim that took its task, which is itself if it won. */
+export interface ClaimOutcome {
+  readonly claim: Claim;
+  readonly winner: Claim;
+}
+
+/**
+ * A reservation that never became a claim (spec 6): a pair whose partner did not accept, a group
+ * reserver whose pool stayed below the lower bound, or one who lost a seat in an overfull group.
+ */
+export type DroppedReservation =
+  | { readonly reason: 'pairExpired'; readonly reservation: Reservation }
+  | {
+      readonly reason: 'groupTooSmall';
+      readonly reservation: Reservation;
+      readonly count: number;
+      readonly min: number;
+    }
+  | {
+      readonly reason: 'groupFull';
+      readonly reservation: Reservation;
+      readonly max: number;
+      readonly balance: number;
+      /** Why the last seated reserver ranked ahead. */
+      readonly rankReason: RankReason;
+    };
 
 export interface PlayerUpdate {
   readonly playerId: PlayerId;
@@ -64,39 +94,19 @@ export interface PreviewSettlement {
   readonly outcome: SettlementOutcome;
 }
 
-export interface PreviewAssignment {
-  readonly playerId: PlayerId;
-  readonly playerName: string;
-  readonly taskId: TaskId;
-  readonly taskName: LocalizedText;
-  readonly isGroup: boolean;
-}
-
-export interface PreviewLoss {
-  readonly playerId: PlayerId;
-  readonly playerName: string;
-  readonly taskName: LocalizedText;
-  readonly winnerName: string;
-}
-
-export interface PreviewWithoutTask {
-  readonly playerId: PlayerId;
-  readonly playerName: string;
-}
-
+/** One reward that drew a bid: who took it and for how much, or null when it went unsold. */
 export interface PreviewAuction {
   readonly rewardId: RewardId;
   readonly rewardName: LocalizedText;
-  readonly winnerName: string;
-  readonly amount: number;
+  readonly winner: { readonly playerName: string; readonly amount: number } | null;
 }
 
-/** Structured data for the admin summary screen — the same computation the write uses. */
+/**
+ * Structured data for the admin's evaluation screens — the same computation the write uses. What
+ * became of each reservation is in the round results, which the admin sees as they are.
+ */
 export interface RolloverPreview {
   readonly settlements: readonly PreviewSettlement[];
-  readonly assignments: readonly PreviewAssignment[];
-  readonly losses: readonly PreviewLoss[];
-  readonly withoutTask: readonly PreviewWithoutTask[];
   readonly auctions: readonly PreviewAuction[];
 }
 
@@ -122,5 +132,7 @@ export interface RolloverResult {
   readonly purchases: readonly Purchase[];
   /** Coin-history entries to append: one per settled player, one per auction winner. */
   readonly ledger: readonly LedgerAppend[];
+  /** Each approved player's account of the evaluated round, one stored document each. */
+  readonly results: readonly RoundResult[];
   readonly preview: RolloverPreview;
 }

@@ -1,78 +1,69 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Suspense, useState } from 'react';
 
-import { db } from '../../data/firebase';
-import { subscribePlayerLedger } from '../../data/repositories/ledger';
-import type { LedgerEntryDoc } from '../../data/schemas/ledger';
-import type { Subscription } from '../../data/subscriptions';
 import { useTranslation } from '../../i18n/LocaleProvider';
+import { lazyWithRetry } from '../../platform/lazyWithRetry';
 import { Button } from '../../ui/Button';
 import { CardLayout } from '../../ui/CardLayout';
 import { CoinAmount } from '../../ui/CoinAmount';
+import { MenuRow } from '../../ui/MenuRow';
+import { Section } from '../../ui/Section';
 import { Spinner } from '../../ui/Spinner';
+import { AppMenuRows } from '../app-menu';
 import { PlayerChips, selectPlayerFacts } from '../players';
-import { useMyPlayer, usePurchases, useReservationCounts, useSession, useTurnus } from '../session';
+import {
+  useMyPlayer,
+  usePurchases,
+  useReservationCounts,
+  useSession,
+  useShell,
+  useTurnus,
+  useTabNavigate,
+} from '../session';
 
-import { ComingSoonDialog } from './ComingSoonDialog';
+import { CharacterSection } from './CharacterSection';
+import { LeaderboardDialog } from './LeaderboardDialog';
 import { LedgerHistoryDialog } from './LedgerHistoryDialog';
 import { LedgerHistory, LedgerStats } from './ledgerView';
-import { ProfileCard } from './ProfileCard';
 import { ProfilePlans } from './ProfilePlans';
+import { usePlayerLedger } from './useLedgers';
 
-// The admin block (`Profil+`) is lazily loaded so only admin devices pull the admin chunk. The
-// dynamic import retries a few times — React caches a lazy rejection forever, so a transient
-// network/service-worker blip would otherwise wedge the section until a full reload.
-const ProfileAdminSection = lazy(async () => {
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
-    try {
-      return { default: (await import('../admin')).ProfileAdminSection };
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw lastError;
-});
+// The organizer's list comes from the admin chunk, so only admin devices load it.
+const OrganizerSection = lazyWithRetry(async () => (await import('../admin')).OrganizerSection);
 
 /**
- * The player's own profile (spec 9.1) — one player card (identity + the plan cards, same shape as a
- * roster row plus the secret reservation/bids), then stats and a coin-history preview that opens the
- * full log. Available even without a character (a nudge to pick one in Hráči, zeroed stats, empty
- * history). When an admin turns on public profiles a per-section "Zobrazit víc" appears (comparison
- * of everyone); admin actions fold in as `Profil+`.
+ * The player's own profile (spec 9.1): the player card (identity, then what they do this round and
+ * have lined up for the next, the secret parts included), the stats and a coin-history preview that
+ * opens the full log, then the app and the group (language, rules, installing, leaving) and, for an
+ * organizer, their own list. Available even without a character (a nudge to pick one among the
+ * players, zeroed stats, empty history). When an admin turns on public profiles, the stats get a
+ * leaderboard and the full history a picker for any player's.
  */
 export function ProfileScreen() {
   const { t } = useTranslation();
   const { turnus, role } = useSession();
-  const navigate = useNavigate();
+  const { beginLeave } = useShell();
+  const navigate = useTabNavigate();
   const myPlayer = useMyPlayer();
   const turnusState = useTurnus();
   const purchasesState = usePurchases();
   const countsState = useReservationCounts();
-  const [ledger, setLedger] = useState<Subscription<readonly LedgerEntryDoc[]>>({
-    status: 'loading',
-  });
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [comingOpen, setComingOpen] = useState(false);
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
 
-  const playerId = myPlayer?.id ?? null;
-  const turnusId = turnus?.id ?? null;
-  // The ledger is private to the owner (rules), so only subscribe when we hold a character.
-  useEffect(() => {
-    if (playerId === null || turnusId === null) {
-      setLedger({ status: 'ready', data: [], fromCache: false });
-      return;
-    }
-    return subscribePlayerLedger(db, turnusId, playerId, setLedger);
-  }, [playerId, turnusId]);
-
+  // Without a character there is no own ledger to read; it reads as an empty history.
+  const ledger = usePlayerLedger(turnus?.id ?? null, myPlayer?.id ?? null);
   const entries = ledger.status === 'ready' ? ledger.data : [];
   const coins = myPlayer?.coins ?? 0;
   const publicProfiles =
     turnusState.status === 'ready' && turnusState.data !== null
       ? turnusState.data.publicProfiles
       : false;
+  // The full history is worth opening once there is something in it, or anyone else's to pick.
+  const historyAvailable = entries.length > 0 || publicProfiles;
+  // A dialog whose view an admin just switched off closes for good, instead of popping back up
+  // when public profiles are turned on again.
+  if (leaderboardOpen && !publicProfiles) setLeaderboardOpen(false);
+  if (historyOpen && !historyAvailable) setHistoryOpen(false);
   const currentDay =
     turnusState.status === 'ready' && turnusState.data !== null
       ? turnusState.data.currentDay
@@ -86,80 +77,117 @@ export function ProfileScreen() {
       ? countsState.data.players[myPlayer.id] === true
       : false;
 
-  // A plain text link (no `tap-target`, which is 44px tall) so a section doesn't grow when it appears.
-  const showMore = (onClick: () => void) => (
-    <button type="button" onClick={onClick} className="shrink-0 text-sm font-medium text-accent">
-      {t('profile.showMore')}
-    </button>
-  );
-
   return (
-    <section className="flex flex-col gap-3">
-      <section className="rounded-2xl border border-border bg-surface-raised p-4">
-        {myPlayer !== null ? (
-          <>
-            <CardLayout
-              title={myPlayer.name}
-              topRight={<CoinAmount amount={myPlayer.coins} />}
-              chips={
-                <PlayerChips
-                  player={myPlayer}
-                  mine
-                  won={won}
-                  targetedBy={targetedBy}
-                  hasReservation={hasReservation}
-                />
-              }
-            />
-            <div className="mt-3 flex flex-col gap-2">
-              <ProfilePlans player={myPlayer} />
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="font-semibold text-content">{t('profile.noCharacter')}</p>
-            <p className="mt-1 text-sm text-content-muted">{t('profile.noCharacterHint')}</p>
-            <Button variant="secondary" className="mt-3" onClick={() => navigate('/players')}>
-              {t('profile.goToPlayers')}
-            </Button>
-          </>
+    // A phone shows one column: the player, stats, history, then the app and the organizer's list.
+    // From a tablet up there are two, the player and the lists beside stats and history. The column
+    // wrappers dissolve on a phone (`contents`), and `order-last` moves the lists down there.
+    <div className="flex flex-col gap-6 md:grid md:grid-cols-2 md:items-start">
+      <div className="contents md:flex md:flex-col md:gap-6">
+        <section className="rounded-card border border-border bg-surface-raised p-4">
+          {myPlayer !== null ? (
+            <>
+              <CardLayout
+                title={myPlayer.name}
+                topRight={<CoinAmount amount={myPlayer.coins} />}
+                chips={
+                  <PlayerChips
+                    player={myPlayer}
+                    mine
+                    won={won}
+                    targetedBy={targetedBy}
+                    hasReservation={hasReservation}
+                  />
+                }
+              />
+              <div className="mt-3 flex flex-col gap-2">
+                <ProfilePlans player={myPlayer} />
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold text-content">{t('profile.noCharacter')}</p>
+              <p className="mt-1 text-sm text-content-muted">{t('profile.noCharacterHint')}</p>
+              <Button variant="secondary" className="mt-3" onClick={() => navigate('/players')}>
+                {t('profile.goToPlayers')}
+              </Button>
+            </>
+          )}
+        </section>
+
+        {myPlayer !== null && (
+          <div className="order-last md:order-none">
+            <CharacterSection player={myPlayer} />
+          </div>
         )}
-      </section>
 
-      <ProfileCard
-        title={t('ledger.statsTitle')}
-        action={publicProfiles ? showMore(() => setComingOpen(true)) : undefined}
-      >
-        <LedgerStats entries={entries} />
-      </ProfileCard>
+        <Section title={t('profile.appSection')} className="order-last md:order-none">
+          <div className="divide-y divide-border rounded-card border border-border bg-surface-raised">
+            <AppMenuRows rulesPath="/rules" />
+            <MenuRow icon="leave" label={t('profile.leave')} danger onClick={beginLeave} />
+          </div>
+        </Section>
 
-      <ProfileCard
-        title={t('ledger.historyTitle')}
-        action={entries.length > 0 ? showMore(() => setHistoryOpen(true)) : undefined}
-      >
-        <LedgerHistory entries={entries} coins={coins} limit={4} />
-      </ProfileCard>
+        {role === 'admin' && (
+          <div className="order-last md:order-none">
+            <Suspense
+              fallback={
+                <div className="flex justify-center py-6">
+                  <Spinner />
+                </div>
+              }
+            >
+              <OrganizerSection />
+            </Suspense>
+          </div>
+        )}
+      </div>
 
-      {role === 'admin' && (
-        <Suspense
-          fallback={
-            <div className="flex justify-center py-6">
-              <Spinner />
-            </div>
+      <div className="contents md:flex md:flex-col md:gap-6">
+        <Section
+          title={t('ledger.statsTitle')}
+          actions={
+            publicProfiles
+              ? [{ label: t('profile.showMore'), onClick: () => setLeaderboardOpen(true) }]
+              : []
           }
         >
-          <ProfileAdminSection />
-        </Suspense>
-      )}
+          <div className="rounded-card border border-border bg-surface-raised p-4">
+            <LedgerStats entries={entries} />
+          </div>
+        </Section>
+
+        <Section
+          title={t('ledger.historyTitle')}
+          actions={
+            historyAvailable
+              ? [{ label: t('profile.showMore'), onClick: () => setHistoryOpen(true) }]
+              : []
+          }
+        >
+          <div className="rounded-card border border-border bg-surface-raised px-4 py-2">
+            <LedgerHistory entries={entries} coins={coins} limit={3} />
+          </div>
+        </Section>
+      </div>
+
+      <p className="order-last text-center text-xs tabular-nums text-content-muted md:col-span-2">
+        {t('about.version', { version: __APP_VERSION__ })}
+      </p>
 
       {historyOpen && (
         <LedgerHistoryDialog
-          entries={entries}
-          coins={coins}
+          myPlayer={myPlayer}
+          myEntries={entries}
+          publicProfiles={publicProfiles}
           onClose={() => setHistoryOpen(false)}
         />
       )}
-      {comingOpen && <ComingSoonDialog onClose={() => setComingOpen(false)} />}
-    </section>
+      {leaderboardOpen && (
+        <LeaderboardDialog
+          viewerId={myPlayer?.id ?? null}
+          onClose={() => setLeaderboardOpen(false)}
+        />
+      )}
+    </div>
   );
 }

@@ -42,14 +42,44 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Kolo',
         blocks: [
-          'Kolo trvá od jednoho vyhodnocení do dalšího. Nemusí to být den, ale doporučuje se to, protože úkoly v katalogu jsou dělané tak, aby se plnily celý den. Organizátor ovšem může vyhodnocovat víckrát denně nebo jednou za pár dní, podle vaší domluvy.',
+          'Kolo trvá od jednoho vyhodnocení do dalšího. Obvykle je to jeden den, ale záleží na organizátorovi.',
           'Během kola:',
           [
             'plníš svůj úkol na probíhající kolo,',
             'rezervuješ si úkol na příští kolo,',
             'přihazuješ v dražbě na odměny.',
           ],
-          'Na konci kola organizátor zapíše, kdo svůj úkol splnil. Aplikace rozdá mince, rozdělí úkoly na příští kolo, vyhodnotí dražbu a začne nové kolo.',
+          'Na konci kola organizátor zapíše, kdo svůj úkol splnil. Aplikace rozdá mince, vyhodnotí dražbu, rozdělí úkoly na příští kolo a začne nové kolo.',
+        ],
+      },
+    },
+    inbox: {
+      summary: 'Nahoře na Nástěnce je „Čeká na tebe“: co od tebe hra právě potřebuje.',
+      detail: {
+        title: 'Čeká na tebe',
+        blocks: [
+          'Nahoře na Nástěnce najdeš:',
+          [
+            'výsledky posledního kola, dokud je nepřijmeš,',
+            'pozvánky do dvojic, které čekají na tvou odpověď,',
+            'připomínku, když nemáš úkol na probíhající kolo nebo rezervaci na příští a to kolo už má otevřené kategorie. Když tě o ně připravil parťák, připomínka řekne proč,',
+            'ankety, ve kterých jsi ještě nehlasoval.',
+          ],
+          'Organizátor tu navíc vidí postavy, které čekají na schválení.',
+          'Kolik těchto položek je, ukazuje číslo na ikoně Nástěnky v dolní liště. Výsledky vyřídíš tlačítkem „Přijmout“, pozvánku odpovědí a připomínku tím, že ji splníš, nebo tlačítkem „Skrýt“. Co jsi skryl nebo přijal, si pamatuje každé zařízení zvlášť.',
+        ],
+      },
+    },
+    polls: {
+      summary:
+        'Organizátor může na Nástěnce vyhlásit anketu. Každá schválená postava hlasuje jednou.',
+      detail: {
+        title: 'Ankety',
+        blocks: [
+          'Ankety jsou na Nástěnce pod Současným kolem. Hlasuje se v detailu ankety (ťukni na anketu a zvol „Zobrazit detail“), kde najdeš i výsledky. Dokud anketa běží, můžeš svůj hlas změnit.',
+          'Hlasuje postava, ne zařízení. Organizátor určí, jestli jde vybrat jednu možnost, nebo víc, jestli je anketa anonymní a jestli má konec hlasování.',
+          'Výsledky uvidíš, až když sám hlasuješ, nebo když anketa skončí. Organizátor je vidí průběžně, v anonymní anketě ale ani on neví, kdo jak hlasoval.',
+          'Ankety nehýbou mincemi a hlasovat jde i v zamčeném kole. Skončené ankety najdeš pod odkazem Starší ankety.',
         ],
       },
     },
@@ -59,7 +89,9 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Vstup do skupiny',
         blocks: [
-          'Na záložce Skupiny ťukni na svou skupinu a zadej kód. Stačí to jednou, při dalším spuštění tě aplikace pustí rovnou dovnitř. Ze skupiny odejdeš ikonou vlevo v hlavičce a zpátky se vrátíš bez kódu.',
+          'Na úvodní obrazovce ťukni v sekci Skupiny na svou skupinu a zadej kód. Stačí to jednou, při dalším spuštění tě aplikace pustí rovnou dovnitř. Ze skupiny odejdeš na Profilu tlačítkem „Odejít ze skupiny“ a zpátky se vrátíš bez kódu.',
+          'Když organizátor změní kód skupiny, odhlásí tím ze skupiny všechna zařízení. Aplikace ti řekne proč, zadáš nový kód a postava ti zůstane.',
+          'Organizátorem se stane ten, komu organizátor dá jednorázovou pozvánku. Zadá ji místo kódu při vstupu do skupiny, nebo už ve skupině po dlouhém stisku nadpisu obrazovky. Pozvánka platí 24 hodin a jen jednou.',
           'Tip: Nainstaluj si aplikaci na plochu ještě před vstupem do skupiny. Na iPhonu má nainstalovaná aplikace vlastní paměť, oddělenou od Safari. Kdo vstoupí v Safari a teprve potom aplikaci nainstaluje, musí v ní zadat kód i PIN postavy znovu.',
         ],
       },
@@ -71,7 +103,7 @@ export const rulesCs: RulesContent = {
         title: 'Nová postava',
         blocks: [
           'Na záložce Hráči ťukni na +, zadej jméno a PIN. Dokud postavu organizátor neschválí, čeká šedě v sekci „Čeká na schválení“ a nejde si ji vzít. Schválením dostane postava počáteční mince.',
-          'PIN si zapamatuj. Bez něj se ke své postavě na jiném zařízení nedostaneš.',
+          'PIN si zapamatuj. Bez něj se ke své postavě na jiném zařízení nedostaneš. Na Profilu ho změníš, když znáš ten současný. Zapomenutý PIN ti nastaví organizátor.',
         ],
       },
     },
@@ -81,11 +113,12 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Tvoje postava',
         blocks: [
-          'Ťukni na svou postavu v seznamu Hráči a zaber si ji zadáním PINu. Ten je potřeba jen jednou, aby si nikdo omylem nevzal cizí postavu. Tvoje zařízení si pak přihlášení k postavě pamatuje.',
+          'Ťukni na svou postavu na záložce Hráči a zaber si ji zadáním PINu. Ten je potřeba jen jednou, aby si nikdo omylem nevzal cizí postavu. Tvoje zařízení si pak přihlášení k postavě pamatuje.',
           [
             'Když si na zařízení zabereš jinou postavu, tu předchozí tím pustíš.',
             'Svou postavu můžeš mít zároveň na víc zařízeních, třeba na telefonu i na tabletu.',
-            'Od postavy se odhlásíš na její kartě tlačítkem „Odhlásit se od postavy“.',
+            'Od postavy se odpojíš na Profilu nebo na její kartě tlačítkem „Odpojit postavu od tohoto zařízení“.',
+            'Na Profilu vidíš, na kolika zařízeních je postava přihlášená. Je jich víc, než čekáš? Organizátor ji umí odpojit ze všech zařízení a dát jí nový PIN.',
           ],
         ],
       },
@@ -96,7 +129,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Mince za úkoly',
         blocks: [
-          'Každý úkol má obtížnost (tečky na kartě) a podle ní odměnu. Nejlehčí úkol vynese 100 mincí, nejtěžší 200. Kolik který úkol vynese, vidíš na jeho kartě.',
+          'Každý úkol má obtížnost (pruh u pravého okraje karty, čím těžší, tím je plnější) a podle ní odměnu. Nejlehčí úkol vynese 100 mincí, nejtěžší 200. Kolik který úkol vynese, vidíš na jeho kartě.',
           [
             'Nesplněný úkol stojí pokutu za nesplnění. Je stejná pro všechny, ať byl úkol lehký nebo těžký.',
             'Kolo bez úkolu stojí pokutu bez úkolu.',
@@ -158,18 +191,13 @@ export const rulesCs: RulesContent = {
         title: 'Pravidlo chudšího',
         blocks: [
           'Když si stejný úkol na příští kolo zarezervuje víc hráčů, dostane ho ten, kdo má méně mincí. Hra tak pomáhá těm, kterým se zatím tolik nedaří.',
-          'Počítá se zůstatek po zúčtování právě končícího kola, tedy už s odměnou nebo pokutou za úkol z tohoto kola. Ne ten, který vidíš během kola. Útraty v dražbě ze stejného vyhodnocení se nepočítají, dražba přijde na řadu až po rozdělení úkolů.',
-          'Když o úkol stojí dva hráči, vyhraje ten s nižším zůstatkem.',
-          { example: 'Příklad: Bára má po zúčtování 380 mincí, Cyril 220. Úkol dostane Cyril.' },
-          'Za dvojici se počítá zůstatek jejího chudšího člena.',
+          'Rozhoduje zůstatek po celém vyhodnocení, tedy už s mincemi za úkol z končícího kola a po zaplacení odměn vyhraných v dražbě.',
           {
             example:
-              'Příklad: Adam (300) a Bára (150) mají jako dvojice 150. Porazí Cyrila (200) a Danu (250), kteří mají 200.',
+              'Příklad: Po zúčtování má Adam 200 mincí a Bára 250. Bára pak v dražbě zaplatí 100 a zbude jí 150. Úkol dostane Bára.',
           },
-          'U skupinových úkolů nesoupeří skupina se skupinou, ale hráči o místa ve skupině. Když se přihlásí víc hráčů, než je míst, dostanou je nejchudší.',
-          'Když mají obě strany stejně, vyhraje dřívější rezervace. U dvojice rozhoduje čas, kdy ji zakladatel zarezervoval, ne kdy parťák přijal. Kdo rezervaci zruší a zarezervuje znovu, dostane nový čas.',
-          'Když se shoduje i čas, rozhodne pevné pořadí v systému, ne náhoda. Stejná situace tak dopadne vždycky stejně. V praxi se to skoro nestane.',
-          'Kdo úkol nedostane, zůstane v příštím kole bez úkolu.',
+          'Za dvojici se počítá zůstatek jejího chudšího člena. U skupinového úkolu dostanou místa nejchudší z přihlášených.',
+          'Při stejném zůstatku vyhraje dřívější rezervace. U dvojice platí čas, kdy ji zakladatel zarezervoval. Kdo rezervaci zruší a zarezervuje znovu, dostane nový čas.',
         ],
       },
     },
@@ -179,7 +207,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Nevyšlo to',
         blocks: [
-          'Kdo při vyhodnocení úkol nedostane, začne nové kolo s chipem „Nemá úkol“. Stane se to, když prohraje s chudším, když se jeho dvojice nebo skupina nesejde, nebo když si nic nezarezervoval.',
+          'Kdo při vyhodnocení úkol nedostane, začne nové kolo s chipem „Nemá úkol“. Stane se to, když prohraje s chudším, když se jeho dvojice nebo skupina nesejde, nebo když si nic nezarezervoval. Proč to nevyšlo, uvidíš ve výsledcích kola.',
           'Náhradní úkol se nepřiděluje sám. Vezmi si některý volný úkol z kategorií otevřených pro probíhající kolo. Kdo do vyhodnocení žádný úkol mít nebude, zaplatí pokutu bez úkolu.',
         ],
       },
@@ -190,13 +218,12 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Vzít na probíhající kolo',
         blocks: [
-          'U úkolu dej „Vzít na probíhající kolo“. Jde to jen u úkolů z kategorií otevřených pro probíhající kolo, které si v tomhle kole ještě nikdo nevzal. Zabrané úkoly mají chip „Zabraný“. Když ťuknete dva naráz, dostane ho jen jeden.',
+          'U úkolu dej „Vzít na probíhající kolo“. Jde to jen u úkolů z kategorií otevřených pro probíhající kolo, které si v tomhle kole ještě nikdo nevzal. Když ťuknete dva naráz, dostane ho jen jeden.',
           [
             'Úkol pro jednotlivce je tvůj hned.',
             'Dvojici založíš pozvánkou a úkol dostanete oba, až parťák přijme. Dokud pozvánka čeká, je úkol pro ostatní zabraný. Když parťák odmítne, úkol se uvolní.',
             'Skupinový úkol na probíhající kolo vzít nejde, jen rezervovat.',
           ],
-          'Úkol vzatý na probíhající kolo se vyhodnocuje stejně jako rezervovaný.',
         ],
       },
     },
@@ -206,7 +233,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Výměna úkolu',
         blocks: [
-          'Otevři jiný volný úkol a dej „Přepnout na tenhle“. Tvůj původní úkol se uvolní pro ostatní a nepočítá se ti jako použitý.',
+          'Otevři jiný volný úkol a dej „Přepnout na tenhle“, u úkolu pro dvojici „Vzít na probíhající kolo“ a pozvi parťáka. Tvůj původní úkol se uvolní pro ostatní a nepočítá se ti jako použitý.',
           'Organizátor může výměny vypnout. Kdo už úkol má, ho pak nevymění a nemůže ani zakládat nebo přijímat dvojici na probíhající kolo. Kdo úkol nemá, si ho vzít může vždycky.',
           'Pozor: Když opustíš úkol pro dvojici, přijde o něj i tvůj parťák.',
         ],
@@ -217,14 +244,13 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Pozvánka do dvojice',
         blocks: [
-          'U úkolu pro dvojici vyber parťáka a dej „Rezervovat na příští kolo“ nebo „Vzít na probíhající kolo“. Parťák uvidí nahoře kartu s pozvánkou a tlačítky „Přijmout“ a „Odmítnout“. Odpověď se nedá vzít zpět. Oba ji uvidíte na kartě, dokud ji křížkem neschováte.',
+          'U úkolu pro dvojici vyber parťáka a dej „Rezervovat na příští kolo“ nebo „Vzít na probíhající kolo“. Parťákovi pozvánka vyskočí s tlačítky „Přijmout“ a „Odmítnout“ a počká na něj v „Čeká na tebe“. Odpověď se nedá vzít zpět.',
+          'Pozvánku, kterou jsi poslal, vidíš na Profilu na své kartě i s odpovědí parťáka. Parťák ji tam uvidí, až ji přijme.',
           [
-            'Pozvat můžeš jen hráče, který ten úkol ještě nedělal.',
-            'Pozvánek můžeš dostat víc, přijmout ale jen jednu. Přijetím další se ta předchozí zruší, a to oběma.',
-            'Přijetím pozvánky se zruší tvoje vlastní rezervace.',
+            'Pozvánek můžeš dostat víc, přijmout ale jen jednu pro každé kolo. Přijetím další se ta předchozí zruší, a to oběma.',
+            'Přijetím pozvánky na příští kolo se zruší tvoje vlastní rezervace.',
             'Pozvánka na příští kolo, kterou parťák do vyhodnocení nepřijme, propadne. Úkol pak nedostane nikdo z vás.',
           ],
-          'V pravidle chudšího se za dvojici počítá zůstatek chudšího z vás.',
         ],
       },
     },
@@ -240,7 +266,8 @@ export const rulesCs: RulesContent = {
             'přijme jinou dvojici,',
             'se v probíhajícím kole přepne na jiný úkol.',
           ],
-          'Aplikace tě na to vždycky předem upozorní. U skupinových úkolů to neplatí: když jeden odejde, ostatním úkol zůstane.',
+          'Než to potvrdíš, aplikace tě na to upozorní, přijetí jiné pozvánky ale dvojici zruší bez varování. Parťákovi pak „Čeká na tebe“ řekne, proč úkol nebo rezervaci nemá.',
+          'Dvojici na probíhající kolo zrušíš na Profilu na své kartě tlačítkem „Zrušit pro oba“, pokud organizátor nevypnul výměny úkolů. U skupinových úkolů nic z toho neplatí: když jeden odejde, ostatním úkol zůstane.',
         ],
       },
     },
@@ -250,18 +277,12 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Skupinové úkoly',
         blocks: [
-          'Skupinový úkol má rozsah hráčů, třeba 3 až 4. Parťáky nezveš, každý si úkol rezervuje sám. Kolik se jich zatím přihlásilo, ukazuje karta úkolu.',
-          'Při vyhodnocení:',
-          [
-            'když je zájemců méně, než je minimum, skupina propadne a úkol nedostane nikdo,',
-            'když je jejich počet v rozsahu, úkol dostanou všichni,',
-            'když je zájemců víc, než je maximum, místa dostanou nejchudší (při shodě dřívější rezervace) a ostatní zůstanou bez úkolu.',
-          ],
+          'Skupinový úkol má rozsah hráčů, třeba 3 až 4. Každý si ho rezervuje sám a karta úkolu ukazuje, kolik dalších se zatím přihlásilo.',
+          'Když se při vyhodnocení sejde méně zájemců, než je minimum, skupina propadne a úkol nedostane nikdo. Když je jich víc, než je maximum, dostanou místa nejchudší a ostatní zůstanou bez úkolu.',
           {
             example:
               'Příklad: Úkol pro 3 až 4 hráče si zarezervuje pět lidí se 120, 90, 300, 90 a 200 mincemi. Úkol dostanou ti se 90, 90, 120 a 200. Hráč s 300 zůstane bez úkolu.',
           },
-          'Na kartě pak uvidíš, s kým ve skupině jsi.',
         ],
       },
     },
@@ -270,7 +291,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Dražba naslepo',
         blocks: [
-          'Cena na kartě odměny je vyvolávací cena, tedy nejnižší možný přihoz. Přihodit můžeš víc a zvýšit si tak šanci. Kdo kolik přihodil, nevidí nikdo. U odměny je vidět jen počet zájemců.',
+          'Cena na kartě odměny je vyvolávací cena, tedy nejnižší možný přihoz. Přihodit můžeš víc a zvýšit si tak šanci. Kdo kolik přihodil, do vyhodnocení nevidí nikdo kromě organizátorů. U odměny je vidět jen počet zájemců. Po vyhodnocení ti výsledky kola řeknou, kdo odměnu vyhrál a za kolik.',
           'Až do zamčení kola můžeš přihoz změnit nebo stáhnout. Svoje přihozy vidíš na Profilu.',
           'Při stejném přihozu vyhraje ten dřívější. Změnou přihozu se jeho čas posune na okamžik změny.',
         ],
@@ -293,7 +314,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Limit odměn',
         blocks: [
-          'Limit určuje organizátor a v základu je nastavený na 1 odměnu za kolo. Když ho dosáhneš, další přihoz nepůjde, dokud některý nestáhneš.',
+          'Limit určuje organizátor. Když ho dosáhneš, další přihoz nepůjde, dokud některý nestáhneš.',
           'Limit platí i pro výhry. Kdybys měl vyhrát víc odměn, než smíš, další připadnou dalšímu nejvyššímu přihozu. Počítají se všechny formy, odměny i tresty.',
         ],
       },
@@ -303,7 +324,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Vyhraná odměna',
         blocks: [
-          'Kdo co vyhrál, uvidí po vyhodnocení všichni. Na kartě výherce se objeví „Má odměnu“ a hráč, kterého trest postihne, má chip „Je terčem“. Na kartách to zůstane do dalšího vyhodnocení, v historii transakcí navždy.',
+          'Kdo co vyhrál, uvidí po vyhodnocení všichni na Nástěnce v „Kdo co získal“. Na kartě výherce se objeví „Má odměnu“ a terč trestu pro někoho má chip „Je terčem“. Na kartách to zůstane do dalšího vyhodnocení, výherci zůstane odměna i v historii transakcí.',
           'Samotnou odměnu nebo trest zařídí organizátoři. Aplikace jen zaznamená, kdo co vyhrál.',
         ],
       },
@@ -327,51 +348,56 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Výběr terčů',
         blocks: [
-          'Kolik terčů vybrat, stojí u odměny, třeba 1 až 2. Terče můžeš měnit spolu s přihozem až do zamčení kola. Konečné terče se určí až při vyhodnocení, takže se od tvého výběru můžou lišit.',
+          'Kolik terčů vybrat, stojí u odměny, třeba 1 až 2. Terče můžeš měnit spolu s přihozem až do zamčení kola. Konečné terče se určí až při vyhodnocení, takže se od tvého výběru můžou lišit. Na koho trest nakonec dopadl, uvidíš ve výsledcích kola.',
         ],
       },
     },
     targetLimit: {
       summary:
-        'Jeden hráč může být terčem jen omezeněkrát za kolo. Obsazený hráč má v nabídce „už zabráno“.',
+        'Jeden hráč může být terčem jen omezeněkrát za kolo. Obsazený hráč je v nabídce přeškrtnutý.',
       detail: {
         title: 'Limit terčů',
         blocks: [
-          'Limit určuje organizátor a v základu je nastavený tak, že každý může být během kola terčem jednoho trestu. Na trest pro všechny se limit nevztahuje.',
-          'Během kola: když na hráče míří tolik přihozů, kolik povoluje limit, nové přihozy ho vybrat nemůžou. Uvolní se, jakmile některý z těch přihozů změní terč nebo se stáhne. Kdo už ho v přihozu má, o něj nepřijde.',
-          'Při vyhodnocení se terče rozdělí znovu, od nejvyššího vyhraného přihozu:',
-          [
-            'vítěz dostane své vybrané terče, pokud ještě nevyčerpaly limit,',
-            'terče, které limit vyčerpaly, mu propadnou,',
-            'když mu tak zbude méně terčů, než je minimum, doplní se z hráčů, kteří jsou terčem nejméně. Pořadí doplňování se každé kolo mění, aby to nepadalo pořád na stejné.',
-          ],
+          'Limit určuje organizátor. Na trest pro všechny se nevztahuje.',
+          'Když na hráče míří tolik přihozů, kolik povoluje limit, nové přihozy ho vybrat nemůžou. Uvolní se, jakmile některý z nich změní terč nebo se stáhne. Kdo už ho v přihozu má, o něj nepřijde.',
+          'Při vyhodnocení se limit zkontroluje znovu, od nejvyššího vyhraného přihozu. Když vítězi kvůli němu chybí terč, doplní se z hráčů, kteří jsou terčem nejméně.',
         ],
       },
     },
     lockedRound: {
       summary:
-        'Když organizátor kolo zamkne, všechno zamrzne. Úkoly, rezervace, pozvánky ani přihozy pak měnit nejde.',
+        'Když organizátor kolo zamkne, úkoly, rezervace, pozvánky ani přihozy pak měnit nejde.',
       detail: {
         title: 'Zamčené kolo',
         blocks: [
-          'Organizátor kolo zamkne, když ho začne vyhodnocovat, a zamčené zůstane jen do konce vyhodnocení. Mezitím nejde brát ani měnit úkoly, rezervovat, rušit rezervace, odpovídat na pozvánky, přihazovat ani stahovat přihozy. Kolo tak zůstane přesně takové, jaké ho organizátor vyhodnocuje.',
+          'Organizátor kolo zamkne, když ho začne vyhodnocovat, a zamčené zůstane jen do konce vyhodnocení. Mezitím nejde brát ani měnit úkoly, rezervovat, rušit rezervace, odpovídat na pozvánky, přihazovat ani stahovat přihozy. Hlasovat v anketách jde dál. Kolo tak zůstane přesně takové, jaké ho organizátor vyhodnocuje.',
         ],
       },
     },
     evaluationOrder: {
-      summary: 'Vyhodnocení jde v pevném pořadí: zúčtování úkolů, rozdělení rezervací, dražba.',
+      summary: 'Vyhodnocení jde v pevném pořadí: zúčtování úkolů, dražba, rozdělení rezervací.',
       detail: {
         title: 'Průběh vyhodnocení',
         blocks: [
           {
             steps: [
               'Zúčtování: organizátor zaškrtne, kdo svůj úkol splnil. Splněný úkol vynese svou odměnu, nezaškrtnutý stojí pokutu za nesplnění. Kdo úkol neměl, zaplatí pokutu bez úkolu.',
-              'Rezervace: úkoly na příští kolo se rozdělí podle pravidla chudšího, ze zůstatků po zúčtování.',
               'Dražba: odměny dostanou nejvyšší přihozy, které na ně mají. Platí se ze zůstatku po zúčtování.',
+              'Rezervace: úkoly na příští kolo se rozdělí podle pravidla chudšího, ze zůstatků po zúčtování i dražbě.',
               'Nové kolo: rezervace se stanou úkoly a vyhrané odměny začnou platit.',
             ],
           },
-          'Díky tomuhle pořadí utrácení v dražbě nerozhoduje o tom, jestli dostaneš rezervovaný úkol.',
+        ],
+      },
+    },
+    roundResults: {
+      summary:
+        'Po vyhodnocení ti vyskočí výsledky kola: jak dopadl tvůj úkol, rezervace a přihozy.',
+      detail: {
+        title: 'Výsledky kola',
+        blocks: [
+          'Hned po vyhodnocení ti aplikace ukáže, jak dopadl tvůj úkol, rezervace na příští kolo a každý přihoz, jestli tě postihne něčí trest a jak se změnil tvůj zůstatek. Když rezervace nevyšla, řekne i proč.',
+          'Když dražbu prohraješ, uvidíš, kdo odměnu vyhrál a za kolik. Když vyhraješ, nedozvíš se, kdo další přihazoval. U úkolů je to stejné: kdo úkol dostane, se dozví jen, kolik dalších o něj stálo.',
         ],
       },
     },
@@ -385,28 +411,36 @@ export const rulesCs: RulesContent = {
             'Kdo rezervaci vyhrál, má úkol na nové kolo. U dvojic a skupin i se jmény parťáků.',
             'Kdo nevyhrál, má „Nemá úkol“ a může si vzít volný úkol.',
             'Kategorie příštího kola se stanou kategoriemi nového kola. Nabídku na další kolo otevře organizátor znovu.',
-            'Rezervace a přihozy se smažou, na další kolo začínáš od nuly.',
-            'Odměny a terče z předchozího kola z karet zmizí. V historii transakcí zůstanou.',
+            'Rezervace a přihozy se smažou, na další kolo rezervuješ a přihazuješ znovu.',
+            'Odměny a terče z předchozího kola z karet zmizí. Vyhraná odměna zůstane výherci v historii transakcí.',
           ],
         ],
       },
     },
     profile: {
       summary:
-        'Na Profilu najdeš svoje statistiky a historii transakcí. Vidíš je jen ty a organizátoři.',
+        'Na Profilu najdeš svoje statistiky a historii transakcí. Vidíš je jen ty a organizátoři, dokud organizátor nezapne veřejné profily.',
       detail: {
         title: 'Profil',
         blocks: [
           [
-            'Tvoje karta: úkol, rezervace, přihozy a vyhrané odměny.',
-            'Statistiky: splněné úkoly, získané odměny, vydělané a utracené mince. Vydělané jsou jen mince za splněné úkoly, utracené jen mince za vyhrané odměny. Pokuty a úpravy od organizátora najdeš v historii.',
-            'Historie transakcí: každá odměna za úkol, pokuta, vyhraná odměna a úprava od organizátora, i se zůstatkem po každé změně. Celá historie („Zobrazit víc“) začíná počátečním zůstatkem.',
+            'Tvoje karta: co máš v probíhajícím kole, co máš připravené na příští a tvoje přihozy.',
+            'Statistiky: splněné úkoly, získané odměny, vydělané a utracené mince. Vydělané jsou jen mince za splněné úkoly, utracené jen mince za vyhrané odměny.',
+            'Historie transakcí: každá změna mincí i se zůstatkem po ní.',
+            'Veřejné profily: když je organizátor zapne, ukáže „Zobrazit více“ u Statistik nejlepší hráče a v celé historii si můžeš vybrat kteréhokoli hráče.',
           ],
         ],
       },
     },
     adjustments: {
       summary: 'Organizátor může mince ručně přidat nebo ubrat. Důvod vždycky uvidíš v historii.',
+      detail: {
+        title: 'Úpravy mincí',
+        blocks: [
+          'Organizátor může mince přidat nebo ubrat jednomu hráči, nebo stejnou částku víc hráčům najednou. Každá úprava se zapíše do historie i s důvodem.',
+          'Když se organizátor splete, úpravu vrátí. Nic se nesmaže: původní úprava zůstane v historii s poznámkou „Vráceno“ a přibude k ní nová s opačnou částkou. Pokud jsi mince mezitím utratil a záporný zůstatek povolený není, vezme se ti zpátky jen tolik, kolik máš.',
+        ],
+      },
     },
     negativeBalance: {
       summary: 'Jestli může zůstatek klesnout pod nulu, určuje organizátor.',
@@ -436,9 +470,13 @@ export const rulesCs: RulesContent = {
           [
             'na co máš rezervaci,',
             'kolik a na co přihazuješ a koho chceš potrestat,',
+            'tvoje výsledky kola,',
             'tvoje statistiky a historie transakcí.',
           ],
+          'Když organizátor zapne veřejné profily, vidí statistiky a historii transakcí všichni. Výsledky kola zůstanou tvoje.',
+          'Kdo v dražbě prohraje, uvidí po vyhodnocení vítězný přihoz.',
           'Pozvánku do dvojice vidíte jen vy dva.',
+          'V anonymní anketě nikdo nevidí, kdo jak hlasoval. Ve veřejné to organizátor vidí průběžně, ostatní, až sami hlasují, a po skončení ankety všichni.',
         ],
       },
     },
@@ -455,7 +493,8 @@ export const rulesCs: RulesContent = {
             'kolik odměn může hráč za kolo přihazovat a vyhrát,',
             'kolikrát může být hráč za kolo terčem trestu,',
             'jestli může zůstatek klesnout pod nulu,',
-            'jestli jde úkol v probíhajícím kole vyměnit.',
+            'jestli jde úkol v probíhajícím kole vyměnit,',
+            'jestli jsou profily veřejné, tedy jestli všichni vidí statistiky a historii ostatních.',
           ],
         ],
       },

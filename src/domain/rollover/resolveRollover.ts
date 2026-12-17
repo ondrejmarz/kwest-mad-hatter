@@ -6,6 +6,7 @@ import type { LocalizedText, Purchase } from '../types';
 import { assignPunishTargets, type PunishWin } from './assignPunishTargets';
 import { assignTasks } from './assignTasks';
 import { buildClaims } from './buildClaims';
+import { buildRoundResults } from './buildRoundResults';
 import { resolveAuctions } from './resolveAuctions';
 import { settleDay } from './settleDay';
 import { sortClaims } from './sortClaims';
@@ -13,7 +14,6 @@ import type {
   LedgerAppend,
   PlayerUpdate,
   PreviewAuction,
-  PreviewWithoutTask,
   RolloverInput,
   RolloverResult,
   TaskUpdate,
@@ -21,8 +21,9 @@ import type {
 
 /**
  * Day evaluation (spec 6) — the one function that decides the game loop:
- * settle -> rank reservations on post-settle coins -> assign -> advance -> snapshot.
- * The admin preview screen runs this exact function, so it shows what will happen.
+ * settle -> auction -> rank reservations on the final coins -> assign -> advance -> snapshot.
+ * The admin preview screen runs this exact function, so it shows what will happen. It also builds
+ * each player's account of the round, while the reservations and bids it explains still exist.
  */
 export function resolveRollover(input: RolloverInput): RolloverResult {
   const { turnus, players, tasks, reservations, rewards, rewardBids, completedPlayerIds } = input;
@@ -45,11 +46,6 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     settlements.map((settlement) => [settlement.playerId, settlement.coins] as const),
   );
 
-  // Step 3 — assign reservations for D+1, ranked on the post-settle balances (before any auction
-  // spend, so the hidden auction never leaks into who wins a contested task).
-  const claims = buildClaims(reservations, settledCoins, nextDay);
-  const assignment = assignTasks(sortClaims(claims), tasksById, nameById);
-
   // Step 2 — resolve the reward auctions; winners pay out of their post-settle balance and get a
   // Purchase doc (their owned reward, spec 8). Targets stay empty here — punishment targeting fills
   // them in a later step; the purchase id is deterministic (`${day}_${rewardId}`).
@@ -60,6 +56,12 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     turnus.maxActiveRewardsPerPlayer,
   );
   const coinsById = auction.coinsAfter;
+
+  // Step 3 — assign reservations for D+1, ranked on the final balances, after the auction: the
+  // coins everyone sees once the round is evaluated are the ones that decided a contested task.
+  // Only won bids move a balance, and those are public by then, so nothing secret leaks in.
+  const { claims, dropped } = buildClaims(reservations, coinsById, nextDay);
+  const assignment = assignTasks(sortClaims(claims), tasksById, nameById);
   // A player can win several rewards now, so a winning bid is keyed by (reward, player), not player.
   const bidByRewardPlayer = new Map(
     rewardBids.map((bid) => [`${bid.rewardId}_${bid.playerId}`, bid] as const),
@@ -130,16 +132,17 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     return { taskId, usedByPlayerIds: unique([...task.usedByPlayerIds, ...added]) };
   });
 
-  const withoutTask: readonly PreviewWithoutTask[] = playerUpdates
-    .filter((update) => update.activeTask === null)
-    .map((update) => ({ playerId: update.playerId, playerName: nameOf(update.playerId) }));
-
-  const auctions: readonly PreviewAuction[] = purchases.map((purchase) => ({
-    rewardId: purchase.rewardId,
-    rewardName: purchase.rewardName,
-    winnerName: purchase.buyerName,
-    amount: purchase.price,
-  }));
+  // Every reward that drew a bid, sold or not, in the order they were auctioned.
+  const auctions: readonly PreviewAuction[] = auction.auctions.map(({ rewardId, winner }) => {
+    const reward = rewardsById.get(rewardId);
+    invariant(reward !== undefined, 'an auctioned reward exists in the catalog');
+    return {
+      rewardId,
+      rewardName: reward.name,
+      winner:
+        winner !== null ? { playerName: nameOf(winner.playerId), amount: winner.amount } : null,
+    };
+  });
 
   // Coin-history entries (spec 9.1): a task entry for every player who moved coins or attempted a
   // task, then a reward entry for each auction winner (they pay the winning bid). The transaction
@@ -174,6 +177,22 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     })),
   ];
 
+  const results = buildRoundResults({
+    day: currentDay,
+    players: approved,
+    settlements,
+    claimOutcomes: assignment.outcomes,
+    dropped,
+    reservations: reservations.filter((reservation) => reservation.day === nextDay),
+    auctions: auction.auctions,
+    purchases,
+    tasksById,
+    rewardsById,
+    coinsAfter: coinsById,
+    winLimit: turnus.maxActiveRewardsPerPlayer,
+    nameOf,
+  });
+
   // Step 4 — advance the round: tomorrow's categories become today's, tomorrow resets to empty
   // (admins re-pick), and the day unlocks.
   return {
@@ -188,6 +207,7 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     taskUpdates,
     purchases,
     ledger,
+    results,
     preview: {
       settlements: settlements.map((settlement) => ({
         playerId: settlement.playerId,
@@ -195,9 +215,6 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
         delta: settlement.delta,
         outcome: settlement.outcome,
       })),
-      assignments: assignment.assignments,
-      losses: assignment.losses,
-      withoutTask,
       auctions,
     },
   };

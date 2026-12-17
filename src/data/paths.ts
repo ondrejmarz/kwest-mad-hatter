@@ -9,9 +9,12 @@ import { collection, doc, type Firestore } from 'firebase/firestore';
  * (or admins), never by ordinary clients.
  */
 
-// Global catalog templates, copied into a turnus on import.
-export const catalogTasksCol = (db: Firestore) => collection(db, 'catalogTasks');
-export const catalogRewardsCol = (db: Firestore) => collection(db, 'catalogRewards');
+// The library (spec 4): the app owner's tasks and rewards, which a group copies, never links to.
+// The collections keep the names of the old global catalog they grew out of.
+export const libraryTasksCol = (db: Firestore) => collection(db, 'catalogTasks');
+export const libraryTaskDoc = (db: Firestore, id: string) => doc(db, 'catalogTasks', id);
+export const libraryRewardsCol = (db: Firestore) => collection(db, 'catalogRewards');
+export const libraryRewardDoc = (db: Firestore, id: string) => doc(db, 'catalogRewards', id);
 
 // Turnus root + code/membership docs used by rules.
 export const turnusesCol = (db: Firestore) => collection(db, 'turnuses');
@@ -25,6 +28,16 @@ export const joinAttemptDoc = (db: Firestore, t: string, uid: string) =>
   doc(db, 'turnuses', t, 'joinAttempts', uid);
 export const claimAttemptDoc = (db: Firestore, t: string, uid: string) =>
   doc(db, 'turnuses', t, 'claimAttempts', uid);
+// Every membership, read only by the group's organizers and the owner (the list of organizers).
+export const membersCol = (db: Firestore, t: string) => collection(db, 'turnuses', t, 'members');
+// One-time organizer invites, keyed by their code (spec 2).
+export const organizerInvitesCol = (db: Firestore, t: string) =>
+  collection(db, 'turnuses', t, 'organizerInvites');
+export const organizerInviteDoc = (db: Firestore, t: string, code: string) =>
+  doc(db, 'turnuses', t, 'organizerInvites', code);
+
+// The app owner role (spec 2): one doc per owner uid, created by hand in the console.
+export const ownerDoc = (db: Firestore, uid: string) => doc(db, 'owners', uid);
 
 // `uid -> playerId` reverse index so rules can resolve "my player" without a query.
 export const ownerIndexDoc = (db: Firestore, t: string, uid: string) =>
@@ -42,6 +55,14 @@ export const playerAuthDoc = (db: Firestore, t: string, playerId: string) =>
 // A player's coin history (spec 9.1): an append log, one entry per coin-moving event. Auto-id docs.
 export const playerLedgerCol = (db: Firestore, t: string, playerId: string) =>
   collection(db, 'turnuses', t, 'players', playerId, 'ledger');
+export const playerLedgerDoc = (db: Firestore, t: string, playerId: string, entryId: string) =>
+  doc(db, 'turnuses', t, 'players', playerId, 'ledger', entryId);
+// A player's account of one evaluated round (spec 6), keyed by that round; written by day evaluation.
+export const playerRoundResultDoc = (db: Firestore, t: string, playerId: string, day: number) =>
+  doc(db, 'turnuses', t, 'players', playerId, 'roundResults', String(day));
+// What the other side of a pair left behind tells the player (spec 7); written by that side's commit.
+export const playerNoticesCol = (db: Firestore, t: string, playerId: string) =>
+  collection(db, 'turnuses', t, 'players', playerId, 'notices');
 export const tasksCol = (db: Firestore, t: string) => collection(db, 'turnuses', t, 'tasks');
 export const taskDoc = (db: Firestore, t: string, taskId: string) =>
   doc(db, 'turnuses', t, 'tasks', taskId);
@@ -78,3 +99,16 @@ export const purchasesCol = (db: Firestore, t: string) =>
   collection(db, 'turnuses', t, 'purchases');
 export const purchaseDoc = (db: Firestore, t: string, id: string) =>
   doc(db, 'turnuses', t, 'purchases', id);
+
+// Polls on the board (spec 9.1). A vote is a ballot with an auto id and, in an anonymous poll, no
+// name; the voter's own marker (keyed by player, readable only by them) points at it, so a character
+// votes once and can change the vote, while nobody else can tell whose ballot is whose.
+export const pollsCol = (db: Firestore, t: string) => collection(db, 'turnuses', t, 'polls');
+export const pollDoc = (db: Firestore, t: string, pollId: string) =>
+  doc(db, 'turnuses', t, 'polls', pollId);
+export const pollBallotsCol = (db: Firestore, t: string, pollId: string) =>
+  collection(db, 'turnuses', t, 'polls', pollId, 'ballots');
+export const pollBallotDoc = (db: Firestore, t: string, pollId: string, ballotId: string) =>
+  doc(db, 'turnuses', t, 'polls', pollId, 'ballots', ballotId);
+export const pollVoterDoc = (db: Firestore, t: string, pollId: string, playerId: string) =>
+  doc(db, 'turnuses', t, 'polls', pollId, 'voters', playerId);

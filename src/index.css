@@ -83,6 +83,14 @@
   .safe-top {
     padding-top: env(safe-area-inset-top);
   }
+
+  /* A sideways row that still scrolls, minus the scrollbar (the board's polls peek in instead). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /*
@@ -145,51 +153,93 @@
 }
 
 /*
- * The tab bar unfolds from under the header when a turnus opens, and folds back up fast when the
- * player leaves (AppLayout collapses it, then switches turnus). Animating the grid row keeps the
- * content below reflowing smoothly instead of jumping; the inner clips the nav while it grows.
- * Honours reduced-motion.
+ * The floating tab bar: see-through, the page blurred behind it, with a faint light edge on top
+ * like glass. It hovers clear of the bottom edge, partly inside the iPhone's home-indicator area as
+ * the system's own bar does, and `pb-nav` keeps the end of a screen scrollable out from under it.
  */
-@keyframes nav-reveal-open {
+.glass-bar {
+  background-color: rgb(var(--color-surface-raised) / 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 10px 30px rgb(0 0 0 / 0.18);
+}
+.nav-float {
+  padding-bottom: max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem));
+}
+.pb-nav {
+  padding-bottom: calc(max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem)) + 5rem);
+}
+
+/*
+ * The edges of a scrolling screen: what leaves the screen there blurs and fades into the page
+ * instead of being cut off, at the top once scrolled and at the bottom while more is below
+ * (`ui/ScrollFade` switches them on).
+ */
+.scroll-fade {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.scroll-fade[data-on='true'] {
+  opacity: 1;
+}
+.scroll-fade-top {
+  background: linear-gradient(to bottom, rgb(var(--color-surface)), rgb(var(--color-surface) / 0));
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+.scroll-fade-bottom {
+  background: linear-gradient(to top, rgb(var(--color-surface)), rgb(var(--color-surface) / 0));
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
+  mask-image: linear-gradient(to top, #000 35%, transparent);
+}
+
+/*
+ * The tab bar rises from the bottom edge when a group opens, and drops back fast when the player
+ * leaves (the shell slides it away, then switches group). Honours reduced-motion.
+ */
+@keyframes bottom-nav-in {
   from {
-    grid-template-rows: 0fr;
+    transform: translateY(100%);
   }
   to {
-    grid-template-rows: 1fr;
+    transform: translateY(0);
   }
 }
-.nav-reveal {
-  display: grid;
-  grid-template-rows: 1fr;
-  animation: nav-reveal-open 280ms cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes bottom-nav-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
 }
-.nav-reveal__inner {
-  min-height: 0;
-  overflow: hidden;
+.bottom-nav-in {
+  animation: bottom-nav-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.nav-reveal--leaving {
-  grid-template-rows: 0fr;
-  animation: none;
-  transition: grid-template-rows 150ms ease-in;
+.bottom-nav-out {
+  animation: bottom-nav-out 150ms ease-in forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-reveal {
+  .bottom-nav-in,
+  .bottom-nav-out {
     animation: none;
-  }
-  .nav-reveal--leaving {
-    transition: none;
   }
 }
 
 /*
- * A screen reached by a horizontal tab-swipe springs in from the side it came from: 'next' enters
- * from the right, 'prev' from the left. Tab taps carry no swipe state, so they don't animate. The
- * slight overshoot reads as a spring. Honours reduced-motion.
+ * A screen reached by a horizontal tab-swipe glides in from the side opposite the one the last
+ * screen was thrown to ('next' from the right, 'prev' from the left), fading up and slowing down as
+ * it lands, with no overshoot. Tab taps carry no swipe state, so they don't animate. `both` holds
+ * the first frame from the moment it mounts. Honours reduced-motion.
  */
 @keyframes swipe-in-right {
   from {
-    transform: translateX(28px);
-    opacity: 0.5;
+    transform: translateX(72px);
+    opacity: 0;
   }
   to {
     transform: translateX(0);
@@ -198,8 +248,8 @@
 }
 @keyframes swipe-in-left {
   from {
-    transform: translateX(-28px);
-    opacity: 0.5;
+    transform: translateX(-72px);
+    opacity: 0;
   }
   to {
     transform: translateX(0);
@@ -207,54 +257,14 @@
   }
 }
 .swipe-in-right {
-  animation: swipe-in-right 260ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  animation: swipe-in-right 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .swipe-in-left {
-  animation: swipe-in-left 260ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  animation: swipe-in-left 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .swipe-in-right,
   .swipe-in-left {
-    animation: none;
-  }
-}
-
-/*
- * The header's left slot differs by destination — the leave button in-turnus, the version/© credit
- * on the entry screen. Rather than blink on the swap, it slides in from the left with a fade (a small
- * settle, not a big travel) and, on leave, slides back out. Kept no slower than the tab bar: in 240ms
- * (< the bar's 280ms unfold), out 150ms (= its fold), so the button and bar leave together. Honours
- * reduced-motion.
- */
-@keyframes header-slot-in {
-  from {
-    transform: translateX(-10px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-@keyframes header-slot-out {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-10px);
-    opacity: 0;
-  }
-}
-.header-slot-in {
-  animation: header-slot-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.header-slot-out {
-  animation: header-slot-out 150ms ease-in forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .header-slot-in,
-  .header-slot-out {
     animation: none;
   }
 }

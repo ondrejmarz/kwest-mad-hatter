@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 
 import { db } from '../../../data/firebase';
 import { joinTurnus } from '../../../data/transactions/joinTurnus';
@@ -6,15 +6,15 @@ import { useTranslation } from '../../../i18n/LocaleProvider';
 import { Button } from '../../../ui/Button';
 import { Dialog } from '../../../ui/Dialog';
 import { FormError } from '../../../ui/FormError';
+import { LongPress } from '../../../ui/LongPress';
 import { TextInput } from '../../../ui/TextInput';
 import { useSession } from '../../session';
 
-const LONG_PRESS_MS = 3000;
-
 /**
- * The hidden admin unlock: a long press on the header title opens a sheet for the
- * admin code. Entering it upgrades this device to admin (joinTurnus re-runs with the admin
- * code); the role listener then reveals the Admin nav item.
+ * The hidden admin unlock: a long press on a screen's heading opens a sheet for the group's admin
+ * code or a one-time organizer invite (spec 2). Either upgrades this device to organizer
+ * (joinTurnus re-runs with it, and an invite is used up in the same commit); the role listener
+ * then reveals the organizer's actions.
  */
 export function AdminUnlockGesture({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -23,17 +23,6 @@ export function AdminUnlockGesture({ children }: { children: ReactNode }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const timer = useRef<number | null>(null);
-
-  const start = (): void => {
-    timer.current = window.setTimeout(() => setOpen(true), LONG_PRESS_MS);
-  };
-  const cancel = (): void => {
-    if (timer.current !== null) {
-      clearTimeout(timer.current);
-      timer.current = null;
-    }
-  };
 
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
@@ -52,15 +41,7 @@ export function AdminUnlockGesture({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <span
-        onPointerDown={start}
-        onPointerUp={cancel}
-        onPointerLeave={cancel}
-        onContextMenu={(event) => event.preventDefault()}
-        className="select-none"
-      >
-        {children}
-      </span>
+      <LongPress onLongPress={() => setOpen(true)}>{children}</LongPress>
       <Dialog open={open} onClose={() => setOpen(false)} title={t('admin.unlockTitle')}>
         <form onSubmit={submit} className="flex flex-col gap-3">
           <p className="text-sm text-content-muted">{t('admin.unlockHint')}</p>

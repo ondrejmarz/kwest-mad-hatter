@@ -43,7 +43,7 @@ export function CategoryPicker({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-4">
+    <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4">
       <h2 className="font-semibold text-content">{title}</h2>
       {options.length === 0 ? (
         <p className="text-sm text-content-muted">{t('catalog.noCategories')}</p>

@@ -1,15 +1,13 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
-// Unit + component tests. Rules and transaction-integration tests run under
-// vitest.rules.config.ts against the emulator.
-// Component tests opt into jsdom per-file with a `// @vitest-environment jsdom` docblock.
+// Unit tests. Rules and transaction-integration tests run under vitest.rules.config.ts against
+// the emulator.
 export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
     environment: 'node',
-    setupFiles: ['./tests/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     exclude: [
       'tests/rules/**',

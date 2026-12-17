@@ -205,6 +205,85 @@ describe('coin ledger', () => {
   it('forbids players from writing ledger entries, even their own', async () => {
     await assertFails(setDoc(doc(authed('alice'), path('players/p1/ledger/e1')), entry));
   });
+
+  it('lets only an organizer mark an adjustment undone, never a player on any history', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), path('players/p1/ledger/e1')), entry);
+      await setDoc(doc(ctx.firestore(), path('players/p2/ledger/e1')), entry);
+    });
+    // Their own history and someone else's alike: no undo mark, no undo entry.
+    await assertFails(
+      updateDoc(doc(authed('alice'), path('players/p1/ledger/e1')), { revertedBy: 'e2' }),
+    );
+    await assertFails(
+      updateDoc(doc(authed('alice'), path('players/p2/ledger/e1')), { revertedBy: 'e2' }),
+    );
+    await assertFails(
+      setDoc(doc(authed('alice'), path('players/p2/ledger/e2')), { ...entry, revertsId: 'e1' }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(authed('admin'), path('players/p1/ledger/e1')), { revertedBy: 'e2' }),
+    );
+    await assertSucceeds(
+      setDoc(doc(authed('admin'), path('players/p1/ledger/e2')), {
+        ...entry,
+        delta: -10,
+        revertsId: 'e1',
+      }),
+    );
+  });
+
+  it('opens every ledger to members while public profiles are on, even without a character', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), `turnuses/${T}`), { publicProfiles: true }),
+    );
+    await assertSucceeds(getDocs(collection(authed('bob'), path('players/p1/ledger'))));
+    await assertSucceeds(getDocs(collection(authed('dan'), path('players/p1/ledger'))));
+    await assertFails(getDocs(collection(authed('stranger'), path('players/p1/ledger'))));
+    await assertFails(setDoc(doc(authed('bob'), path('players/p1/ledger/e1')), entry));
+  });
+});
+
+describe('round results', () => {
+  const result = {
+    playerId: 'p1',
+    day: 1,
+    coinsBefore: 100,
+    coinsAfterSettlement: 250,
+    coinsAfter: 250,
+    task: { outcome: 'completed', taskName: null, partnerNames: [], delta: 150, nominal: 150 },
+    reservation: null,
+    lapsedInvites: [],
+    bids: [],
+    targetedBy: [],
+    createdAt: serverTimestamp(),
+  };
+
+  it('lets the character owner read their own round result', async () => {
+    await assertSucceeds(getDoc(doc(authed('alice'), path('players/p1/roundResults/1'))));
+  });
+
+  it("denies another player or a stranger reading someone's round result", async () => {
+    await assertFails(getDoc(doc(authed('bob'), path('players/p1/roundResults/1'))));
+    await assertFails(getDoc(doc(authed('stranger'), path('players/p1/roundResults/1'))));
+  });
+
+  it('keeps it private even while public profiles are on', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), `turnuses/${T}`), { publicProfiles: true }),
+    );
+    await assertFails(getDoc(doc(authed('bob'), path('players/p1/roundResults/1'))));
+    await assertFails(getDoc(doc(authed('dan'), path('players/p1/roundResults/1'))));
+  });
+
+  it('lets an admin read and write any round result', async () => {
+    await assertSucceeds(setDoc(doc(authed('admin'), path('players/p1/roundResults/1')), result));
+    await assertSucceeds(getDoc(doc(authed('admin'), path('players/p1/roundResults/1'))));
+  });
+
+  it('forbids players from writing round results, even their own', async () => {
+    await assertFails(setDoc(doc(authed('alice'), path('players/p1/roundResults/1')), result));
+  });
 });
 
 describe('reservations are secret', () => {
@@ -321,6 +400,131 @@ describe('leaving a pair task releases the partner', () => {
     batch.update(doc(db, path('players/p1')), { activeTask: soloT1, needsPick: false });
     batch.update(doc(db, path('players/p2')), { activeTask: soloT1, needsPick: false });
     await assertFails(batch.commit());
+  });
+});
+
+describe('notices about a pair', () => {
+  const pairNotice = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+    kind: 'inviteWithdrawn',
+    round: 'next',
+    fromPlayerId: 'p1',
+    fromName: 'Alice',
+    taskId: 't1',
+    taskName: { cs: 'T', en: '', de: '' },
+    day: 1,
+    createdAt: serverTimestamp(),
+    ...over,
+  });
+  const inbox = (db: ReturnType<typeof authed>, pid: string) =>
+    doc(collection(db, path(`players/${pid}/notices`)));
+  const pairTask = (taskId: string, partnerId: string): Record<string, unknown> => ({
+    taskId,
+    name: { cs: 'P', en: '', de: '' },
+    description: { cs: '', en: '', de: '' },
+    difficulty: 1,
+    coinReward: 150,
+    partnerIds: [partnerId],
+    partnerNames: ['X'],
+  });
+  const seedPairTask = (): Promise<void> =>
+    env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await updateDoc(doc(db, path('players/p1')), { activeTask: pairTask('pr', 'p2') });
+      await updateDoc(doc(db, path('players/p2')), { activeTask: pairTask('pr', 'p1') });
+    });
+
+  it('lets the initiator tell the invitee in the commit that withdraws the invite', async () => {
+    const db = authed('alice');
+    const batch = writeBatch(db);
+    batch.delete(doc(db, path('reservations/p1')));
+    batch.set(inbox(db, 'p2'), pairNotice());
+    await assertSucceeds(batch.commit());
+  });
+
+  it('refuses a notice without the change it tells about', async () => {
+    await assertFails(setDoc(inbox(authed('alice'), 'p2'), pairNotice()));
+  });
+
+  it("refuses a notice under someone else's name, or from outside the pair", async () => {
+    const db = authed('alice');
+    const forged = writeBatch(db);
+    forged.delete(doc(db, path('reservations/p1')));
+    forged.set(inbox(db, 'p2'), pairNotice({ fromName: 'Bob' }));
+    await assertFails(forged.commit());
+    await assertFails(
+      setDoc(inbox(authed('carol'), 'p2'), pairNotice({ fromPlayerId: 'p4', fromName: 'Carol' })),
+    );
+  });
+
+  it('lets only the player and admins read their notices, and the player clear them', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), path('players/p2/notices/n1')), pairNotice()),
+    );
+    await assertSucceeds(getDoc(doc(authed('bob'), path('players/p2/notices/n1'))));
+    await assertSucceeds(getDoc(doc(authed('admin'), path('players/p2/notices/n1'))));
+    await assertFails(getDoc(doc(authed('alice'), path('players/p2/notices/n1'))));
+    await assertFails(
+      updateDoc(doc(authed('bob'), path('players/p2/notices/n1')), { fromName: 'X' }),
+    );
+    await assertSucceeds(deleteDoc(doc(authed('bob'), path('players/p2/notices/n1'))));
+  });
+
+  it('lets a partner leaving the pair task tell the one it leaves behind', async () => {
+    await seedPairTask();
+    const db = authed('alice');
+    const left = pairNotice({ kind: 'partnerLeft', round: 'current', taskId: 'pr' });
+    const batch = writeBatch(db);
+    batch.update(doc(db, path('players/p1')), {
+      activeTask: { ...pairTask('t1', 'p2'), partnerIds: [], partnerNames: [] },
+      needsPick: false,
+    });
+    batch.update(doc(db, path('players/p2')), { activeTask: null, needsPick: true });
+    batch.set(inbox(db, 'p2'), left);
+    await assertSucceeds(batch.commit());
+    await assertFails(setDoc(inbox(authed('carol'), 'p1'), left));
+  });
+
+  it('lets a member call off the pair task for both, never leaving the partner on it', async () => {
+    await seedPairTask();
+    const db = authed('alice');
+    await assertFails(
+      updateDoc(doc(db, path('players/p1')), { activeTask: null, needsPick: true }),
+    );
+    const batch = writeBatch(db);
+    batch.update(doc(db, path('players/p1')), { activeTask: null, needsPick: true });
+    batch.update(doc(db, path('players/p2')), { activeTask: null, needsPick: true });
+    await assertSucceeds(batch.commit());
+  });
+
+  it('refuses to call off a pair task while switching tasks is off', async () => {
+    await seedPairTask();
+    await env.withSecurityRulesDisabled((ctx) =>
+      updateDoc(doc(ctx.firestore(), `turnuses/${T}`), { allowTaskSwitch: false }),
+    );
+    const db = authed('alice');
+    const batch = writeBatch(db);
+    batch.update(doc(db, path('players/p1')), { activeTask: null, needsPick: true });
+    batch.update(doc(db, path('players/p2')), { activeTask: null, needsPick: true });
+    await assertFails(batch.commit());
+  });
+
+  it('lets the initiator tell the invitee of a same-round pick withdrawn before the answer', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), path('taskClaims/1_t1')), {
+        day: 1,
+        taskId: 't1',
+        playerId: 'p1',
+        invitee: 'p2',
+        accepted: false,
+      }),
+    );
+    const db = authed('alice');
+    const withdrawn = pairNotice({ round: 'current' });
+    await assertFails(setDoc(inbox(db, 'p2'), withdrawn));
+    const batch = writeBatch(db);
+    batch.delete(doc(db, path('taskClaims/1_t1')));
+    batch.set(inbox(db, 'p2'), withdrawn);
+    await assertSucceeds(batch.commit());
   });
 });
 
@@ -634,11 +838,131 @@ describe('character claiming', () => {
   });
 
   it('lets an owner release their own character (no PIN needed to leave)', async () => {
-    await assertSucceeds(updateDoc(doc(authed('carol'), path('players/p4')), { ownerUids: [] }));
+    const db = authed('carol');
+    const batch = writeBatch(db);
+    batch.update(doc(db, path('players/p4')), { ownerUids: [] });
+    batch.delete(doc(db, path('ownerIndex/carol')));
+    await assertSucceeds(batch.commit());
+  });
+
+  it('refuses a release that keeps the device acting as the character', async () => {
+    await assertFails(updateDoc(doc(authed('carol'), path('players/p4')), { ownerUids: [] }));
   });
 
   it('forbids stripping someone else from a character', async () => {
     await assertFails(updateDoc(doc(authed('dan'), path('players/p4')), { ownerUids: [] }));
+  });
+});
+
+describe('character access', () => {
+  const pinDoc = (uid: string, pid: string) =>
+    doc(authed(uid), path(`players/${pid}/private/auth`));
+  const attempt = (uid: string, pin: string) =>
+    setDoc(doc(authed(uid), path(`claimAttempts/${uid}`)), { pin });
+
+  it('lets the owner change the PIN by proving the current one', async () => {
+    await attempt('alice', '1234');
+    await assertSucceeds(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '9876' }));
+    // The new PIN is the one a claim now needs.
+    await attempt('bob', '1234');
+    await assertFails(
+      updateDoc(doc(authed('bob'), path('players/p1')), { ownerUids: ['alice', 'bob'] }),
+    );
+    // Like the app, a used attempt is deleted before the next one (attempts are create-only).
+    await deleteDoc(doc(authed('bob'), path('claimAttempts/bob')));
+    await attempt('bob', '9876');
+    await assertSucceeds(
+      updateDoc(doc(authed('bob'), path('players/p1')), { ownerUids: ['alice', 'bob'] }),
+    );
+  });
+
+  it('refuses a PIN change without the current PIN, or from anyone but the owner', async () => {
+    await assertFails(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '9876' }));
+    await attempt('alice', '0000');
+    await assertFails(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '9876' }));
+    await attempt('bob', '1234');
+    await assertFails(setDoc(pinDoc('bob', 'p1'), { recoveryPin: '9876' }));
+  });
+
+  it('accepts only a 4-digit PIN from the owner', async () => {
+    await attempt('alice', '1234');
+    await assertFails(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '98' }));
+    await assertFails(setDoc(pinDoc('alice', 'p1'), { recoveryPin: '9876', extra: true }));
+  });
+
+  it('lets an admin set any PIN without knowing the old one', async () => {
+    await assertSucceeds(setDoc(pinDoc('admin', 'p1'), { recoveryPin: '5555' }));
+  });
+
+  it('lets an admin release a character from all its devices, and only an admin', async () => {
+    const release = (uid: string) => {
+      const db = authed(uid);
+      const batch = writeBatch(db);
+      batch.update(doc(db, path('players/p1')), { ownerUids: [] });
+      batch.delete(doc(db, path('ownerIndex/alice')));
+      return batch.commit();
+    };
+    await assertFails(release('bob'));
+    await assertSucceeds(release('admin'));
+    // Alice no longer acts as p1.
+    await assertFails(getDocs(collection(authed('alice'), path('players/p1/ledger'))));
+  });
+});
+
+describe('group code reset', () => {
+  const reset = (uid: string, epoch = 1) => {
+    const db = authed(uid);
+    const batch = writeBatch(db);
+    batch.set(doc(db, path('private/config')), { playerCode: 'NEW001' }, { merge: true });
+    batch.update(doc(db, `turnuses/${T}`), { memberEpoch: epoch });
+    batch.update(doc(db, path(`members/${uid}`)), { epoch });
+    batch.update(doc(db, path(`roles/${uid}`)), { epoch });
+    return batch.commit();
+  };
+  const rejoin = async (uid: string, code: string, epoch: number) => {
+    const db = authed(uid);
+    await setDoc(doc(db, path(`joinAttempts/${uid}`)), { code });
+    const batch = writeBatch(db);
+    batch.set(doc(db, path(`members/${uid}`)), { role: 'player', epoch });
+    batch.set(doc(db, path(`roles/${uid}`)), { role: 'player', epoch });
+    return batch.commit();
+  };
+
+  it('lets only an admin reset it', async () => {
+    await assertFails(reset('alice'));
+    await assertSucceeds(reset('admin'));
+  });
+
+  it('signs every other device out, characters included, and keeps the admin in', async () => {
+    await reset('admin');
+    await assertFails(getDoc(doc(authed('alice'), path('players/p1'))));
+    await assertFails(getDocs(collection(authed('alice'), path('players/p1/ledger'))));
+    await assertFails(updateDoc(doc(authed('alice'), path('reservations/p1')), { taskId: 't2' }));
+    await assertSucceeds(getDoc(doc(authed('admin'), path('players/p1'))));
+  });
+
+  it('takes the device back with the new code, its character still on it', async () => {
+    await reset('admin');
+    await assertFails(setDoc(doc(authed('alice'), path('joinAttempts/alice')), { code: 'PLAY01' }));
+    await assertSucceeds(rejoin('alice', 'NEW001', 1));
+    await assertSucceeds(getDocs(collection(authed('alice'), path('players/p1/ledger'))));
+  });
+
+  it('never joins a device into an old generation', async () => {
+    await reset('admin');
+    await assertFails(rejoin('newbie', 'NEW001', 0));
+  });
+
+  it('lets nobody but the resetting admin move their own membership on', async () => {
+    await assertFails(updateDoc(doc(authed('alice'), path('members/alice')), { epoch: 1 }));
+    await reset('admin');
+    await assertFails(updateDoc(doc(authed('alice'), path('members/alice')), { epoch: 1 }));
+  });
+
+  it('keeps the role doc in step with the membership generation', async () => {
+    await assertFails(
+      setDoc(doc(authed('alice'), path('roles/alice')), { role: 'player', epoch: 3 }),
+    );
   });
 });
 
@@ -708,3 +1032,128 @@ describe('turnus entry', () => {
     await assertFails(setDoc(doc(db, path('members/newbie')), { role: 'admin' }));
   });
 });
+
+describe('polls', () => {
+  // Alice is p1, Bob p2; Dan is a member without a character.
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      const poll = (over: Record<string, unknown>): Record<string, unknown> => ({
+        title: 'Kam?',
+        description: '',
+        options: ['Hory', 'Voda', 'Les'],
+        multiple: false,
+        anonymous: true,
+        deadline: null,
+        closedAt: null,
+        createdAt: serverTimestamp(),
+        ...over,
+      });
+      await setDoc(doc(db, path('polls/anon')), poll({}));
+      await setDoc(doc(db, path('polls/multi')), poll({ multiple: true }));
+      await setDoc(doc(db, path('polls/public')), poll({ anonymous: false }));
+      await setDoc(doc(db, path('polls/closed')), poll({ closedAt: serverTimestamp() }));
+      await setDoc(
+        doc(db, path('polls/expired')),
+        poll({ deadline: new Date(Date.now() - 60_000) }),
+      );
+      await setDoc(doc(db, path('polls/closed/ballots/old')), { choices: [1] });
+    });
+  });
+
+  // The first vote: a fresh ballot and the voter's marker pointing at it, in one commit.
+  const vote = (uid: string, pollId: string, pid: string, ballot: Record<string, unknown>) => {
+    const db = authed(uid);
+    const batch = writeBatch(db);
+    const ballotRef = doc(collection(db, path(`polls/${pollId}/ballots`)));
+    batch.set(ballotRef, ballot);
+    batch.set(doc(db, path(`polls/${pollId}/voters/${pid}`)), { ballotId: ballotRef.id });
+    return { commit: () => batch.commit(), ballotId: ballotRef.id };
+  };
+
+  it('lets members read polls and only admins write them', async () => {
+    await assertSucceeds(getDoc(doc(authed('dan'), path('polls/anon'))));
+    await assertFails(updateDoc(doc(authed('alice'), path('polls/anon')), { closedAt: null }));
+    await assertSucceeds(
+      updateDoc(doc(authed('admin'), path('polls/anon')), { closedAt: serverTimestamp() }),
+    );
+  });
+
+  it('takes a nameless vote in an anonymous poll, once per character', async () => {
+    await assertSucceeds(vote('alice', 'anon', 'p1', { choices: [0] }).commit());
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [1] }).commit());
+  });
+
+  it('refuses a named ballot in an anonymous poll', async () => {
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [0], playerId: 'p1' }).commit());
+  });
+
+  it('refuses a ballot without its marker, or a marker without its ballot', async () => {
+    const db = authed('alice');
+    await assertFails(addBallot(db, 'anon', { choices: [0] }));
+    await assertFails(setDoc(doc(db, path('polls/anon/voters/p1')), { ballotId: 'nothing' }));
+  });
+
+  it('refuses a vote for another character or without one', async () => {
+    await assertFails(vote('alice', 'anon', 'p2', { choices: [0] }).commit());
+    await assertFails(vote('dan', 'anon', 'p3', { choices: [0] }).commit());
+  });
+
+  it('checks the choices against the poll', async () => {
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [] }).commit());
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [0, 1] }).commit());
+    await assertFails(vote('alice', 'anon', 'p1', { choices: [3] }).commit());
+    await assertFails(vote('alice', 'multi', 'p1', { choices: [1, 1] }).commit());
+    await assertSucceeds(vote('alice', 'multi', 'p1', { choices: [0, 2] }).commit());
+  });
+
+  it('makes a public ballot name its voter truthfully', async () => {
+    await assertFails(vote('alice', 'public', 'p1', { choices: [0] }).commit());
+    await assertFails(vote('alice', 'public', 'p1', { choices: [0], playerId: 'p2' }).commit());
+    await assertSucceeds(vote('alice', 'public', 'p1', { choices: [0], playerId: 'p1' }).commit());
+  });
+
+  it('refuses votes once the poll is closed or past its deadline', async () => {
+    await assertFails(vote('alice', 'closed', 'p1', { choices: [0] }).commit());
+    await assertFails(vote('alice', 'expired', 'p1', { choices: [0] }).commit());
+  });
+
+  it('lets a voter change their own ballot only', async () => {
+    const first = vote('alice', 'anon', 'p1', { choices: [0] });
+    await first.commit();
+    const bobs = vote('bob', 'anon', 'p2', { choices: [2] });
+    await bobs.commit();
+    await assertSucceeds(
+      setDoc(doc(authed('alice'), path(`polls/anon/ballots/${first.ballotId}`)), { choices: [1] }),
+    );
+    await assertFails(
+      setDoc(doc(authed('alice'), path(`polls/anon/ballots/${bobs.ballotId}`)), { choices: [1] }),
+    );
+    await assertFails(
+      updateDoc(doc(authed('alice'), path('polls/anon/voters/p1')), { ballotId: 'x' }),
+    );
+  });
+
+  it('shows the ballots after voting, after the end, and to admins', async () => {
+    const ballots = (uid: string, pollId: string) =>
+      getDocs(collection(authed(uid), path(`polls/${pollId}/ballots`)));
+    await assertFails(ballots('alice', 'anon'));
+    await vote('alice', 'anon', 'p1', { choices: [0] }).commit();
+    await assertSucceeds(ballots('alice', 'anon'));
+    await assertFails(ballots('bob', 'anon'));
+    await assertSucceeds(ballots('admin', 'anon'));
+    await assertSucceeds(ballots('dan', 'closed'));
+  });
+
+  it('keeps the voter marker to its owner, while admins can delete it', async () => {
+    await vote('alice', 'anon', 'p1', { choices: [0] }).commit();
+    await assertSucceeds(getDoc(doc(authed('alice'), path('polls/anon/voters/p1'))));
+    await assertFails(getDoc(doc(authed('bob'), path('polls/anon/voters/p1'))));
+    await assertFails(getDoc(doc(authed('admin'), path('polls/anon/voters/p1'))));
+    await assertSucceeds(deleteDoc(doc(authed('admin'), path('polls/anon/voters/p1'))));
+  });
+});
+
+function addBallot(db: ReturnType<typeof authed>, pollId: string, data: Record<string, unknown>) {
+  return setDoc(doc(collection(db, path(`polls/${pollId}/ballots`))), data);
+}

@@ -3,6 +3,7 @@ import { type Firestore, runTransaction, serverTimestamp } from 'firebase/firest
 import { pairPartnerOf, partnerToRelease } from '../../domain/activeTask';
 import type { DomainError } from '../../domain/errors';
 import { TaskId } from '../../domain/ids';
+import { partnerLeftNotice } from '../../domain/pairNotice';
 import { pickTaskNow as decidePick } from '../../domain/pickTask';
 import { err, ok, type Result } from '../../lib/result';
 import { isOnline } from '../../platform/connectivity/isOnline';
@@ -10,7 +11,7 @@ import { playerDoc, taskClaimDoc, taskDoc } from '../paths';
 import { parseTask } from '../schemas/catalog';
 import { holdsTask, parseTaskClaim } from '../schemas/taskClaim';
 
-import { readPlayer, readPlayerOrNull, readTurnus } from './shared';
+import { readPlayer, readPlayerOrNull, readTurnus, writeNotices } from './shared';
 
 /**
  * Take a task for the CURRENT round, first-come (spec 7) — whether the player had no task or is
@@ -20,7 +21,7 @@ import { readPlayer, readPlayerOrNull, readTurnus } from './shared';
  * `activeTask` in the same commit. Two players racing the same task contend on that one marker doc,
  * so exactly one wins. Switching releases the player's previous claim in the same commit, freeing
  * that task again — and a pair is done together or not at all, so switching away from a pair task
- * takes it from the partner too (`partnerToRelease`).
+ * takes it from the partner too (`partnerToRelease`), who hears about it in their inbox.
  */
 export async function pickTaskNow(
   db: Firestore,
@@ -67,8 +68,9 @@ export async function pickTaskNow(
       createdAt: serverTimestamp(),
     });
     tx.update(playerDoc(db, t, playerId), { activeTask: picked.value, needsPick: false });
-    if (released !== null) {
+    if (released !== null && previous !== null) {
       tx.update(playerDoc(db, t, released), { activeTask: null, needsPick: true });
+      writeNotices(tx, db, t, [partnerLeftNotice(released, player, previous, turnus.currentDay)]);
     }
     return ok(undefined);
   });

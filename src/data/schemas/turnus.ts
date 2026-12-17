@@ -29,8 +29,21 @@ export const turnusSchema = z.object({
   // Whether a player holding a task this round may swap it (spec 7). Defaulted on, the behaviour
   // before the setting existed, so older turnus docs keep working.
   allowTaskSwitch: z.boolean().default(true),
+  // The membership generation (spec 3): resetting the group code moves it on, and a membership
+  // from an earlier one no longer counts. Turnus docs from before it read as generation 0.
+  memberEpoch: z.number().int().nonnegative().default(0),
   nextDayCategories: z.array(z.string()).readonly(),
   currentDayCategories: z.array(z.string()).readonly(),
+  // What a group being founded is still to receive (spec 4); null once it is all in, and on every
+  // group from before the founding wizard.
+  setup: z
+    .object({
+      copyFrom: z.string().nullable(),
+      taskIds: z.array(z.string()).readonly(),
+      rewardIds: z.array(z.string()).readonly(),
+    })
+    .nullable()
+    .default(null),
 });
 
 export type Turnus = z.infer<typeof turnusSchema>;
@@ -55,9 +68,36 @@ export function toTurnusSettings(t: Turnus): TurnusSettings {
 export const parseTurnus = (id: string, data: DocumentData): Turnus | null =>
   parseDoc(turnusSchema, 'turnus', id, data);
 
-/** The owner's own role doc — the only membership doc a client may read (spec 4). */
-export const roleSchema = z.object({ role: z.enum(['player', 'admin']) });
+/**
+ * The owner's own role doc — the only membership doc a client may read (spec 4). It mirrors the
+ * members doc, the generation it joined in included (none, from before generations, reads as 0).
+ */
+export const roleSchema = z.object({
+  role: z.enum(['player', 'admin']),
+  epoch: z.number().int().nonnegative().default(0),
+});
 export type Role = z.infer<typeof roleSchema>['role'];
+export type Membership = z.infer<typeof roleSchema>;
 
-export const parseRole = (id: string, data: DocumentData): Role | null =>
-  parseDoc(roleSchema, 'role', id, data)?.role ?? null;
+export const parseMembership = (id: string, data: DocumentData): Membership | null =>
+  parseDoc(roleSchema, 'role', id, data);
+
+/**
+ * What a device's membership is worth now: its role while it belongs to the turnus's current
+ * generation, `stale` once a code reset has left it behind (the device needs the new code), `none`
+ * if it never joined.
+ */
+export type MembershipStatus =
+  | { readonly status: 'member'; readonly role: Role }
+  | { readonly status: 'stale' }
+  | { readonly status: 'none' };
+
+export function membershipStatus(
+  membership: Membership | null,
+  memberEpoch: number,
+): MembershipStatus {
+  if (membership === null) return { status: 'none' };
+  return membership.epoch === memberEpoch
+    ? { status: 'member', role: membership.role }
+    : { status: 'stale' };
+}

@@ -8,10 +8,34 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
 
+    // The app owner (spec 2): an `owners/{uid}` doc created by hand in the console. The owner founds,
+    // opens and archives groups and manages their organizers, but reads nothing secret inside one:
+    // to play, they join like anyone else.
+    function isOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/owners/$(uid()));
+    }
+
+    function turnusRef(t) { return /databases/$(database)/documents/turnuses/$(t); }
     function memberRef(t) {
       return /databases/$(database)/documents/turnuses/$(t)/members/$(uid());
     }
-    function isMember(t) { return signedIn() && exists(memberRef(t)); }
+    function memberRefOf(t, u) {
+      return /databases/$(database)/documents/turnuses/$(t)/members/$(u);
+    }
+    // Resetting the group code starts a new membership generation (`memberEpoch` on the turnus), and
+    // a members doc from an earlier one no longer counts: every device has to enter the new code.
+    // Docs from before generations existed carry none, which reads as generation 0.
+    function memberEpoch(t) { return get(turnusRef(t)).data.get('memberEpoch', 0); }
+
+    // A group is being founded while its plan is on its doc (spec 4): the owner is still filling it,
+    // and nobody joins it yet. Read after the write, so a commit that changes the plan is judged by
+    // what it leaves.
+    function founding(t) { return getAfter(turnusRef(t)).data.get('setup', null) != null; }
+
+    function isMember(t) {
+      return signedIn() && exists(memberRef(t))
+        && get(memberRef(t)).data.get('epoch', 0) == memberEpoch(t);
+    }
     function isAdmin(t) { return isMember(t) && get(memberRef(t)).data.role == 'admin'; }
 
     function codes(t) {
@@ -22,10 +46,105 @@ service cloud.firestore {
     }
     function joinCode(t) { return get(joinAttemptRef(t)).data.code; }
 
+    // The shared admin code still works while a group has one; the owner may switch it off by
+    // removing it from private/config, after which only invites make organizers.
+    function adminCodeMatches(t, code) { return code == codes(t).get('adminCode', null); }
+    function inviteRef(t, code) {
+      return /databases/$(database)/documents/turnuses/$(t)/organizerInvites/$(code);
+    }
+    // A one-time organizer invite (spec 2) named `code` exists and has not expired on the server's clock.
+    function inviteLive(t, code) {
+      return exists(inviteRef(t, code)) && request.time < get(inviteRef(t, code)).data.expiresAt;
+    }
+    // The device's joinAttempt names a live invite that this very commit deletes, so an invite makes
+    // exactly one organizer and a second use finds nothing.
+    function redeemsInvite(t) {
+      return inviteLive(t, joinCode(t)) && !existsAfter(inviteRef(t, joinCode(t)));
+    }
+    // Joining with a code (spec 3, 11), always into the current generation: the player code makes a
+    // player; the admin code, or an invite used up in the same commit, makes an organizer.
+    function joinsWithCode(t) {
+      return exists(joinAttemptRef(t))
+        && !founding(t)
+        && request.resource.data.get('epoch', 0) == memberEpoch(t)
+        && ((request.resource.data.role == 'player' && joinCode(t) == codes(t).playerCode)
+          || (request.resource.data.role == 'admin'
+            && (adminCodeMatches(t, joinCode(t)) || redeemsInvite(t))));
+    }
+    // An organizer or the owner demotes an organizer to player (spec 2). Only the role changes.
+    function demotesOrganizer(t) {
+      return (isAdmin(t) || isOwner())
+        && resource.data.role == 'admin'
+        && request.resource.data.role == 'player'
+        && onlyChanged(['role']);
+    }
+    // An invite's code is 8 characters of the unambiguous alphabet; it carries when it was made, by
+    // whom, and when it runs out: within a day (a little slack for the device clock that sets it).
+    function validInvite(code) {
+      let i = request.resource.data;
+      return code.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && i.keys().hasOnly(['createdAt', 'expiresAt', 'createdBy'])
+        && i.keys().hasAll(['createdAt', 'expiresAt', 'createdBy'])
+        && i.createdAt == request.time
+        && i.createdBy == uid()
+        && i.expiresAt is timestamp
+        && i.expiresAt > request.time
+        && i.expiresAt <= request.time + duration.value(25, 'h');
+    }
+    // The device redeeming `code` deletes the invite in the commit that makes it an organizer.
+    function redeemsOwnInvite(t, code) {
+      return signedIn()
+        && exists(joinAttemptRef(t))
+        && joinCode(t) == code
+        && request.time < resource.data.expiresAt
+        && getAfter(memberRef(t)).data.role == 'admin';
+    }
+
+    // A group the owner founds (spec 2): its id is its slug, it starts hidden (`archived`) at the
+    // first round with no membership generation moved on yet, and carries the settings an organizer
+    // later tunes, and the plan of what it is still to receive (spec 4): the library items picked
+    // for it, or the group it copies.
+    function validGroupName(name) { return name is string && name.size() > 0 && name.size() <= 80; }
+    function validSetup(t, setup) {
+      return setup is map
+        && setup.keys().hasOnly(['copyFrom', 'taskIds', 'rewardIds'])
+        && setup.keys().hasAll(['copyFrom', 'taskIds', 'rewardIds'])
+        && setup.taskIds is list
+        && setup.rewardIds is list
+        && (setup.copyFrom == null || (setup.copyFrom is string && setup.copyFrom != t));
+    }
+    function validNewTurnus(t) {
+      let d = request.resource.data;
+      let fields = ['name', 'slug', 'archived', 'currentDay', 'dayLocked', 'memberEpoch',
+        'startingCoins', 'failPenalty', 'noPickPenalty', 'allowNegativeBalance',
+        'maxActiveRewardsPerPlayer', 'maxActivePunishesPerPlayer', 'publicProfiles',
+        'allowTaskSwitch', 'nextDayCategories', 'currentDayCategories', 'setup'];
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && validSetup(t, d.setup)
+        && validGroupName(d.name)
+        && d.slug == t && t.size() <= 40 && t.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && d.archived == true
+        && d.currentDay == 1
+        && d.dayLocked == false
+        && d.memberEpoch == 0
+        && d.startingCoins is number && d.startingCoins >= 0
+        && d.failPenalty is number && d.failPenalty >= 0
+        && d.noPickPenalty is number && d.noPickPenalty >= 0
+        && d.maxActiveRewardsPerPlayer is number && d.maxActiveRewardsPerPlayer >= 0
+        && d.maxActivePunishesPerPlayer is number && d.maxActivePunishesPerPlayer >= 0
+        && d.allowNegativeBalance is bool
+        && d.publicProfiles is bool
+        && d.allowTaskSwitch is bool
+        && d.nextDayCategories == []
+        && d.currentDayCategories == [];
+    }
+
     function ownerIndexRef(t) {
       return /databases/$(database)/documents/turnuses/$(t)/ownerIndex/$(uid());
     }
-    function hasPlayer(t) { return signedIn() && exists(ownerIndexRef(t)); }
+    // A character acts only through a current membership, so a device the code reset left behind
+    // can't keep playing on its old character either.
+    function hasPlayer(t) { return isMember(t) && exists(ownerIndexRef(t)); }
     function myPlayerId(t) { return get(ownerIndexRef(t)).data.playerId; }
 
     function onlyChanged(fields) {
@@ -40,6 +159,12 @@ service cloud.firestore {
     // where switching was always allowed.
     function switchAllowed(t) {
       return get(/databases/$(database)/documents/turnuses/$(t)).data.get('allowTaskSwitch', true) == true;
+    }
+
+    // The admin setting that opens every player's stats and coin history to the group (spec 9.1).
+    // Missing on older turnus docs, which stay private.
+    function publicProfiles(t) {
+      return get(/databases/$(database)/documents/turnuses/$(t)).data.get('publicProfiles', false) == true;
     }
 
     function taskRef(t, taskId) {
@@ -85,15 +210,29 @@ service cloud.firestore {
     }
 
     // A pair is done together or not at all (spec 7): when one member leaves a pair task for another
-    // task, the partner loses it too. Any player may clear someone's task — to nothing, needing a
-    // pick again — but only a pair task whose single partner no longer holds it after this write, so
-    // it can never strip a task from a pair that is still together.
+    // task, the partner loses it too. Any player may clear someone else's task — to nothing, needing
+    // a pick again — but only a pair task whose single partner no longer holds it after this write, so
+    // it can never strip a task from a pair that is still together. Clearing one's own goes through
+    // `leavesPairTask`, which also asks whether tasks may change mid-round.
     function releasesAbandonedPair(t) {
       return resource.data.activeTask != null
         && onlyChanged(['activeTask', 'needsPick'])
         && request.resource.data.activeTask == null
         && request.resource.data.needsPick == true
         && dayUnlocked(t)
+        && resource.data.activeTask.get('partnerIds', []).size() == 1
+        && leftTask(t, resource.data.activeTask.partnerIds[0], resource.data.activeTask.taskId);
+    }
+    // A member calls off the current round's pair task for both (spec 7): they clear their own task
+    // only in the commit that clears the partner's too, so a pair still ends together, and only while
+    // tasks may change mid-round, since both are then free to take another.
+    function leavesPairTask(t) {
+      return resource.data.activeTask != null
+        && onlyChanged(['activeTask', 'needsPick'])
+        && request.resource.data.activeTask == null
+        && request.resource.data.needsPick == true
+        && dayUnlocked(t)
+        && switchAllowed(t)
         && resource.data.activeTask.get('partnerIds', []).size() == 1
         && leftTask(t, resource.data.activeTask.partnerIds[0], resource.data.activeTask.taskId);
     }
@@ -128,12 +267,74 @@ service cloud.firestore {
         && pinMatches(t, pid);
     }
     // One device owns one character: claiming a new one releases the old by removing only its
-    // own uid (no PIN needed to leave a character you already hold).
+    // own uid (no PIN needed to leave a character you already hold). The device's ownerIndex must
+    // stop pointing here in the same commit, so no device acts as a character that no longer lists
+    // it, out of sight of an organizer releasing the character from all its devices.
     function releasesOwnership(t, pid) {
       return onlyChanged(['ownerUids'])
         && uid() in resource.data.ownerUids
-        && request.resource.data.ownerUids == resource.data.ownerUids.removeAll([uid()]);
+        && request.resource.data.ownerUids == resource.data.ownerUids.removeAll([uid()])
+        && (!existsAfter(ownerIndexRef(t)) || getAfter(ownerIndexRef(t)).data.playerId != pid);
     }
+    // The owner may change the character's PIN by proving the current one (a claimAttempt, as for
+    // a claim). Nobody, the owner included, ever reads it back.
+    function changesOwnPin(t, pid) {
+      return hasPlayer(t) && pid == myPlayerId(t) && pinMatches(t, pid)
+        && request.resource.data.keys().hasOnly(['recoveryPin'])
+        && request.resource.data.recoveryPin is string
+        && request.resource.data.recoveryPin.matches('^[0-9]{4}$');
+    }
+    // A notice in another player's inbox (spec 7) names the round it happened in, a stamp from the
+    // server, and its sender under their real name.
+    function validNotice(t) {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['kind', 'round', 'fromPlayerId', 'fromName', 'taskId', 'taskName', 'day', 'createdAt'])
+        && n.keys().hasAll(['kind', 'round', 'fromPlayerId', 'fromName', 'taskId', 'taskName', 'day', 'createdAt'])
+        && n.taskId is string
+        && n.taskName is map
+        && n.createdAt == request.time
+        && n.day == get(/databases/$(database)/documents/turnuses/$(t)).data.currentDay
+        && n.fromName == get(/databases/$(database)/documents/turnuses/$(t)/players/$(n.fromPlayerId)).data.name;
+    }
+    // `owner`'s reservation held a pair with `invitee` for the noticed task, and this write ends it:
+    // deleting the reservation, or replacing it with one for another task or without them.
+    function pairEnds(t, owner, invitee) {
+      let ref = /databases/$(database)/documents/turnuses/$(t)/reservations/$(owner);
+      return exists(ref)
+        && invitee in get(ref).data.invitees
+        && get(ref).data.taskId == request.resource.data.taskId
+        && (!existsAfter(ref)
+          || getAfter(ref).data.taskId != get(ref).data.taskId
+          || !(invitee in getAfter(ref).data.invitees));
+    }
+    // The sender ends a reservation pair for the next round they share with `pid` (spec 7), as its
+    // initiator or as its invitee.
+    function endsReservationPair(t, pid) {
+      let me = myPlayerId(t);
+      return request.resource.data.fromPlayerId == me && (pairEnds(t, me, pid) || pairEnds(t, pid, me));
+    }
+    // The sender withdraws a current-round pick inviting `pid` before they answered it.
+    function withdrawsPick(t, pid) {
+      let n = request.resource.data;
+      let ref = /databases/$(database)/documents/turnuses/$(t)/taskClaims/$(string(n.day) + '_' + n.taskId);
+      return n.fromPlayerId == myPlayerId(t)
+        && exists(ref)
+        && get(ref).data.playerId == myPlayerId(t)
+        && get(ref).data.get('invitee', '') == pid
+        && get(ref).data.get('accepted', true) == false
+        && !existsAfter(ref);
+    }
+    // `pid` held the noticed pair task with the sender as their partner, and this write takes it.
+    function releasesPartner(t, pid) {
+      let ref = /databases/$(database)/documents/turnuses/$(t)/players/$(pid);
+      let task = get(ref).data.activeTask;
+      return task != null
+        && task.get('partnerIds', []).size() == 1
+        && task.partnerIds[0] == request.resource.data.fromPlayerId
+        && task.taskId == request.resource.data.taskId
+        && getAfter(ref).data.activeTask == null;
+    }
+
     // An invited player sets or flips only their own answer in the reservation's `responses`
     // map (spec 7); they must be one of the invited, and may touch no other field or key.
     function respondsToInvite(t, pid) {
@@ -144,59 +345,157 @@ service cloud.firestore {
              .affectedKeys().hasOnly([myPlayerId(t)]);
     }
 
-    // Global catalog templates — read-only for clients; copied into a turnus by admins.
-    match /catalogTasks/{id} { allow read: if signedIn(); allow write: if false; }
-    match /catalogRewards/{id} { allow read: if signedIn(); allow write: if false; }
+    // Polls. A poll is open until closed by hand or until its deadline passes on the
+    // server's clock.
+    function pollRef(t, p) {
+      return /databases/$(database)/documents/turnuses/$(t)/polls/$(p);
+    }
+    function voterRef(t, p, pid) {
+      return /databases/$(database)/documents/turnuses/$(t)/polls/$(p)/voters/$(pid);
+    }
+    function pollOpen(poll) {
+      return poll.get('closedAt', null) == null
+        && (poll.get('deadline', null) == null || request.time < poll.deadline);
+    }
+    // The requester's character has voted in the poll.
+    function hasVoted(t, p) {
+      return hasPlayer(t) && exists(voterRef(t, p, myPlayerId(t)));
+    }
+    // A ballot names one or more of the poll's options by position (at most ten, so the first N of
+    // 0..9), each once, only one in a single choice poll, while the poll is open. An anonymous
+    // poll's ballot holds nothing else; a public one also names its voter, truthfully.
+    function validBallot(t, p) {
+      let poll = get(pollRef(t, p)).data;
+      let b = request.resource.data;
+      return pollOpen(poll)
+        && b.choices is list
+        && b.choices.size() >= 1
+        && (poll.multiple == true || b.choices.size() == 1)
+        && b.choices.toSet().size() == b.choices.size()
+        && b.choices.toSet().hasOnly([0, 1, 2, 3, 4, 5, 6, 7, 8, 9][0:poll.options.size()])
+        && ((poll.anonymous == true && b.keys().hasOnly(['choices']))
+          || (poll.anonymous == false
+            && b.keys().hasOnly(['choices', 'playerId'])
+            && b.playerId == myPlayerId(t)));
+    }
+
+    // The library (spec 4): the app owner keeps it, anyone signed in reads it, and a group copies
+    // from it. Every save moves the version on by one and stamps the time, which is how a group can
+    // tell a newer one is out. An item is switched off, never deleted.
+    function validLibrarySave() {
+      let d = request.resource.data;
+      return d.version is int
+        && d.version == (resource == null ? 1 : resource.data.get('version', 1) + 1)
+        && d.updatedAt == request.time;
+    }
+    match /catalogTasks/{id} {
+      allow read: if signedIn();
+      allow create, update: if isOwner() && validLibrarySave();
+      allow delete: if false;
+    }
+    match /catalogRewards/{id} {
+      allow read: if signedIn();
+      allow create, update: if isOwner() && validLibrarySave();
+      allow delete: if false;
+    }
+
+    // The app owner role (spec 2), granted by hand in the console, never by a client. Each owner
+    // reads only their own, to learn that they are one.
+    match /owners/{u} {
+      allow read: if signedIn() && uid() == u;
+      allow write: if false;
+    }
 
     match /turnuses/{t} {
       // The turnus doc is public (listing + entry). Codes are in private/config, never here.
       allow read: if signedIn();
-      allow create: if false; // turnuses are provisioned by seed/console
-      allow update: if isAdmin(t);
-      allow delete: if false;
+      // Only the app owner founds a group (spec 2), hidden until they open it.
+      allow create: if isOwner() && validNewTurnus(t);
+      // Organizers run the game but never touch the founding plan; the owner only opens, archives or
+      // renames a group, and clears its plan once it is filled (spec 4), never sets one again. A
+      // group is opened only once it is founded.
+      allow update: if (isAdmin(t)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['setup']))
+        || (isOwner()
+          && onlyChanged(['archived', 'name', 'setup'])
+          && request.resource.data.archived is bool
+          && validGroupName(request.resource.data.name)
+          && (request.resource.data.get('setup', null) == null
+            || request.resource.data.setup == resource.data.get('setup', null))
+          && (request.resource.data.archived == true
+            || request.resource.data.get('setup', null) == null));
+      // A group whose founding never finished may be thrown away: nobody can be in it yet.
+      allow delete: if isOwner() && resource.data.get('setup', null) != null;
 
-      // Codes: no client ever reads them; rules read via get(). An admin may set them.
+      // Codes: no client ever reads them; rules read via get(). An admin may set them, and the owner
+      // too: the player code of a group they found, or switching the admin code off.
       match /private/{doc} {
         allow read: if false;
-        allow write: if isAdmin(t);
+        allow write: if isAdmin(t) || isOwner();
       }
 
-      // Membership is rules-only. Role is derived from which code the joinAttempt matched;
-      // the same rule upgrades a player to admin with a valid admin joinAttempt. Stepping DOWN from
-      // admin to player needs no code — reducing your own privileges is always safe (spec 3c).
+      // Membership is rules-only. Role is derived from which code the joinAttempt matched (or the
+      // organizer invite it used up); the same rule upgrades a player to admin. Stepping DOWN from
+      // admin to player needs no code — reducing your own privileges is always safe (spec 3c) — and
+      // an organizer or the owner may demote another organizer too. Organizers and the owner read
+      // the memberships, for the list of organizers. A join always lands in the current generation;
+      // the admin who resets the code carries their own membership into the new one in the same
+      // commit, and only them.
       match /members/{u} {
-        allow read: if false;
-        allow create: if signedIn() && uid() == u && exists(joinAttemptRef(t))
-          && ((request.resource.data.role == 'player' && joinCode(t) == codes(t).playerCode)
-            || (request.resource.data.role == 'admin' && joinCode(t) == codes(t).adminCode));
-        allow update: if signedIn() && uid() == u
+        allow read: if isAdmin(t) || isOwner();
+        allow create: if signedIn() && uid() == u && joinsWithCode(t);
+        allow update: if signedIn()
           && (
-            (exists(joinAttemptRef(t))
-              && ((request.resource.data.role == 'player' && joinCode(t) == codes(t).playerCode)
-                || (request.resource.data.role == 'admin' && joinCode(t) == codes(t).adminCode)))
-            || (resource.data.role == 'admin'
-              && request.resource.data.role == 'player'
-              && onlyChanged(['role']))
+            (uid() == u
+              && (joinsWithCode(t)
+                || (resource.data.role == 'admin'
+                  && request.resource.data.role == 'player'
+                  && onlyChanged(['role']))
+                || (isAdmin(t)
+                  && onlyChanged(['epoch'])
+                  && request.resource.data.epoch == getAfter(turnusRef(t)).data.get('memberEpoch', 0))))
+            || demotesOrganizer(t)
           );
         allow delete: if false;
       }
 
-      // Only the owner reads their own role; it must mirror the members doc committed alongside it.
+      // Only the owner reads their own role; it must mirror the members doc committed alongside it,
+      // generation included, so a device can tell it was left behind by a code reset. Demoting
+      // another organizer mirrors the members doc the same commit sets to player.
       match /roles/{u} {
         allow read: if signedIn() && uid() == u;
         allow create, update: if signedIn() && uid() == u
-          && request.resource.data.role == getAfter(memberRef(t)).data.role;
+          && request.resource.data.role == getAfter(memberRef(t)).data.role
+          && request.resource.data.get('epoch', 0) == getAfter(memberRef(t)).data.get('epoch', 0);
+        allow update: if (isAdmin(t) || isOwner())
+          && resource.data.role == 'admin'
+          && request.resource.data.role == 'player'
+          && onlyChanged(['role'])
+          && getAfter(memberRefOf(t, u)).data.role == 'player';
         allow delete: if false;
       }
 
-      // Code check happens here: a wrong code cannot even create the attempt.
+      // Code check happens here: a wrong code cannot even create the attempt. An organizer invite
+      // counts as a code while it lives.
       match /joinAttempts/{u} {
         allow read: if false;
         allow create: if signedIn() && uid() == u
+          && request.resource.data.code is string
           && (request.resource.data.code == codes(t).playerCode
-            || request.resource.data.code == codes(t).adminCode);
+            || adminCodeMatches(t, request.resource.data.code)
+            || inviteLive(t, request.resource.data.code));
         allow update: if false;
         allow delete: if signedIn() && uid() == u;
+      }
+
+      // One-time organizer invites (spec 2), keyed by their code: made by the group's organizers or
+      // the owner, valid for a day, and used up by the commit that makes their holder an organizer.
+      // Organizers and the owner read them, to cancel one that went unused.
+      match /organizerInvites/{code} {
+        allow read: if isAdmin(t) || isOwner();
+        allow create: if (isOwner() || isAdmin(t)) && validInvite(code);
+        allow update: if false;
+        allow delete: if isAdmin(t) || isOwner() || redeemsOwnInvite(t, code);
       }
 
       // PIN guesses for character recovery; verified against private/auth via get() in a rule.
@@ -215,8 +514,10 @@ service cloud.firestore {
         allow delete: if (signedIn() && uid() == u) || isAdmin(t);
       }
 
+      // The roster is public within the group; the owner reads it too, to name the organizers'
+      // characters, but none of what hangs under a player (history, round results, notices, PIN).
       match /players/{pid} {
-        allow read: if isMember(t);
+        allow read: if isMember(t) || isOwner();
         allow create: if isMember(t)
           && request.resource.data.status == 'pending'
           && request.resource.data.coins == 0
@@ -227,33 +528,75 @@ service cloud.firestore {
           && request.resource.data.name is string;
         // A player never changes their own coins/status — only claims/releases a character, takes a
         // solo task for today (their own doc), or, as the invited partner of a pair pick, hands the
-        // task to both members. Coins are always validated against the catalog.
+        // task to both members, or calls a pair task off for both. Coins are always validated
+        // against the catalog.
         allow update: if isAdmin(t)
           || (isMember(t) && (claimsOwnership(t, pid) || releasesOwnership(t, pid)))
           || (hasPlayer(t) && pid == myPlayerId(t) && picksTaskNow(t))
           || (hasPlayer(t) && picksPairTask(t, pid))
-          || (hasPlayer(t) && releasesAbandonedPair(t));
+          || (hasPlayer(t) && pid != myPlayerId(t) && releasesAbandonedPair(t))
+          || (hasPlayer(t) && pid == myPlayerId(t) && leavesPairTask(t));
         // Reject a pending character (spec 9.4); approved players are never hard-deleted.
         allow delete: if isAdmin(t) && resource.data.status == 'pending';
 
-        // Recovery PIN: unreadable by everyone (even the owner); rules compare it via get().
+        // Recovery PIN: unreadable by everyone (even the owner); rules compare it via get(). An
+        // admin may set a new one (a forgotten PIN); the owner may change it knowing the current one.
         match /private/auth {
           allow read: if false;
           allow create: if isMember(t);
-          allow update, delete: if isAdmin(t);
+          allow update: if isAdmin(t) || changesOwnPin(t, pid);
+          allow delete: if isAdmin(t);
         }
 
         // Coin history (spec 9.1): appended only by admin-run transactions (settlement, auction,
-        // manual adjust). Readable by the character's owner and admins — the private stats view;
-        // Phase 2 widens the read when public profiles are enabled.
+        // manual adjust). Readable by the character's owner and admins, and by every member while
+        // public profiles are on (the leaderboard and anyone's history, even without a character).
         match /ledger/{entryId} {
+          allow read: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t))
+            || (isMember(t) && publicProfiles(t));
+          allow create, update, delete: if isAdmin(t);
+        }
+
+        // The player's account of each evaluated round (spec 6), written only by day evaluation. It
+        // holds their secret reservation and bids, so only the character's owner and admins read it,
+        // public profiles or not.
+        match /roundResults/{day} {
           allow read: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t));
           allow create, update, delete: if isAdmin(t);
         }
+
+        // The player's inbox of notices about their pairs (spec 7). Another player writes one only
+        // in the very commit that ends the pair it tells about: an initiator withdrawing an invite
+        // or cancelling a pair, an accepted partner leaving it, or a partner leaving the current
+        // round's pair task, which takes it from this player too. Only the player and admins read
+        // them; the player may clear them.
+        match /notices/{noticeId} {
+          allow read, delete: if (hasPlayer(t) && pid == myPlayerId(t)) || isAdmin(t);
+          allow create: if hasPlayer(t) && validNotice(t)
+            && ((request.resource.data.kind == 'partnerLeft'
+                && request.resource.data.round == 'current'
+                && releasesPartner(t, pid))
+              || (request.resource.data.kind in ['pairCancelled', 'inviteWithdrawn']
+                && request.resource.data.round == 'next'
+                && endsReservationPair(t, pid))
+              || (request.resource.data.kind == 'inviteWithdrawn'
+                && request.resource.data.round == 'current'
+                && withdrawsPick(t, pid)));
+          allow update: if false;
+        }
       }
 
-      match /tasks/{id} { allow read: if isMember(t); allow write: if isAdmin(t); }
-      match /rewards/{id} { allow read: if isMember(t); allow write: if isAdmin(t); }
+      // The group's tasks and rewards: its members read them, its organizers write them. The app
+      // owner reads them too, to copy a group into a new one (spec 4), and writes them only into a
+      // group being founded.
+      match /tasks/{id} {
+        allow read: if isMember(t) || isOwner();
+        allow write: if isAdmin(t) || (isOwner() && founding(t));
+      }
+      match /rewards/{id} {
+        allow read: if isMember(t) || isOwner();
+        allow write: if isAdmin(t) || (isOwner() && founding(t));
+      }
 
       // Reservations are secret: readable only by the initiator, the invited players and admins.
       // A locked day freezes them (players can't reserve, answer or cancel until evaluation);
@@ -346,6 +689,39 @@ service cloud.firestore {
               && resource.data.get('declined', false) == true
               && request.resource.data.playerId == myPlayerId(t)
               && request.resource.data.get('declined', false) == false);
+      }
+
+      // Polls on the board: every member reads them, only admins write them.
+      match /polls/{p} {
+        allow read: if isMember(t);
+        allow write: if isAdmin(t);
+
+        // A vote is a ballot under a fresh id. It is created together with the voter's own marker
+        // pointing at it, once per character, and afterwards only rewritten through that marker. The
+        // ballots show only to those who voted, to everyone once the poll is over, and to admins all
+        // along; an anonymous ballot carries no name, so they reveal counts only.
+        match /ballots/{b} {
+          allow read: if isAdmin(t) || hasVoted(t, p) || !pollOpen(get(pollRef(t, p)).data);
+          allow create: if hasPlayer(t) && validBallot(t, p)
+            && !exists(voterRef(t, p, myPlayerId(t)))
+            && getAfter(voterRef(t, p, myPlayerId(t))).data.ballotId == b;
+          allow update: if hasPlayer(t) && validBallot(t, p)
+            && get(voterRef(t, p, myPlayerId(t))).data.ballotId == b;
+          allow delete: if isAdmin(t);
+        }
+
+        // Which ballot is the voter's: readable by them alone (not even admins, or an anonymous poll
+        // would not be), written once in the commit that creates the ballot it names. Admins delete
+        // them with the poll, by player id, without reading them.
+        match /voters/{pid} {
+          allow read: if hasPlayer(t) && pid == myPlayerId(t);
+          allow create: if hasPlayer(t) && pid == myPlayerId(t)
+            && request.resource.data.keys().hasOnly(['ballotId'])
+            && !exists(/databases/$(database)/documents/turnuses/$(t)/polls/$(p)/ballots/$(request.resource.data.ballotId))
+            && existsAfter(/databases/$(database)/documents/turnuses/$(t)/polls/$(p)/ballots/$(request.resource.data.ballotId));
+          allow update: if false;
+          allow delete: if isAdmin(t);
+        }
       }
 
       // Owned rewards: created by day evaluation, which runs as admin. Members

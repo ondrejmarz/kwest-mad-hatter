@@ -1,3 +1,5 @@
+import type { RankReason } from '../roundResult';
+
 import type { Claim } from './types';
 
 /** The fields a deterministic ranking needs — a `Claim`, or one group task's reserver. */
@@ -22,4 +24,14 @@ export function compareClaims(a: Rankable, b: Rankable): number {
 
 export function sortClaims(claims: readonly Claim[]): readonly Claim[] {
   return [...claims].sort(compareClaims);
+}
+
+/**
+ * Why `ahead` ranks before `behind` in that order: fewer coins, the same coins but an earlier
+ * reservation, or the fixed key order that settles a full tie. Explains a lost task to its loser.
+ */
+export function rankReason(ahead: Rankable, behind: Rankable): RankReason {
+  if (ahead.balance < behind.balance) return 'poorer';
+  if (ahead.createdAt < behind.createdAt) return 'earlier';
+  return 'order';
 }

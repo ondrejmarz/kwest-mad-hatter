@@ -4,6 +4,7 @@ import { buildActiveTask, pairPartnerOf, partnerToRelease } from '../../domain/a
 import { canJoinPairPick } from '../../domain/eligibility';
 import type { DomainError } from '../../domain/errors';
 import type { PlayerId, TaskId } from '../../domain/ids';
+import { type PairNotice, partnerLeftNotice } from '../../domain/pairNotice';
 import { invariant } from '../../lib/invariant';
 import { err, ok, type Result } from '../../lib/result';
 import { isOnline } from '../../platform/connectivity/isOnline';
@@ -11,7 +12,7 @@ import { playerDoc, taskClaimDoc, taskDoc } from '../paths';
 import { parseTask } from '../schemas/catalog';
 import { parseTaskClaim } from '../schemas/taskClaim';
 
-import { readPlayer, readPlayerOrNull, readTurnus } from './shared';
+import { readPlayer, readPlayerOrNull, readTurnus, writeNotices } from './shared';
 
 /**
  * The invited partner accepts a same-round pair pick (spec 7): one commit marks the claim accepted
@@ -21,7 +22,7 @@ import { readPlayer, readPlayerOrNull, readTurnus } from './shared';
  *
  * Either member may be leaving a task they held this round. Its claim marker is released so the task
  * is free for others again, and a pair is done together or not at all, so an old pair partner loses
- * that task too (`partnerToRelease`).
+ * that task too (`partnerToRelease`) and hears about it in their inbox.
  */
 export async function acceptPairPick(
   db: Firestore,
@@ -53,14 +54,16 @@ export async function acceptPairPick(
     // partners, who lose those tasks too.
     const members = [initiator.id, me.id];
     const leftTaskIds = new Set<TaskId>();
-    const released = new Set<PlayerId>();
+    const released: PairNotice[] = [];
     for (const member of [initiator, me]) {
       const previous = member.activeTask;
       if (previous === null || previous.taskId === task.id) continue;
       leftTaskIds.add(previous.taskId);
       const partner = await readPlayerOrNull(tx, db, t, pairPartnerOf(previous));
       const leftBehind = partnerToRelease(previous, task.id, members, partner);
-      if (leftBehind !== null) released.add(leftBehind);
+      if (leftBehind !== null) {
+        released.push(partnerLeftNotice(leftBehind, member, previous, turnus.currentDay));
+      }
     }
     const leftClaims: ReturnType<typeof taskClaimDoc>[] = [];
     for (const leftTaskId of leftTaskIds) {
@@ -77,9 +80,10 @@ export async function acceptPairPick(
       activeTask: buildActiveTask(task, [{ id: initiator.id, name: initiator.name }]),
       needsPick: false,
     });
-    for (const id of released) {
-      tx.update(playerDoc(db, t, id), { activeTask: null, needsPick: true });
+    for (const notice of released) {
+      tx.update(playerDoc(db, t, notice.to), { activeTask: null, needsPick: true });
     }
+    writeNotices(tx, db, t, released);
     for (const ref of leftClaims) tx.delete(ref);
     return ok(undefined);
   });

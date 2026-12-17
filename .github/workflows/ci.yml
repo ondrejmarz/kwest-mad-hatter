@@ -42,8 +42,15 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run test:unit
-      - run: npm run test:rules
+      # Vitest writes a separate Markdown summary for each test step.
+      - name: Unit tests
+        run: |
+          trap 'sed -i "/^- \\*\\*/s/ · /, /g" "$GITHUB_STEP_SUMMARY"' EXIT
+          npm run test:unit
+      - name: Firestore rules and integration tests
+        run: |
+          trap 'sed -i "/^- \\*\\*/s/ · /, /g" "$GITHUB_STEP_SUMMARY"' EXIT
+          npm run test:rules
       - run: npm run build
 
   deploy:

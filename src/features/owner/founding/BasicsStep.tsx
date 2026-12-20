@@ -12,6 +12,7 @@ import { Button } from '../../../ui/Button';
 import { Card } from '../../../ui/Card';
 import { FormError } from '../../../ui/FormError';
 import { TextInput } from '../../../ui/TextInput';
+import { TermsField } from '../../admin/settings/TermsField';
 import { groupErrorKey } from '../groupErrorKey';
 
 import type { WizardState } from './wizardState';
@@ -100,6 +101,7 @@ export function BasicsStep({
           />
           <p className="mt-1 text-xs text-content-muted">{t('owner.codeHint')}</p>
         </div>
+        <TermsField value={state.terms} onChange={(terms) => onChange({ terms })} />
         <FormError message={error} />
         <Button type="submit">{t('founding.next')}</Button>
       </form>

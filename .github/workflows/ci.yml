@@ -53,6 +53,25 @@ jobs:
           npm run test:rules
       - run: npm run build
 
+  trigger-staging:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      # Staging's Google identity provider requires a workflow_dispatch event.
+      # Dispatch only from pushes so the resulting run cannot trigger itself.
+      - name: Start staging for the latest verified develop commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/develop" --jq .object.sha)
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref develop
+          fi
+
   deploy:
     needs: verify
     if: >-

@@ -113,13 +113,20 @@ service cloud.firestore {
         && setup.rewardIds is list
         && (setup.copyFrom == null || (setup.copyFrom is string && setup.copyFrom != t));
     }
+    function validTerms(previous) {
+      let d = request.resource.data;
+      let text = d.get('terms', '');
+      let version = d.get('termsVersion', 0);
+      return text is string && text.size() <= 20000 && version is int
+        && version == previous.get('termsVersion', 0) + (text == previous.get('terms', '') ? 0 : 1);
+    }
     function validNewTurnus(t) {
       let d = request.resource.data;
       let fields = ['name', 'slug', 'archived', 'currentDay', 'dayLocked', 'memberEpoch',
         'startingCoins', 'failPenalty', 'noPickPenalty', 'allowNegativeBalance',
         'maxActiveRewardsPerPlayer', 'maxActivePunishesPerPlayer', 'publicProfiles',
         'allowTaskSwitch', 'nextDayCategories', 'currentDayCategories', 'setup'];
-      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+      return d.keys().hasOnly(fields.concat(['terms', 'termsVersion'])) && d.keys().hasAll(fields) && validTerms({})
         && validSetup(t, d.setup)
         && validGroupName(d.name)
         && d.slug == t && t.size() <= 40 && t.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
@@ -144,7 +151,14 @@ service cloud.firestore {
     }
     // A character acts only through a current membership, so a device the code reset left behind
     // can't keep playing on its old character either.
-    function hasPlayer(t) { return isMember(t) && exists(ownerIndexRef(t)); }
+    function ownsCharacter(t) { return isMember(t) && exists(ownerIndexRef(t)); }
+    function canPlay(t) {
+      let group = get(turnusRef(t)).data;
+      return isMember(t) && (group.get('terms', '') == '' || isAdmin(t)
+        || (exists(ownerIndexRef(t)) &&
+          exists(/databases/$(database)/documents/turnuses/$(t)/players/$(myPlayerId(t))/acceptances/$(string(group.termsVersion)))));
+    }
+    function hasPlayer(t) { return canPlay(t) && exists(ownerIndexRef(t)); }
     function myPlayerId(t) { return get(ownerIndexRef(t)).data.playerId; }
 
     function onlyChanged(fields) {
@@ -414,7 +428,7 @@ service cloud.firestore {
       // Organizers run the game but never touch the founding plan; the owner only opens, archives or
       // renames a group, and clears its plan once it is filled (spec 4), never sets one again. A
       // group is opened only once it is founded.
-      allow update: if (isAdmin(t)
+      allow update: if (isAdmin(t) && validTerms(resource.data)
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['setup']))
         || (isOwner()
           && onlyChanged(['archived', 'name', 'setup'])
@@ -539,6 +553,15 @@ service cloud.firestore {
         // Reject a pending character (spec 9.4); approved players are never hard-deleted.
         allow delete: if isAdmin(t) && resource.data.status == 'pending';
 
+        match /acceptances/{version} {
+          allow get: if ownsCharacter(t) && pid == myPlayerId(t);
+          allow create: if ownsCharacter(t) && pid == myPlayerId(t)
+            && get(turnusRef(t)).data.get('terms', '') != ''
+            && version == string(get(turnusRef(t)).data.termsVersion)
+            && request.resource.data.keys().hasOnly(['acceptedAt'])
+            && request.resource.data.acceptedAt == request.time;
+        }
+
         // Recovery PIN: unreadable by everyone (even the owner); rules compare it via get(). An
         // admin may set a new one (a forgotten PIN); the owner may change it knowing the current one.
         match /private/auth {
@@ -553,7 +576,7 @@ service cloud.firestore {
         // public profiles are on (the leaderboard and anyone's history, even without a character).
         match /ledger/{entryId} {
           allow read: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t))
-            || (isMember(t) && publicProfiles(t));
+            || (canPlay(t) && publicProfiles(t));
           allow create, update, delete: if isAdmin(t);
         }
 
@@ -590,11 +613,11 @@ service cloud.firestore {
       // owner reads them too, to copy a group into a new one (spec 4), and writes them only into a
       // group being founded.
       match /tasks/{id} {
-        allow read: if isMember(t) || isOwner();
+        allow read: if canPlay(t) || isOwner();
         allow write: if isAdmin(t) || (isOwner() && founding(t));
       }
       match /rewards/{id} {
-        allow read: if isMember(t) || isOwner();
+        allow read: if canPlay(t) || isOwner();
         allow write: if isAdmin(t) || (isOwner() && founding(t));
       }
 
@@ -618,8 +641,8 @@ service cloud.firestore {
 
       // Public aggregate interest — counts only, no names (spec 7). Cosmetic, so member-trusted.
       match /reservationCounts/{day} {
-        allow read: if isMember(t);
-        allow write: if isMember(t);
+        allow read: if canPlay(t);
+        allow write: if canPlay(t);
       }
 
       // Sealed auction bids are secret: readable only by the bidder and admins (spec 8). One doc per
@@ -644,15 +667,15 @@ service cloud.firestore {
 
       // Public aggregate interest per reward — a count only, no bidders or amounts (spec 8).
       match /rewardBidCounts/{day} {
-        allow read: if isMember(t);
-        allow write: if isMember(t);
+        allow read: if canPlay(t);
+        allow write: if canPlay(t);
       }
 
       // Public live per-target punishment tally — a count only, no bidders, so a target can be
       // greyed out once it reaches the cap. Kept honest at evaluation, so member-writable (spec 8).
       match /punishTargetCounts/{day} {
-        allow read: if isMember(t);
-        allow write: if isMember(t);
+        allow read: if canPlay(t);
+        allow write: if canPlay(t);
       }
 
       // First-come marker for a same-day task pick (spec 7): create-only per (day, task), so the
@@ -661,7 +684,7 @@ service cloud.firestore {
       // `declined` (kept so both members see the answer, but no longer holding the task). The paired
       // activeTask writes are checked by `picksTaskNow` / `picksPairTask`. Admin may clear any.
       match /taskClaims/{id} {
-        allow read: if isMember(t);
+        allow read: if canPlay(t);
         allow create: if hasPlayer(t)
           && request.resource.data.playerId == myPlayerId(t)
           && dayUnlocked(t);
@@ -693,7 +716,7 @@ service cloud.firestore {
 
       // Polls on the board: every member reads them, only admins write them.
       match /polls/{p} {
-        allow read: if isMember(t);
+        allow read: if canPlay(t);
         allow write: if isAdmin(t);
 
         // A vote is a ballot under a fresh id. It is created together with the voter's own marker
@@ -727,7 +750,7 @@ service cloud.firestore {
       // Owned rewards: created by day evaluation, which runs as admin. Members
       // read them for the "has a reward" chip (spec 8).
       match /purchases/{id} {
-        allow read: if isMember(t);
+        allow read: if canPlay(t);
         allow write: if isAdmin(t);
       }
     }

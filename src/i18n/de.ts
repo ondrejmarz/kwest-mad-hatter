@@ -105,6 +105,16 @@ export const de: Dictionary = {
     categoriesButton: 'Kategorien',
     bulkCoins: 'Münzen für mehrere Spieler',
   },
+  terms: {
+    title: 'Nutzungsbedingungen',
+    hint: 'Optional. Spieler müssen jeder Änderung zustimmen. Löschen Sie den Text, um diese Anforderung aufzuheben.',
+    notice:
+      'Mit Ihrer Zustimmung bestätigen Sie, dass Sie die Nutzungsbedingungen dieser Gruppe gelesen haben und akzeptieren.',
+    accept: 'Nutzungsbedingungen akzeptieren',
+    leave: 'Gruppe verlassen',
+    error:
+      'Die Zustimmung konnte nicht bestätigt werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+  },
   turnusSettings: {
     title: 'Gruppen-Einstellungen',
     startingCoins: 'Start-Münzen',

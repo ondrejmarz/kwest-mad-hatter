@@ -103,6 +103,15 @@ export const en: Dictionary = {
     categoriesButton: 'Categories',
     bulkCoins: 'Coins for several players',
   },
+  terms: {
+    title: 'Terms of Use',
+    hint: 'Optional. Players must accept each revision. Clear the text to remove this requirement.',
+    notice:
+      'By accepting, you confirm that you have read and agree to the terms of use for this group.',
+    accept: 'Accept Terms of Use',
+    leave: 'Leave Group',
+    error: 'Acceptance could not be verified. Check your connection and try again.',
+  },
   turnusSettings: {
     title: 'Group settings',
     startingCoins: 'Starting coins',

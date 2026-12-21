@@ -1,4 +1,4 @@
-import { type Firestore, updateDoc } from 'firebase/firestore';
+import { type Firestore, increment, updateDoc } from 'firebase/firestore';
 
 import type { GroupSettings } from '../domain/group';
 
@@ -16,4 +16,9 @@ export const updateTurnusSettings = (
   db: Firestore,
   t: string,
   fields: TurnusSettingsFields,
-): Promise<void> => updateDoc(turnusDoc(db, t), { ...fields });
+  terms?: string,
+): Promise<void> =>
+  updateDoc(turnusDoc(db, t), {
+    ...fields,
+    ...(terms === undefined ? {} : { terms, termsVersion: increment(1) }),
+  });

@@ -14,6 +14,7 @@ import { useGoBack } from '../../../ui/useGoBack';
 import { useSession, useTurnus } from '../../session';
 import { SettingsFields } from '../settings/SettingsFields';
 import { fromSettingsForm, type SettingsForm, toSettingsForm } from '../settings/settingsForm';
+import { TermsField } from '../settings/TermsField';
 
 const BACK = '/profile';
 
@@ -44,6 +45,8 @@ function SettingsForm({ group }: { group: Turnus }) {
   const { t } = useTranslation();
   const goBack = useGoBack(BACK);
   const [form, setForm] = useState<SettingsForm>(() => toSettingsForm(group));
+  const [original] = useState(group.terms ?? '');
+  const [terms, setTerms] = useState(original);
   const [error, setError] = useState<string | null>(null);
 
   const submit = (event: FormEvent): void => {
@@ -53,13 +56,19 @@ function SettingsForm({ group }: { group: Turnus }) {
       setError(t('turnusSettings.invalid'));
       return;
     }
-    void updateTurnusSettings(db, group.id, settings.value);
+    void updateTurnusSettings(
+      db,
+      group.id,
+      settings.value,
+      terms.trim() === original ? undefined : terms.trim(),
+    );
     goBack();
   };
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
       <SettingsFields form={form} onChange={setForm} />
+      <TermsField value={terms} onChange={setTerms} />
       <FormError message={error} />
       <Button type="submit">{t('turnusSettings.save')}</Button>
     </form>

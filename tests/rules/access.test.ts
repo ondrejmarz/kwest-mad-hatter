@@ -26,6 +26,39 @@ import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
  * These tests are written as an attacker (spec 15.10): the "denies" must fail, the "allows"
  * must pass. Baseline data is seeded via the rules-disabled context before each test.
  */
+describe('group terms', () => {
+  it('requires the current acceptance of the claimed character for game access', async () => {
+    const group = 'turnuses/' + T;
+    const admin = authed('admin'),
+      alice = authed('alice'),
+      bob = authed('bob');
+    const terms = { terms: 'First', termsVersion: 1 };
+    await assertFails(updateDoc(doc(alice, group), terms));
+    await assertSucceeds(updateDoc(doc(admin, group), terms));
+    const receipt = path('players/p1/acceptances/1');
+    const accept = { acceptedAt: serverTimestamp() };
+    const tasks = collection(alice, path('tasks'));
+    await assertFails(getDocs(tasks));
+    await assertFails(setDoc(doc(bob, receipt), accept));
+    await assertFails(setDoc(doc(alice, path('players/p1/acceptances/2')), accept));
+    await assertSucceeds(setDoc(doc(alice, receipt), accept));
+    await assertSucceeds(getDocs(tasks));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await updateDoc(doc(db, path('players/p1')), { ownerUids: ['alice', 'dan'] });
+      await setDoc(doc(db, path('ownerIndex/dan')), { playerId: 'p1' });
+    });
+    const secondDevice = authed('dan');
+    await assertSucceeds(getDoc(doc(secondDevice, receipt)));
+    await assertSucceeds(getDocs(collection(secondDevice, path('tasks'))));
+    await assertFails(updateDoc(doc(admin, group), { terms: 'Second' }));
+    await assertSucceeds(updateDoc(doc(admin, group), { terms: 'Second', termsVersion: 2 }));
+    await assertFails(getDocs(tasks));
+    await assertSucceeds(updateDoc(doc(admin, group), { terms: '', termsVersion: 3 }));
+    await assertSucceeds(getDocs(tasks));
+  });
+});
+
 const T = 'demo';
 let env: RulesTestEnvironment;
 

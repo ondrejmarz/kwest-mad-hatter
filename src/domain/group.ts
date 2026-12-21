@@ -98,6 +98,7 @@ export function validateGroupSettings(settings: GroupSettings): Result<GroupSett
 }
 
 export interface GroupDraft {
+  readonly terms?: string;
   readonly name: string;
   readonly slug: string;
   readonly playerCode: string;
@@ -125,7 +126,13 @@ export function validateGroupDraft(
   if (!playerCode.ok) return playerCode;
   const settings = validateGroupSettings(draft.settings);
   if (!settings.ok) return settings;
-  return ok({ name, slug, playerCode: playerCode.value, settings: settings.value });
+  return ok({
+    ...(draft.terms?.trim() ? { terms: draft.terms.trim() } : {}),
+    name,
+    slug,
+    playerCode: playerCode.value,
+    settings: settings.value,
+  });
 }
 
 /**
@@ -141,6 +148,8 @@ export interface GroupSetup {
 
 /** The group document a new group starts as: hidden, first round, open to nothing yet. */
 export interface NewGroup extends GroupSettings {
+  readonly terms?: string;
+  readonly termsVersion?: number;
   readonly name: string;
   readonly slug: string;
   readonly archived: true;
@@ -155,6 +164,7 @@ export interface NewGroup extends GroupSettings {
 export function newGroup(draft: GroupDraft, setup: GroupSetup): NewGroup {
   return {
     name: draft.name,
+    ...(draft.terms ? { terms: draft.terms, termsVersion: 1 } : {}),
     slug: draft.slug,
     ...groupSettingsOf(draft.settings),
     archived: true,

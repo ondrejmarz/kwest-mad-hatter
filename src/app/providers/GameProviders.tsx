@@ -10,6 +10,7 @@ import {
   ReservationProvider,
   TurnusProvider,
 } from '../../features/session';
+import { TermsGate } from '../guards/TermsGate';
 
 /**
  * Turnus-scoped live-data listeners, mounted once for the whole game shell (spec 15.7). The polls
@@ -20,19 +21,21 @@ export function GameProviders() {
   return (
     <TurnusProvider>
       <PlayersProvider>
-        <CatalogProvider>
-          <ReservationProvider>
-            <PurchasesProvider>
-              <PollsProvider>
-                <RoundResultsProvider>
-                  <InboxProvider>
-                    <Outlet />
-                  </InboxProvider>
-                </RoundResultsProvider>
-              </PollsProvider>
-            </PurchasesProvider>
-          </ReservationProvider>
-        </CatalogProvider>
+        <TermsGate>
+          <CatalogProvider>
+            <ReservationProvider>
+              <PurchasesProvider>
+                <PollsProvider>
+                  <RoundResultsProvider>
+                    <InboxProvider>
+                      <Outlet />
+                    </InboxProvider>
+                  </RoundResultsProvider>
+                </PollsProvider>
+              </PurchasesProvider>
+            </ReservationProvider>
+          </CatalogProvider>
+        </TermsGate>
       </PlayersProvider>
     </TurnusProvider>
   );

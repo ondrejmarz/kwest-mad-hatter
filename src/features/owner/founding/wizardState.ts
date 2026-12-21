@@ -7,6 +7,7 @@ import {
 
 /** What the founding wizard has gathered so far (spec 4). */
 export interface WizardState {
+  readonly terms: string;
   readonly name: string;
   readonly slug: string;
   /** Once the slug is typed by hand, the name no longer rewrites it. */
@@ -20,6 +21,7 @@ export interface WizardState {
 }
 
 export const initialWizardState = (code: string): WizardState => ({
+  terms: '',
   name: '',
   slug: '',
   slugEdited: false,
@@ -31,6 +33,7 @@ export const initialWizardState = (code: string): WizardState => ({
 });
 
 export const draftOf = (state: WizardState): GroupDraft => ({
+  terms: state.terms,
   name: state.name,
   slug: state.slug,
   playerCode: state.code,

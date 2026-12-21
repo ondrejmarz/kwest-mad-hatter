@@ -105,6 +105,15 @@ export const cs = {
     categoriesButton: 'Kategorie',
     bulkCoins: 'Mince více hráčům',
   },
+  terms: {
+    title: 'Podmínky používání',
+    hint: 'Nepovinné. Každou změnu textu musí hráči znovu přijmout. Vymazáním textu požadavek zrušíte.',
+    notice:
+      'Přijetím potvrzujete, že jste se seznámili s podmínkami používání této skupiny a souhlasíte s nimi.',
+    accept: 'Přijmout podmínky používání',
+    leave: 'Opustit skupinu',
+    error: 'Souhlas se nepodařilo ověřit. Zkontrolujte připojení a zkuste to znovu.',
+  },
   turnusSettings: {
     title: 'Nastavení skupiny',
     startingCoins: 'Počáteční mince',

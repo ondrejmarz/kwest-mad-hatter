@@ -12,6 +12,8 @@ import { parseDoc, zDay, zTurnusId } from './shared';
  */
 export const turnusSchema = z.object({
   id: zTurnusId,
+  terms: z.string().optional(),
+  termsVersion: z.number().int().nonnegative().optional(),
   name: z.string(),
   slug: z.string(),
   currentDay: zDay,

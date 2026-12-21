@@ -23,6 +23,17 @@ const draft = (overrides: Partial<GroupDraft> = {}): GroupDraft => ({
   ...overrides,
 });
 
+it('starts terms at version one and omits blank terms', () => {
+  const setup = { copyFrom: null, taskIds: [], rewardIds: [] };
+  for (const terms of ['  ', ' First ']) {
+    const checked = validateGroupDraft(draft({ terms }), []);
+    if (!checked.ok) throw new Error('Invalid draft');
+    const group = newGroup(checked.value, setup);
+    expect(group.terms).toBe(terms.trim() || undefined);
+    expect(group.termsVersion).toBe(terms.trim() ? 1 : undefined);
+  }
+});
+
 describe('slugify', () => {
   it('drops diacritics, lowers the case and joins words with dashes', () => {
     expect(slugify('Letní tábor 2027')).toBe('letni-tabor-2027');

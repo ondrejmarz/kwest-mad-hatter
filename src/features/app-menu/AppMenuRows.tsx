@@ -6,21 +6,20 @@ import { useInstallPrompt } from '../../platform/install/useInstallPrompt';
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher';
 import { MenuRow } from '../../ui/MenuRow';
 import { InstallInstructionsDialog } from '../install';
-import { useIsOwner } from '../session';
 
 /**
- * The rows the entry screen and the profile share in their app menu: the language, the rules,
- * until the app runs installed, installing it (the browser's own install dialog where it offers one,
- * the how-to elsewhere) and, for the app owner, "Správa aplikace" (spec 2). Each caller puts them in
- * its card and adds its own last row.
+ * The "Aplikace" menu, the same on the entry screen and the profile: the language, the rules, until
+ * the app runs installed, installing it (the browser's own install dialog where it offers one, the
+ * how-to elsewhere) and "O aplikaci". The rules and the about page open inside the shell they are
+ * reached from, so each caller names their paths. The entry screen adds "Správa aplikace" for the
+ * app owner after them (spec 2).
  */
-export function AppMenuRows({ rulesPath }: { rulesPath: string }) {
+export function AppMenuRows({ rulesPath, aboutPath }: { rulesPath: string; aboutPath: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const install = useInstallPrompt();
   const [helpOpen, setHelpOpen] = useState(false);
-  const isOwner = useIsOwner();
   const canInstall = !install.isStandalone && !install.installed;
 
   return (
@@ -43,14 +42,12 @@ export function AppMenuRows({ rulesPath }: { rulesPath: string }) {
           }}
         />
       )}
-      {isOwner === true && (
-        <MenuRow
-          icon="shield"
-          label={t('owner.title')}
-          chevron
-          onClick={() => void navigate('/owner', { state: { from: pathname } })}
-        />
-      )}
+      <MenuRow
+        icon="about"
+        label={t('about.title')}
+        chevron
+        onClick={() => void navigate(aboutPath, { state: { from: pathname } })}
+      />
       <InstallInstructionsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

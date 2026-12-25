@@ -110,7 +110,7 @@ describe('createGroup', () => {
     expect(await read('turnuses/letni-tabor/private/config')).toEqual({ playerCode: 'LETO26' });
     expect(await fillGroup(asDb('boss'), 'letni-tabor')).toEqual({
       ok: true,
-      value: { tasks: 0, rewards: 0 },
+      value: { tasks: 0, rewards: 0, lost: 0 },
     });
     const finished = await finishGroup(asDb('boss'), 'boss', 'letni-tabor');
     if (!finished.ok) throw new Error('not finished');

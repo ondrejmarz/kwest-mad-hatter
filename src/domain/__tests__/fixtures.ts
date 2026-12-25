@@ -67,6 +67,7 @@ export const makeTask = (over: Partial<Task> = {}): Task => ({
   sourceId: null,
   sourceVersion: null,
   modified: false,
+  proposedBy: null,
   ...over,
 });
 
@@ -85,6 +86,7 @@ export const makeReward = (over: Partial<Reward> = {}): Reward => ({
   sourceId: null,
   sourceVersion: null,
   modified: false,
+  proposedBy: null,
   ...over,
 });
 

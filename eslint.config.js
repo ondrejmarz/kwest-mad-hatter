@@ -28,7 +28,7 @@ const LAYER_POLICIES = [
 
 export default tseslint.config(
   // `.claude` holds agent worktrees — each a full checkout with its own built `dist/`; never lint them.
-  { ignores: ['dist', 'dev-dist', 'coverage', 'node_modules', '.firebase', '.claude'] },
+  { ignores: ['dist', 'dev-dist', 'coverage', 'node_modules', '.firebase', '.claude', 'trailer'] },
 
   js.configs.recommended,
   ...tseslint.configs.strict,

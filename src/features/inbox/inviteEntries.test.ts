@@ -107,8 +107,15 @@ describe('sortInvites and friends', () => {
     expect(active.map((entry) => entry.initiatorId)).toEqual(['adam', 'david']);
   });
 
-  it('keys only a partner answer to an invite this player sent', () => {
-    expect(list.map(answerKey)).toEqual(['r:3:p1:adam:bara:accepted', null, null, null]);
+  it('keys only a partner answer to an invite this player sent, with the time it was sent', () => {
+    expect(list.map(answerKey)).toEqual(['r:3:p1:adam:bara:1:accepted', null, null, null]);
+  });
+
+  it('keys the same pair invited again apart, so its answer shows again', () => {
+    const again = entries({
+      mine: { ...reservation('adam', 'p1', ['bara'], { bara: 'accepted' }), createdAt: 9 },
+    });
+    expect(again.map(answerKey)).toEqual(['r:3:p1:adam:bara:9:accepted']);
   });
 
   it('names who sent the reservation invites this player accepted', () => {

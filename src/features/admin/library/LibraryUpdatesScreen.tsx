@@ -13,6 +13,7 @@ import { Dialog } from '../../../ui/Dialog';
 import { EmptyState } from '../../../ui/EmptyState';
 import { FormError } from '../../../ui/FormError';
 import { ListCard } from '../../../ui/ListCard';
+import { Section } from '../../../ui/Section';
 import { SubScreen } from '../../../ui/SubScreen';
 import { useSession } from '../../session';
 
@@ -26,9 +27,10 @@ const BACK = '/profile';
 
 /**
  * "Aktualizace z knihovny" (`/profile/library-updates`), an organizer's screen (spec 4): every copy
- * the library has a newer version of, with what that version changes. A tap offers taking one; the
- * button below takes them all. Either way the organizer is told first when the group edited the
- * copy (the update overwrites that) and how many reservations for the next round a task carries.
+ * the library has a newer version of, with what that version changes, then every copy the group
+ * edited that can go back to the library's version. A tap offers taking an update or restoring a
+ * copy; the button below takes all the updates. Either way the organizer is told first when the
+ * group's edits get overwritten and how many reservations for the next round a task carries.
  */
 export function LibraryUpdatesScreen() {
   const { t, locale } = useTranslation();
@@ -41,6 +43,8 @@ export function LibraryUpdatesScreen() {
 
   if (role !== 'admin') return <Navigate to={BACK} replace />;
   const row = rows?.find((candidate) => candidate.key === acting) ?? null;
+  const updates = rows?.filter((candidate) => !candidate.restore) ?? [];
+  const restores = rows?.filter((candidate) => candidate.restore) ?? [];
 
   const take = async (chosen: readonly UpdateRow[]): Promise<void> => {
     if (turnus === null || busy) return;
@@ -70,23 +74,19 @@ export function LibraryUpdatesScreen() {
           <EmptyState title={t('library.upToDate')} />
         ) : (
           <>
-            <CardGrid>
-              {rows.map((update) => (
-                <ListCard
-                  key={update.key}
-                  onClick={() => setActing(update.key)}
-                  title={localize(update.name, locale)}
-                  chips={<UpdateChips row={update} />}
-                >
-                  <div className="mt-2">
-                    <FieldChangeList changes={update.changes} />
-                  </div>
-                </ListCard>
-              ))}
-            </CardGrid>
-            <Button variant="secondary" onClick={() => setAllOpen(true)}>
-              {t('library.takeAll', { count: rows.length })}
-            </Button>
+            {updates.length > 0 && (
+              <Section title={t('library.newerTitle')}>
+                <UpdateGrid rows={updates} onOpen={setActing} />
+                <Button variant="secondary" onClick={() => setAllOpen(true)}>
+                  {t('library.takeAll', { count: updates.length })}
+                </Button>
+              </Section>
+            )}
+            {restores.length > 0 && (
+              <Section title={t('library.editedTitle')}>
+                <UpdateGrid rows={restores} onOpen={setActing} />
+              </Section>
+            )}
           </>
         ))}
 
@@ -111,7 +111,7 @@ export function LibraryUpdatesScreen() {
             {
               id: 'take',
               icon: 'reset',
-              label: t('library.takeOne'),
+              label: t(row.restore ? 'library.restore' : 'library.takeOne'),
               onSelect: () => void take([row]),
             },
           ]}
@@ -119,17 +119,43 @@ export function LibraryUpdatesScreen() {
         />
       )}
 
-      {rows !== null && allOpen && (
+      {allOpen && updates.length > 0 && (
         <Dialog open onClose={close} title={t('library.takeAllTitle')}>
           <div className="flex flex-col gap-3 text-sm text-content-muted">
-            <UpdateNotes rows={rows} />
+            <UpdateNotes rows={updates} />
             <FormError message={error} />
-            <Button disabled={busy} onClick={() => void take(rows)}>
-              {t('library.takeAll', { count: rows.length })}
+            <Button disabled={busy} onClick={() => void take(updates)}>
+              {t('library.takeAll', { count: updates.length })}
             </Button>
           </div>
         </Dialog>
       )}
     </SubScreen>
+  );
+}
+
+function UpdateGrid({
+  rows,
+  onOpen,
+}: {
+  rows: readonly UpdateRow[];
+  onOpen: (key: string) => void;
+}) {
+  const { locale } = useTranslation();
+  return (
+    <CardGrid>
+      {rows.map((update) => (
+        <ListCard
+          key={update.key}
+          onClick={() => onOpen(update.key)}
+          title={localize(update.name, locale)}
+          chips={<UpdateChips row={update} />}
+        >
+          <div className="mt-2">
+            <FieldChangeList changes={update.changes} />
+          </div>
+        </ListCard>
+      ))}
+    </CardGrid>
   );
 }

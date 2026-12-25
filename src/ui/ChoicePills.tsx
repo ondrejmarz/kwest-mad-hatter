@@ -75,7 +75,7 @@ export function ChoicePills<Id extends string>({
               disabled={resting}
               onClick={() => toggle(option.id)}
               className={cx(
-                'rounded-full border px-3 py-1.5 text-sm transition-colors',
+                'rounded-inner border px-3 py-1.5 text-sm transition-colors',
                 chosen
                   ? 'border-accent bg-accent text-white'
                   : 'border-border bg-surface text-content',

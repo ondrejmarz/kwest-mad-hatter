@@ -75,7 +75,8 @@ export function EntryLayout() {
   }
   // A device that already belongs somewhere skips the entry screen entirely, unless it came to
   // redeem an organizer invite (maybe for another group, maybe to step up in this one) or to open
-  // the app owner's page, which an owner playing in a group reaches from the profile.
+  // the app owner's page by its link (an owner playing in a group leaves it to reach the entry
+  // screen's row, and comes back without the code).
   if (role !== null && inviteLink === null && !onOwnerPage) return <Navigate to="/" replace />;
 
   return (

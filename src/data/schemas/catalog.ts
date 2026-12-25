@@ -24,6 +24,11 @@ const itemSource = {
   modified: z.boolean().default(false),
 };
 
+/** The player whose proposal an item was (spec 5); items from before proposals had none. */
+const proposedBy = {
+  proposedBy: z.object({ playerId: zPlayerId, playerName: z.string() }).nullable().default(null),
+};
+
 /**
  * Turnus-scoped catalog copies (spec 4). `manualCoins` marks a task whose coins were
  * overridden by an admin and must not be recomputed when coefficients change (spec 5);
@@ -42,6 +47,7 @@ export const taskSchema = z.object({
   active: z.boolean(),
   manualCoins: z.boolean(),
   ...itemSource,
+  ...proposedBy,
 });
 
 export type TaskDoc = z.infer<typeof taskSchema>;
@@ -65,6 +71,7 @@ export const rewardSchema = z.object({
   exclusivePerDay: z.boolean(),
   active: z.boolean(),
   ...itemSource,
+  ...proposedBy,
 });
 
 export const parseReward = (id: string, data: DocumentData): Reward | null =>

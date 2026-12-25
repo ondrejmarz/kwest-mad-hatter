@@ -31,6 +31,8 @@ export const turnusSchema = z.object({
   // Whether a player holding a task this round may swap it (spec 7). Defaulted on, the behaviour
   // before the setting existed, so older turnus docs keep working.
   allowTaskSwitch: z.boolean().default(true),
+  // Coins for an approved proposal (spec 5). Older turnus docs pay nothing.
+  proposalReward: z.number().int().nonnegative().default(0),
   // The membership generation (spec 3): resetting the group code moves it on, and a membership
   // from an earlier one no longer counts. Turnus docs from before it read as generation 0.
   memberEpoch: z.number().int().nonnegative().default(0),

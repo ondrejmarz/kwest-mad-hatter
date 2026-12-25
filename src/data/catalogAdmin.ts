@@ -1,6 +1,6 @@
 import { doc, type Firestore, setDoc, updateDoc } from 'firebase/firestore';
 
-import type { ItemSource, LocalizedText, RewardForm } from '../domain/types';
+import type { ItemSource, LocalizedText, ProposedBy, RewardForm } from '../domain/types';
 
 import { rewardDoc, rewardsCol, taskDoc, tasksCol } from './paths';
 
@@ -32,8 +32,22 @@ export const OWN_ITEM: ItemSource = {
   modified: false,
 };
 
-export const createTask = (db: Firestore, t: string, fields: TaskFields): Promise<void> =>
-  setDoc(doc(tasksCol(db, t)), { ...fields, usedByPlayerIds: [], ...OWN_ITEM });
+/**
+ * Who thought an item up gets the credit (spec 5): the organizer's own character when they make
+ * one, null when they play none.
+ */
+export const createTask = (
+  db: Firestore,
+  t: string,
+  fields: TaskFields,
+  author: ProposedBy | null,
+): Promise<void> =>
+  setDoc(doc(tasksCol(db, t)), {
+    ...fields,
+    usedByPlayerIds: [],
+    ...OWN_ITEM,
+    proposedBy: author,
+  });
 
 /** `modified` marks a copy from the library the group has now changed (`editMarksModified`). */
 export const updateTask = (
@@ -57,8 +71,12 @@ export interface RewardFields {
   readonly active: boolean;
 }
 
-export const createReward = (db: Firestore, t: string, fields: RewardFields): Promise<void> =>
-  setDoc(doc(rewardsCol(db, t)), { ...fields, ...OWN_ITEM });
+export const createReward = (
+  db: Firestore,
+  t: string,
+  fields: RewardFields,
+  author: ProposedBy | null,
+): Promise<void> => setDoc(doc(rewardsCol(db, t)), { ...fields, ...OWN_ITEM, proposedBy: author });
 
 export const updateReward = (
   db: Firestore,

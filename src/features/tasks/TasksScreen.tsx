@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { canInitiatePairPick, canPickTaskNow, canReserveTask } from '../../domain/eligibility';
+import { libraryStateOf } from '../../domain/libraryProposal';
 import type { Task } from '../../domain/types';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { localize } from '../../i18n/localize';
@@ -10,7 +11,14 @@ import { usePersistentState } from '../../platform/storage/usePersistentState';
 import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
 import { Spinner } from '../../ui/Spinner';
-import { useCatalogTasks, useOpenScreen, useReservationCounts, useSession } from '../session';
+import { ProposalsSection, useGroupLibraryProposals, useProposeActions } from '../proposals';
+import {
+  HeadingActions,
+  useCatalogTasks,
+  useOpenScreen,
+  useReservationCounts,
+  useSession,
+} from '../session';
 
 import { TaskActionsSheet } from './components/TaskActionsSheet';
 import { TaskCard } from './components/TaskCard';
@@ -22,7 +30,8 @@ import { useTaskWorld } from './useTaskWorld';
 /**
  * Task catalog (spec 9.2): category filter, sort, availability toggles. A tap on a task offers what
  * can be done with it, each on a screen of its own; an organizer adds one with "+" or copies some in
- * from the library (spec 4). Players see only
+ * from the library (spec 4), both on the heading's row. Above the list wait the proposals (spec 5):
+ * every one for an organizer, the own ones for a player, who proposes from the heading. Players see only
  * active tasks; an admin also sees the inactive ones, greyed out at the end, so a deactivated task
  * can be reopened and switched back on.
  */
@@ -34,6 +43,8 @@ export function TasksScreen() {
   const countsState = useReservationCounts();
   const openScreen = useOpenScreen();
   const isAdmin = role === 'admin';
+  const proposeActions = useProposeActions('task');
+  const libraryProposals = useGroupLibraryProposals();
 
   const [sort, setSort] = usePersistentState<TaskSort>(TASK_LIST_KEYS.sort, 'nameAsc');
   // One filter value: '' (all), a task-type key (`@type:*`), or a category tag's `cs` — types and
@@ -119,41 +130,53 @@ export function TasksScreen() {
   };
 
   return (
-    <section className="flex flex-col gap-3">
-      <TaskListToolbar
-        sort={sort}
-        onSortChange={setSort}
-        category={category}
-        onCategoryChange={setCategory}
-        categories={categories}
-        availToday={availToday}
-        onAvailTodayChange={setAvailToday}
-        availTomorrow={availTomorrow}
-        onAvailTomorrowChange={setAvailTomorrow}
-        showAvailability={myPlayer !== null}
-        {...(isAdmin
-          ? {
-              onAddFromLibrary: () => openScreen('/tasks/library'),
-              onAdd: () => openScreen('/tasks/new'),
-            }
-          : {})}
+    <section className="flex flex-col gap-6">
+      <HeadingActions
+        actions={
+          isAdmin
+            ? [
+                {
+                  icon: 'library',
+                  label: t('library.addTitle'),
+                  onClick: () => openScreen('/tasks/library'),
+                },
+                { icon: 'plus', label: t('tasks.add'), onClick: () => openScreen('/tasks/new') },
+              ]
+            : proposeActions
+        }
       />
+      <ProposalsSection kind="task" />
+      <div className="flex flex-col gap-3">
+        <TaskListToolbar
+          sort={sort}
+          onSortChange={setSort}
+          category={category}
+          onCategoryChange={setCategory}
+          categories={categories}
+          availToday={availToday}
+          onAvailTodayChange={setAvailToday}
+          availTomorrow={availTomorrow}
+          onAvailTomorrowChange={setAvailTomorrow}
+          showAvailability={myPlayer !== null}
+        />
 
-      {filtered.length === 0 ? (
-        <EmptyState title={t('nav.tasks')} description={t('tasks.empty')} />
-      ) : (
-        <CardGrid>
-          {filtered.map((task) => (
-            <TaskCard key={task.id} task={task} {...statusFor(task)} onOpen={setActingId} />
-          ))}
-        </CardGrid>
-      )}
+        {filtered.length === 0 ? (
+          <EmptyState title={t('nav.tasks')} description={t('tasks.empty')} />
+        ) : (
+          <CardGrid>
+            {filtered.map((task) => (
+              <TaskCard key={task.id} task={task} {...statusFor(task)} onOpen={setActingId} />
+            ))}
+          </CardGrid>
+        )}
+      </div>
 
       {acting !== null && (
         <TaskActionsSheet
           task={acting}
           world={world}
           isAdmin={isAdmin}
+          libraryState={isAdmin ? libraryStateOf(acting, libraryProposals) : null}
           onClose={() => setActingId(null)}
         />
       )}

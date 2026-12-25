@@ -1,2 +1,2 @@
 export { RoundResultsProvider, useRoundResults } from './RoundResultsProvider';
-export { summarizeRoundResult } from './describeRoundResult';
+export { RoundResultScreen } from './RoundResultScreen';

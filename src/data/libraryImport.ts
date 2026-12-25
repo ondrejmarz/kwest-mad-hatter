@@ -13,7 +13,7 @@ import {
 } from '../domain/library';
 
 import { type BatchWrite, commitInBatches } from './batches';
-import { defaultTargets, type ParsedReward, type ParsedTask } from './importCatalog';
+import { importedTargets, type ParsedReward, type ParsedTask } from './importCatalog';
 import { libraryRewardDoc, libraryRewardsCol, libraryTaskDoc, libraryTasksCol } from './paths';
 import { parseLibraryReward, parseLibraryTask } from './schemas/catalog';
 
@@ -89,7 +89,7 @@ export function planLibraryRewardImport(
       categories: match.categories,
       price: reward.price,
       form: reward.form,
-      ...defaultTargets(reward.form),
+      ...importedTargets(reward, match),
     };
     if (diffRewardContent(match, next).length === 0) unchanged += 1;
     else toUpdate.push({ id: match.id, version: match.version, next });
@@ -156,19 +156,19 @@ export async function applyLibraryRewardImport(
   });
   const plan = planLibraryRewardImport(parsed, library);
   const writes: BatchWrite[] = [
-    ...plan.toCreate.map(
-      (reward): BatchWrite =>
-        (batch) =>
-          batch.set(doc(libraryRewardsCol(db)), {
-            ...reward,
-            categories: [],
-            ...defaultTargets(reward.form),
-            exclusivePerDay: true,
-            active: true,
-            version: nextLibraryVersion(null),
-            updatedAt: serverTimestamp(),
-          }),
-    ),
+    ...plan.toCreate.map((reward): BatchWrite => {
+      const { targets: _row, ...fields } = reward;
+      return (batch) =>
+        batch.set(doc(libraryRewardsCol(db)), {
+          ...fields,
+          categories: [],
+          ...importedTargets(reward),
+          exclusivePerDay: true,
+          active: true,
+          version: nextLibraryVersion(null),
+          updatedAt: serverTimestamp(),
+        });
+    }),
     ...plan.toUpdate.map(
       ({ id, version, next }): BatchWrite =>
         (batch) =>

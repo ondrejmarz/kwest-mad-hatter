@@ -1,12 +1,14 @@
 import { RouterProvider } from 'react-router-dom';
 
-import { OrientationGate } from '../ui/OrientationGate';
+import { useDocumentInPlace } from '../platform/viewport/useDocumentInPlace';
 
 import { AppErrorBoundary } from './ErrorBoundary';
+import { OrientationGate } from './OrientationGate';
 import { AppProviders } from './providers/AppProviders';
 import { router } from './router';
 
 export function App() {
+  useDocumentInPlace();
   return (
     <AppProviders>
       <OrientationGate />

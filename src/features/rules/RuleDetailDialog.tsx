@@ -39,7 +39,7 @@ export function RuleDetailDialog({
                 key={id}
                 type="button"
                 onClick={() => onOpen(id)}
-                className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-accent"
+                className="rounded-inner border border-border bg-surface px-3 py-1.5 text-sm text-accent"
               >
                 {title}
               </button>

@@ -59,6 +59,7 @@ const newGroup = (overrides: Record<string, unknown> = {}): Record<string, unkno
   maxActivePunishesPerPlayer: 1,
   publicProfiles: false,
   allowTaskSwitch: true,
+  proposalReward: 0,
   nextDayCategories: [],
   currentDayCategories: [],
   setup: { copyFrom: null, taskIds: [], rewardIds: [] },

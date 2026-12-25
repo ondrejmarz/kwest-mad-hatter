@@ -62,6 +62,12 @@ export interface ItemSource {
   readonly modified: boolean;
 }
 
+/** The player whose proposal an item was (spec 5), as named when the organizer approved it. */
+export interface ProposedBy {
+  readonly playerId: PlayerId;
+  readonly playerName: string;
+}
+
 export interface Task extends ItemSource {
   readonly id: TaskId;
   readonly name: LocalizedText;
@@ -74,6 +80,8 @@ export interface Task extends ItemSource {
   readonly coinReward: number;
   readonly usedByPlayerIds: readonly PlayerId[];
   readonly active: boolean;
+  /** Whose proposal the task was; null for one the organizers made or took from the library. */
+  readonly proposedBy: ProposedBy | null;
 }
 
 export interface Reward extends ItemSource {
@@ -87,6 +95,8 @@ export interface Reward extends ItemSource {
   readonly maxTargets: number;
   readonly exclusivePerDay: boolean;
   readonly active: boolean;
+  /** Whose proposal the reward was; null for one the organizers made or took from the library. */
+  readonly proposedBy: ProposedBy | null;
 }
 
 export type ReservationResponse = 'accepted' | 'declined';

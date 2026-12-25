@@ -3,3 +3,6 @@ export { ProfileScreen } from './ProfileScreen';
 export { PlayerHistoryScreen } from './PlayerHistoryScreen';
 // "Změnit PIN" from the profile's "Postava".
 export { ChangePinScreen } from './ChangePinScreen';
+// "Zobrazit více" on the profile's stats and coin history.
+export { HistoryScreen } from './HistoryScreen';
+export { StatsScreen } from './StatsScreen';

@@ -19,7 +19,7 @@ import { SettingsStep } from './SettingsStep';
 import { StepTrail } from './StepTrail';
 import { SummaryStep } from './SummaryStep';
 import { useFounding } from './useFounding';
-import { draftOf, initialWizardState, setupOf, type WizardState } from './wizardState';
+import { draftOf, initialWizardState, keepOffered, setupOf, type WizardState } from './wizardState';
 import { modeAt, parseStep, type WizardStep } from './wizardSteps';
 
 const PATH = '/owner/new';
@@ -58,6 +58,17 @@ function NewGroupWizard() {
     [groups],
   );
   const source = sources.find((turnus) => turnus.id === state.copyFrom) ?? null;
+  // Only what the library still holds counts, should it change while the wizard is open.
+  const picked = useMemo(() => {
+    const active = <T extends { readonly id: string; readonly active: boolean }>(
+      items: readonly T[],
+    ): ReadonlySet<string> => new Set(items.filter((item) => item.active).map((item) => item.id));
+    return keepOffered(
+      state,
+      active(library.tasks.status === 'ready' ? library.tasks.data : []),
+      active(library.rewards.status === 'ready' ? library.rewards.data : []),
+    );
+  }, [state, library.tasks, library.rewards]);
 
   // A step not reached in this wizard (a reload, a link) starts it over.
   if (!reached.has(step)) {
@@ -120,23 +131,23 @@ function NewGroupWizard() {
           key={step}
           kind={step}
           library={library}
-          selected={step === 'tasks' ? state.taskIds : state.rewardIds}
+          selected={step === 'tasks' ? picked.taskIds : picked.rewardIds}
           onChange={(ids) => change(step === 'tasks' ? { taskIds: ids } : { rewardIds: ids })}
           onNext={() => goTo(step === 'tasks' ? 'rewards' : 'summary')}
         />
       ) : (
         <SummaryStep
-          state={state}
+          state={picked}
           copyName={copying ? (source?.name ?? null) : null}
           error={foundingError}
           onFound={() => {
             // A copy takes its source's settings; the plan names what the group is to receive.
             const draft = draftOf(
               copying && source !== null
-                ? { ...state, settings: toSettingsForm(groupSettingsOf(source)) }
-                : state,
+                ? { ...picked, settings: toSettingsForm(groupSettingsOf(source)) }
+                : picked,
             );
-            void founding.found(draft, setupOf(state, copying));
+            void founding.found(draft, setupOf(picked, copying));
           }}
         />
       )}

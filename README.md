@@ -4,10 +4,10 @@ A mobile-first Progressive Web App for groups of people spending a few days toge
 a trip, a retreat, a camp - who want to complete side quests and cause each other a bit of
 mischief. Installable on Android, iOS and desktop.
 
-Everyone joins a shared group. Each day players pick a task, earn coins for finishing it, and
-spend those coins on rewards, many of which are small punishments aimed at everyone else.
-Who reserved which task and who bid on which reward stays secret during the day; every evening
-one admin runs a single day evaluation that settles the day, reveals who won what, and
+Everyone joins a shared group. Each round, usually a day, players pick a task, earn coins for
+finishing it, and spend those coins on rewards, many of which are small punishments aimed at
+everyone else. Who reserved which task and who bid on which reward stays secret during the round;
+at its end one organizer runs a single evaluation that settles it, reveals who won what, and
 advances the game to the next round.
 
 ## Branding

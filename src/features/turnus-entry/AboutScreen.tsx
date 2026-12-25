@@ -1,21 +1,25 @@
 import { useTranslation } from '../../i18n/LocaleProvider';
+import { cx } from '../../lib/cx';
 import { BackHeading } from '../../ui/BackHeading';
+import { buttonClassName } from '../../ui/Button';
+import { InnerCard } from '../../ui/InnerCard';
 import { Section } from '../../ui/Section';
 
 const GITHUB_URL = 'https://github.com/ondrejmarz/kwest-mad-hatter';
 
 /**
- * "O aplikaci", opened from the entry screen's menu like the rules: what the app is, what it can
- * do (installing, following the phone's light or dark look) as tiles in one card, and where to report
- * a problem. Which build is running, the header above says.
+ * "O aplikaci", opened from the app menu like the rules (the entry screen's, or the profile's inside
+ * a group): what the app is, what it can do (installing, following the phone's light or dark look)
+ * as tiles in one card, and where to report a problem. Which build is running, the entry screen's
+ * header and the end of the profile say.
  */
-export function AboutScreen() {
+export function AboutScreen({ backTo }: { backTo: string }) {
   const { t } = useTranslation();
 
   return (
     <section className="flex flex-col gap-6">
       <header>
-        <BackHeading title={t('about.title')} backTo="/enter" />
+        <BackHeading title={t('about.title')} backTo={backTo} />
         <p className="mt-2 text-content-muted">{t('about.intro')}</p>
       </header>
 
@@ -34,7 +38,7 @@ export function AboutScreen() {
             target="_blank"
             rel="noreferrer noopener"
             // Styled like a secondary Button (which is a <button>, so it can't be an anchor).
-            className="tap-target mt-3 flex items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-content"
+            className={cx(buttonClassName('secondary'), 'mt-3 w-full')}
           >
             {t('contact.github')}
           </a>
@@ -47,9 +51,8 @@ export function AboutScreen() {
 /** One thing the app does, as an inner card like the board's round tiles. */
 function Tile({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-3">
-      <h3 className="text-sm font-medium text-content">{title}</h3>
-      <p className="mt-1 text-sm text-content-muted">{body}</p>
-    </div>
+    <InnerCard title={title}>
+      <p className="mt-1 text-sm text-content">{body}</p>
+    </InnerCard>
   );
 }

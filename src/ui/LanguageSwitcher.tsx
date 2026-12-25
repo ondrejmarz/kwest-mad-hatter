@@ -12,7 +12,7 @@ export function LanguageSwitcher() {
         onChange={(event) => {
           setLocale(event.target.value as Locale);
         }}
-        className="select-caret rounded-full border border-border bg-surface-raised px-2.5 py-1 text-content"
+        className="select-caret rounded-inner border border-border bg-surface-raised px-2.5 py-1 text-content"
       >
         {LOCALES.map((code) => (
           <option key={code} value={code}>

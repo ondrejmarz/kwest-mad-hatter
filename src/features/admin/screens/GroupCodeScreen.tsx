@@ -73,7 +73,7 @@ function GroupCodeForm() {
   return done !== null ? (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-content-muted">{t('admin.resetCodeDone')}</p>
-      <p className="rounded-xl bg-surface px-4 py-3 text-center font-mono text-2xl font-semibold tracking-widest text-content">
+      <p className="rounded-inner bg-surface px-4 py-3 text-center font-mono text-2xl font-semibold tracking-widest text-content">
         {done}
       </p>
       <Button onClick={goBack}>{t('common.done')}</Button>

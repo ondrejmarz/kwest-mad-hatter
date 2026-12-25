@@ -10,3 +10,11 @@ import type { Locale } from './translate';
 export function localize(text: LocalizedText, locale: Locale): string {
   return text[locale] || text.cs;
 }
+
+/**
+ * Like `localize`, for a text written in one language only, a player's proposal (spec 5): when both
+ * the locale and Czech are blank, whichever language was filled.
+ */
+export function localizeAny(text: LocalizedText, locale: Locale): string {
+  return localize(text, locale) || text.en || text.de;
+}

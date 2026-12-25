@@ -18,6 +18,7 @@ import { Checkbox } from '../../ui/Checkbox';
 import { FormError } from '../../ui/FormError';
 import { Icon } from '../../ui/Icon';
 import { SubScreen } from '../../ui/SubScreen';
+import { TextArea } from '../../ui/TextArea';
 import { TextInput } from '../../ui/TextInput';
 import { useGoBack } from '../../ui/useGoBack';
 import { usePlayers, useSession } from '../session';
@@ -25,9 +26,6 @@ import { usePlayers, useSession } from '../session';
 import { usePolls } from './PollsProvider';
 import { fromDateTimeInput, pollErrorMessage, toDateTimeInput } from './pollText';
 import { useBallots } from './useBallots';
-
-const AREA =
-  'min-h-20 w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-content outline-none focus:border-accent';
 
 const BACK = '/board';
 
@@ -163,16 +161,11 @@ function PollEditor({
         onChange={(event) => edited(setTitle)(event.target.value)}
         {...(poll === null ? { autoFocus: true } : {})}
       />
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium text-content-muted">
-          {t('polls.descriptionLabel')}
-        </span>
-        <textarea
-          value={description}
-          onChange={(event) => edited(setDescription)(event.target.value)}
-          className={AREA}
-        />
-      </label>
+      <TextArea
+        label={t('polls.descriptionLabel')}
+        value={description}
+        onChange={(event) => edited(setDescription)(event.target.value)}
+      />
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-content-muted">{t('polls.optionsLabel')}</span>

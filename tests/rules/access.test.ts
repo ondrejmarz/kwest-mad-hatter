@@ -317,6 +317,11 @@ describe('round results', () => {
   it('forbids players from writing round results, even their own', async () => {
     await assertFails(setDoc(doc(authed('alice'), path('players/p1/roundResults/1')), result));
   });
+
+  it('lets the character owner delete their own result by accepting it, nobody else', async () => {
+    await assertFails(deleteDoc(doc(authed('bob'), path('players/p1/roundResults/1'))));
+    await assertSucceeds(deleteDoc(doc(authed('alice'), path('players/p1/roundResults/1'))));
+  });
 });
 
 describe('reservations are secret', () => {
@@ -1017,9 +1022,19 @@ describe('admin-only writes', () => {
     );
   });
 
-  it('lets an admin reject a pending player but never delete an approved one', async () => {
+  it('lets an admin delete a character no device holds, pending or approved', async () => {
     await assertSucceeds(deleteDoc(doc(authed('admin'), path('players/p5'))));
+    await assertSucceeds(deleteDoc(doc(authed('admin'), path('players/p3'))));
+    await assertSucceeds(deleteDoc(doc(authed('admin'), path('players/p3/private/auth'))));
+  });
+
+  it('never lets an admin delete a character a device still holds', async () => {
     await assertFails(deleteDoc(doc(authed('admin'), path('players/p1'))));
+  });
+
+  it('lets an admin delete a group task or reward', async () => {
+    await assertSucceeds(deleteDoc(doc(authed('admin'), path('tasks/t1'))));
+    await assertFails(deleteDoc(doc(authed('alice'), path('rewards/r1'))));
   });
 
   it('lets an admin write an owned-reward purchase but denies a player', async () => {

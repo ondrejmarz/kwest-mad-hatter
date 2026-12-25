@@ -3,8 +3,8 @@ import type { PlayerId, TaskId } from '../../domain/ids';
 import type { LocalizedText, Player, Task } from '../../domain/types';
 import { localize } from '../../i18n/localize';
 import type { Locale } from '../../i18n/translate';
-import { csCollator } from '../../lib/collator';
 import { byNumber, byText } from '../../lib/sort';
+import { catalogCategories } from '../proposals';
 
 /** The task list's sort options (spec 9.2), in dropdown order. */
 export const TASK_SORTS = [
@@ -35,17 +35,8 @@ export function taskComparator(sort: TaskSort, locale: Locale): (a: Task, b: Tas
 }
 
 /** Distinct category tags across the tasks, keyed by their canonical `cs` identity, sorted. */
-export function taskCategories(tasks: readonly Task[], locale: Locale): readonly LocalizedText[] {
-  const byCs = new Map<string, LocalizedText>();
-  for (const task of tasks) {
-    for (const category of task.categories) {
-      if (!byCs.has(category.cs)) byCs.set(category.cs, category);
-    }
-  }
-  return [...byCs.values()].sort((a, b) =>
-    csCollator.compare(localize(a, locale), localize(b, locale)),
-  );
-}
+export const taskCategories = (tasks: readonly Task[], locale: Locale): readonly LocalizedText[] =>
+  catalogCategories(tasks, locale);
 
 /**
  * Which tasks someone else holds in the current round, with the holder's name (spec 7) — it powers

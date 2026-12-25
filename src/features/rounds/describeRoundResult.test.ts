@@ -5,7 +5,7 @@ import type { RoundResult } from '../../domain/roundResult';
 import type { LocalizedText } from '../../domain/types';
 import { translate, type TranslationKey, type TranslationParams } from '../../i18n/translate';
 
-import { describeRoundResult, summarizeRoundResult } from './describeRoundResult';
+import { describeRoundResult } from './describeRoundResult';
 
 const t = (key: TranslationKey, params?: TranslationParams): string => translate('cs', key, params);
 const loc = (cs: string): LocalizedText => ({ cs, en: '', de: '' });
@@ -190,51 +190,26 @@ describe('describeRoundResult', () => {
     expect(group.reservation.notes).toEqual([
       'Skupina se nesešla, přihlášených bylo 3 z potřebných 4.',
     ]);
-  });
-});
 
-describe('summarizeRoundResult', () => {
-  it('sums the round up in one line', () => {
-    expect(
-      summarizeRoundResult(
-        result({
-          reservation: { outcome: 'won', taskName: loc('H1'), partnerNames: [], rivals: 0 },
-          bids: [
-            {
-              outcome: 'won',
-              rewardName: loc('R3'),
-              description: loc(''),
-              form: 'reward',
-              amount: 80,
-              targetNames: [],
-              droppedTargetNames: [],
-            },
-          ],
-          targetedBy: [
-            {
-              form: 'punish_someone',
-              rewardName: loc('R4'),
-              description: loc(''),
-              buyerName: 'Bára',
-            },
-          ],
-        }),
-        t,
-      ),
-    ).toBe('Splněno, rezervace vyšla, vyhrané odměny: 1, jsi terčem');
-    expect(
-      summarizeRoundResult(
-        result({
-          task: {
-            outcome: 'failed',
-            taskName: loc('S1'),
-            partnerNames: [],
-            delta: -50,
-            nominal: -50,
-          },
-        }),
-        t,
-      ),
-    ).toBe('Nesplněno');
+    const deleted = describeRoundResult(
+      result({
+        reservation: { outcome: 'taskGone', taskName: loc('P1'), partnerNames: ['Cyril'] },
+      }),
+      t,
+      'cs',
+    );
+    expect(deleted.reservation.notes).toEqual([
+      'Ve dvojici s hráčem Cyril',
+      'Organizátor úkol mezitím smazal, rezervace propadla.',
+    ]);
+
+    const partner = describeRoundResult(
+      result({ reservation: { outcome: 'partnerGone', taskName: loc('P1') } }),
+      t,
+      'cs',
+    );
+    expect(partner.reservation.notes).toEqual([
+      'Organizátor mezitím smazal postavu parťáka, dvojice propadla.',
+    ]);
   });
 });

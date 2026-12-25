@@ -76,9 +76,12 @@ export function BoardPolls() {
       )}
 
       {count > 0 && (
+        // iOS draws its scroll indicator whatever `no-scrollbar` says, along the row's bottom edge,
+        // where it slid under the peeking poll. A lane of padding below the polls gives it a place of
+        // its own; the negative margin hands that space back to the board.
         <div
           ref={scrollerRef}
-          className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto overflow-y-hidden px-4 md:mx-0 md:scroll-px-0 md:px-0"
+          className="no-scrollbar -mx-4 -mb-3 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto overflow-y-hidden px-4 pb-3 md:mx-0 md:scroll-px-0 md:px-0"
           style={{ gap: GAP_PX }}
         >
           {open.map((poll, at) => (

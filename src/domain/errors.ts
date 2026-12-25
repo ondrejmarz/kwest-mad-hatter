@@ -35,6 +35,7 @@ export type DomainError =
   | { readonly code: 'GROUP_CODE_TOO_SHORT'; readonly min: number }
   | { readonly code: 'GROUP_CODE_INVALID' }
   | { readonly code: 'GROUP_SETTINGS_INVALID' }
+  | { readonly code: 'GROUP_UNREADABLE' }
   | { readonly code: 'CLAIM_LOCKED_OUT'; readonly retryAfterMs: number }
   | { readonly code: 'REQUIRES_ONLINE' }
   | { readonly code: 'NOT_AN_ADJUSTMENT' }
@@ -51,6 +52,14 @@ export type DomainError =
   | { readonly code: 'POLL_CLOSED' }
   | { readonly code: 'POLL_CHOICE_REQUIRED' }
   | { readonly code: 'POLL_SINGLE_CHOICE' }
-  | { readonly code: 'POLL_INVALID_CHOICE' };
+  | { readonly code: 'POLL_INVALID_CHOICE' }
+  | { readonly code: 'PROPOSAL_NAME_REQUIRED' }
+  | { readonly code: 'PROPOSAL_TOO_LONG'; readonly max: number }
+  | { readonly code: 'PROPOSAL_PRICE_INVALID' }
+  | { readonly code: 'PROPOSAL_INVALID' }
+  | { readonly code: 'PROPOSAL_SLOTS_FULL'; readonly max: number }
+  | { readonly code: 'PROPOSAL_GONE' }
+  | { readonly code: 'REASON_REQUIRED' }
+  | { readonly code: 'REASON_TOO_LONG'; readonly max: number };
 
 export type DomainErrorCode = DomainError['code'];

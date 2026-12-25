@@ -62,11 +62,13 @@ export const rulesCs: RulesContent = {
           [
             'výsledky posledního kola, dokud je nepřijmeš,',
             'pozvánky do dvojic, které čekají na tvou odpověď,',
+            'pozvánky, které jsi poslal(a): dokud parťák neodpoví a pak jeho odpověď,',
             'připomínku, když nemáš úkol na probíhající kolo nebo rezervaci na příští a to kolo už má otevřené kategorie. Když tě o ně připravil parťák, připomínka řekne proč,',
-            'ankety, ve kterých jsi ještě nehlasoval.',
+            'ankety, ve kterých jsi ještě nehlasoval,',
+            'jak organizátor rozhodl o tvém návrhu.',
           ],
-          'Organizátor tu navíc vidí postavy, které čekají na schválení.',
-          'Kolik těchto položek je, ukazuje číslo na ikoně Nástěnky v dolní liště. Výsledky vyřídíš tlačítkem „Přijmout“, pozvánku odpovědí a připomínku tím, že ji splníš, nebo tlačítkem „Skrýt“. Co jsi skryl nebo přijal, si pamatuje každé zařízení zvlášť.',
+          'Organizátor tu navíc vidí postavy, které čekají na schválení, a návrhy hráčů.',
+          'Kolik těchto položek je, ukazuje číslo na ikoně Nástěnky v dolní liště. Odeslaná pozvánka, která ještě čeká, se nepočítá. Nic z toho samo nevyskočí. Výsledky vyřídíš tlačítkem „Přijmout“ na jejich stránce, pozvánku odpovědí, odpověď na svou pozvánku tlačítkem „Skrýt“ a připomínku tím, že ji splníš, nebo taky tlačítkem „Skrýt“. Přijaté výsledky a skryté rozhodnutí o návrhu zmizí ze všech tvých zařízení, ostatní skryté připomínky si pamatuje každé zařízení zvlášť.',
         ],
       },
     },
@@ -173,6 +175,19 @@ export const rulesCs: RulesContent = {
         ],
       },
     },
+    proposals: {
+      summary:
+        'Nový úkol nebo odměnu můžeš navrhnout organizátorovi. Najednou můžou čekat nejvýš tři tvoje návrhy.',
+      detail: {
+        title: 'Návrhy',
+        blocks: [
+          'Na kartě Úkoly nebo Odměny klepni na žárovku vedle nadpisu a popiš svůj nápad. Mince za úkol se řídí jeho obtížností, cenu odměny navrhneš ty. Návrh vidíš jen ty a organizátoři.',
+          'Dokud organizátor nerozhodne, najdeš návrh v sekci „Moje návrhy“ a můžeš ho stáhnout. Čekat můžou tři najednou, další pošleš, až organizátor některý vyřídí.',
+          'Organizátor návrh může upravit a schválit, nebo ho zamítne a napíše proč. Jak rozhodl, uvidíš na Nástěnce v „Čeká na tebe“. Schválený úkol nebo odměna je pak ve hře pro všechny a po klepnutí na kartu je vidět, čí to byl nápad.',
+          'Když to organizátor nastaví, dostaneš za schválený návrh mince. Uvidíš je v historii a počítají se mezi vydělané.',
+        ],
+      },
+    },
     reserve: {
       summary:
         'Úkol na příští kolo si rezervuješ. Mít můžeš jen jednu rezervaci, nová nahradí tu starou.',
@@ -207,7 +222,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Nevyšlo to',
         blocks: [
-          'Kdo při vyhodnocení úkol nedostane, začne nové kolo s chipem „Nemá úkol“. Stane se to, když prohraje s chudším, když se jeho dvojice nebo skupina nesejde, nebo když si nic nezarezervoval. Proč to nevyšlo, uvidíš ve výsledcích kola.',
+          'Kdo při vyhodnocení úkol nedostane, začne nové kolo s chipem „Nemá úkol“. Stane se to, když prohraje s chudším, když se jeho dvojice nebo skupina nesejde, když organizátor rezervovaný úkol nebo postavu parťáka mezitím smaže, nebo když si nic nezarezervoval. Proč to nevyšlo, uvidíš ve výsledcích kola.',
           'Náhradní úkol se nepřiděluje sám. Vezmi si některý volný úkol z kategorií otevřených pro probíhající kolo. Kdo do vyhodnocení žádný úkol mít nebude, zaplatí pokutu bez úkolu.',
         ],
       },
@@ -244,7 +259,7 @@ export const rulesCs: RulesContent = {
       detail: {
         title: 'Pozvánka do dvojice',
         blocks: [
-          'U úkolu pro dvojici vyber parťáka a dej „Rezervovat na příští kolo“ nebo „Vzít na probíhající kolo“. Parťákovi pozvánka vyskočí s tlačítky „Přijmout“ a „Odmítnout“ a počká na něj v „Čeká na tebe“. Odpověď se nedá vzít zpět.',
+          'U úkolu pro dvojici vyber parťáka a dej „Rezervovat na příští kolo“ nebo „Vzít na probíhající kolo“. Pozvánka počká na parťáka v „Čeká na tebe“ s tlačítky „Přijmout“ a „Odmítnout“. Ty ji tam vidíš taky, nejdřív s „Čeká na odpověď“ a pak s odpovědí. Odpověď se nedá vzít zpět.',
           'Pozvánku, kterou jsi poslal, vidíš na Profilu na své kartě i s odpovědí parťáka. Parťák ji tam uvidí, až ji přijme.',
           [
             'Pozvánek můžeš dostat víc, přijmout ale jen jednu pro každé kolo. Přijetím další se ta předchozí zruší, a to oběma.',
@@ -392,11 +407,11 @@ export const rulesCs: RulesContent = {
     },
     roundResults: {
       summary:
-        'Po vyhodnocení ti vyskočí výsledky kola: jak dopadl tvůj úkol, rezervace a přihozy.',
+        'Po vyhodnocení na tebe výsledky kola čekají na Nástěnce v „Čeká na tebe“: jak dopadl tvůj úkol, rezervace a přihozy.',
       detail: {
         title: 'Výsledky kola',
         blocks: [
-          'Hned po vyhodnocení ti aplikace ukáže, jak dopadl tvůj úkol, rezervace na příští kolo a každý přihoz, jestli tě postihne něčí trest a jak se změnil tvůj zůstatek. Když rezervace nevyšla, řekne i proč.',
+          'Po vyhodnocení ti na Nástěnce v „Čeká na tebe“ přibude karta s výsledky. „Zobrazit“ ukáže, jak dopadl tvůj úkol, rezervace na příští kolo a každý přihoz, jestli tě postihne něčí trest a jak se změnil tvůj zůstatek. Když rezervace nevyšla, řekne i proč. Karta tam počká, dokud výsledky nepřijmeš.',
           'Když dražbu prohraješ, uvidíš, kdo odměnu vyhrál a za kolik. Když vyhraješ, nedozvíš se, kdo další přihazoval. U úkolů je to stejné: kdo úkol dostane, se dozví jen, kolik dalších o něj stálo.',
         ],
       },
@@ -425,7 +440,7 @@ export const rulesCs: RulesContent = {
         blocks: [
           [
             'Tvoje karta: co máš v probíhajícím kole, co máš připravené na příští a tvoje přihozy.',
-            'Statistiky: splněné úkoly, získané odměny, vydělané a utracené mince. Vydělané jsou jen mince za splněné úkoly, utracené jen mince za vyhrané odměny.',
+            'Statistiky: splněné úkoly, získané odměny, vydělané a utracené mince. Vydělané jsou mince za splněné úkoly a schválené návrhy, utracené jen mince za vyhrané odměny.',
             'Historie transakcí: každá změna mincí i se zůstatkem po ní.',
             'Veřejné profily: když je organizátor zapne, ukáže „Zobrazit více“ u Statistik nejlepší hráče a v celé historii si můžeš vybrat kteréhokoli hráče.',
           ],
@@ -471,6 +486,7 @@ export const rulesCs: RulesContent = {
             'na co máš rezervaci,',
             'kolik a na co přihazuješ a koho chceš potrestat,',
             'tvoje výsledky kola,',
+            'tvoje návrhy, dokud čekají,',
             'tvoje statistiky a historie transakcí.',
           ],
           'Když organizátor zapne veřejné profily, vidí statistiky a historii transakcí všichni. Výsledky kola zůstanou tvoje.',
@@ -494,6 +510,7 @@ export const rulesCs: RulesContent = {
             'kolikrát může být hráč za kolo terčem trestu,',
             'jestli může zůstatek klesnout pod nulu,',
             'jestli jde úkol v probíhajícím kole vyměnit,',
+            'kolik mincí dostane hráč za schválený návrh,',
             'jestli jsou profily veřejné, tedy jestli všichni vidí statistiky a historii ostatních.',
           ],
         ],

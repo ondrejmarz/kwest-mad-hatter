@@ -10,7 +10,7 @@ import {
 } from 'firebase/firestore';
 
 import type { DomainError } from '../domain/errors';
-import { copyGroupTask, missingItems } from '../domain/library';
+import { copyGroupReward, copyGroupTask, missingItems } from '../domain/library';
 import { INVITE_CODE_LENGTH, inviteExpiresAt, type OrganizerInvite } from '../domain/organizers';
 import { err, ok, type Result } from '../lib/result';
 import { isOnline } from '../platform/connectivity/isOnline';
@@ -55,16 +55,23 @@ const parseAll = async <T>(
 const idsOf = async (query: Query): Promise<Set<string>> =>
   new Set((await getDocs(query)).docs.map((docSnap) => docSnap.id));
 
-/** What filling the group copied this time. */
+/** What filling the group copied this time, and what it was to copy but the library no longer has. */
 export interface FillResult {
   readonly tasks: number;
   readonly rewards: number;
+  /** Planned library items gone from the library (deleted, or a library imported anew). */
+  readonly lost: number;
 }
+
+const NOTHING: FillResult = { tasks: 0, rewards: 0, lost: 0 };
 
 /**
  * Copies into the group whatever its plan names and it does not hold yet: the picked library items,
  * or every task and reward of the group it copies, inactive ones too, their tie to the library
- * kept. A group whose founding is done has nothing left to fill.
+ * kept. A group whose founding is done has nothing left to fill. A planned library item that is
+ * neither in the group nor in the library any more is counted as lost, so the owner hears of it
+ * instead of a founding that quietly copies nothing. A group doc that can't be read stops it: the
+ * plan on it is unknown, and clearing it would finish the group empty.
  */
 export async function fillGroup(
   db: Firestore,
@@ -73,8 +80,11 @@ export async function fillGroup(
   if (!isOnline()) return err({ code: 'REQUIRES_ONLINE' });
   try {
     const turnusSnap = await getDoc(turnusDoc(db, slug));
-    const setup = turnusSnap.exists() ? parseTurnus(slug, turnusSnap.data())?.setup : null;
-    if (setup === null || setup === undefined) return ok({ tasks: 0, rewards: 0 });
+    if (!turnusSnap.exists()) return ok(NOTHING);
+    const turnus = parseTurnus(slug, turnusSnap.data());
+    if (turnus === null) return err({ code: 'GROUP_UNREADABLE' });
+    const setup = turnus.setup;
+    if (setup === null) return ok(NOTHING);
     const [haveTasks, haveRewards] = await Promise.all([
       idsOf(tasksCol(db, slug)),
       idsOf(rewardsCol(db, slug)),
@@ -98,10 +108,10 @@ export async function fillGroup(
         ...newRewards.map(
           (reward): BatchWrite =>
             (batch) =>
-              batch.set(rewardDoc(db, slug, reward.id), withoutId(reward)),
+              batch.set(rewardDoc(db, slug, reward.id), withoutId(copyGroupReward(reward))),
         ),
       ];
-      counts = { tasks: newTasks.length, rewards: newRewards.length };
+      counts = { tasks: newTasks.length, rewards: newRewards.length, lost: 0 };
     } else {
       const taskIds = new Set(setup.taskIds);
       const rewardIds = new Set(setup.rewardIds);
@@ -118,7 +128,11 @@ export async function fillGroup(
         haveRewards,
       );
       writes = libraryCopyWrites(db, slug, newTasks, newRewards);
-      counts = { tasks: newTasks.length, rewards: newRewards.length };
+      const inLibrary = new Set<string>([...tasks, ...rewards].map((item) => item.id));
+      const lost = [...setup.taskIds, ...setup.rewardIds].filter(
+        (id) => !inLibrary.has(id) && !haveTasks.has(id) && !haveRewards.has(id),
+      ).length;
+      counts = { tasks: newTasks.length, rewards: newRewards.length, lost };
     }
     await commitInBatches(db, writes);
     return ok(counts);

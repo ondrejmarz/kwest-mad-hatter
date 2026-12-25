@@ -31,6 +31,8 @@ const reminders = (over: Partial<ReminderSources>) =>
       noReservationReason: null,
       pendingNames: [],
       pollsToVote: [],
+      waitingProposals: [],
+      decidedProposals: [],
       ...over,
     },
     t,
@@ -48,6 +50,8 @@ describe('reminderItems', () => {
         noTaskReason: null,
         noReservationReason: null,
         pendingNames: [],
+        waitingProposals: [],
+        decidedProposals: [],
         pollsToVote: [
           { id: PollId('a'), title: 'Kam na výlet?', until: 'pá 11. 12. 18:00' },
           { id: PollId('b'), title: 'Večeře', until: null },
@@ -89,16 +93,25 @@ describe('reminderItems', () => {
         hasReservation: false,
         currentRoundOpen: true,
         nextRoundOpen: true,
-        noTaskReason: { key: 'n:1', text: 'Bára opustila úkol.' },
-        noReservationReason: { key: 'd:r', text: 'Cyril odmítl pozvánku.' },
+        noTaskReason: { key: 'n:1', text: 'Bára opustila úkol.', noticeId: '1' },
+        noReservationReason: { key: 'd:r', text: 'Cyril odmítl pozvánku.', noticeId: null },
         pendingNames: [],
+        waitingProposals: [],
+        decidedProposals: [],
         pollsToVote: [],
       },
       t,
     );
-    expect(list.map(({ key, detail }) => ({ key, detail }))).toEqual([
-      { key: 'noTask:3:n:1', detail: 'Bára opustila úkol.' },
-      { key: 'noReservation:4:d:r', detail: 'Cyril odmítl pozvánku.' },
+    expect(
+      list.map(({ key, baseKey, detail, noticeId }) => ({ key, baseKey, detail, noticeId })),
+    ).toEqual([
+      { key: 'noTask:3:n:1', baseKey: 'noTask:3', detail: 'Bára opustila úkol.', noticeId: '1' },
+      {
+        key: 'noReservation:4:d:r',
+        baseKey: 'noReservation:4',
+        detail: 'Cyril odmítl pozvánku.',
+        noticeId: null,
+      },
     ]);
   });
 
@@ -137,6 +150,73 @@ describe('reminderItems', () => {
   it('shows an admin the characters waiting for approval', () => {
     expect(reminders({ pendingNames: ['Omyl', 'Eva'] })).toEqual([
       { key: 'approvals:Omyl,Eva', title: 'Čekají na schválení: Omyl, Eva', opens: 'players' },
+    ]);
+  });
+
+  it('tells a player how their proposals were decided, and leads to the list', () => {
+    expect(
+      reminderItems(
+        {
+          myPlayer: player(),
+          currentDay: 3,
+          hasReservation: true,
+          currentRoundOpen: false,
+          nextRoundOpen: false,
+          noTaskReason: null,
+          noReservationReason: null,
+          pendingNames: [],
+          pollsToVote: [],
+          waitingProposals: [],
+          decidedProposals: [
+            { id: 'n1', approved: true, itemKind: 'task', name: 'Zpěv', reason: '', coins: 0 },
+            { id: 'n2', approved: true, itemKind: 'reward', name: 'Dřepy', reason: '', coins: 30 },
+            {
+              id: 'n3',
+              approved: false,
+              itemKind: 'task',
+              name: 'Běh',
+              reason: 'Už je.',
+              coins: 0,
+            },
+          ],
+        },
+        t,
+      ).map(({ key, title, detail, action }) => ({ key, title, detail, opens: action.opens })),
+    ).toEqual([
+      {
+        key: 'proposal:n1',
+        title: 'Návrh schválen: Zpěv',
+        detail: 'Organizátor ho přidal do hry.',
+        opens: { list: 'tasks' },
+      },
+      {
+        key: 'proposal:n2',
+        title: 'Návrh schválen: Dřepy',
+        detail: 'Organizátor ho přidal do hry. Mince za návrh: 30.',
+        opens: { list: 'rewards' },
+      },
+      {
+        key: 'proposal:n3',
+        title: 'Návrh zamítnut: Běh',
+        detail: 'Důvod: Už je.',
+        opens: { list: 'tasks' },
+      },
+    ]);
+  });
+
+  it('reminds an organizer of the proposals waiting, keyed by which ones', () => {
+    expect(
+      reminders({
+        waitingProposals: [
+          { id: 'p1_0', kind: 'reward' },
+          { id: 'p2_0', kind: 'task' },
+        ],
+      }),
+    ).toEqual([
+      { key: 'proposals:p1_0,p2_0', title: 'Návrhy čekají: 2', opens: { list: 'tasks' } },
+    ]);
+    expect(reminders({ waitingProposals: [{ id: 'p1_0', kind: 'reward' }] })).toEqual([
+      { key: 'proposals:p1_0', title: 'Návrhy čekají: 1', opens: { list: 'rewards' } },
     ]);
   });
 });

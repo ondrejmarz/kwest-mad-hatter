@@ -16,8 +16,8 @@ import { buildSeedDocuments, FAIL_PENALTY, type SeedDocument } from './documents
 /**
  * Fills the emulator's demo group with a game in progress, so the board, the players list and the
  * profile have something to show: round 3 is running, two evaluations lie behind it (rewards,
- * punishments, coin history, round results), the next round has secret reservations and bids, and
- * the board has three polls. Only turnus `demo` is touched. Every run rebuilds its game state from
+ * punishments, coin history, round results), the next round has secret reservations and bids, the
+ * board has three polls, and players' proposals wait on the organizer. Only turnus `demo` is touched. Every run rebuilds its game state from
  * scratch, but a device that already claimed a character keeps it.
  *
  * Needs the emulator (`npm run dev`), then `npm run seed:round`. Claim Jana with PIN 0000.
@@ -320,6 +320,59 @@ const MANAGED = [
   'taskClaims',
   'purchases',
   'polls',
+  'proposals',
+];
+
+/** Players' ideas waiting on the organizer (spec 5): Jana's fill two of her three slots. */
+const PROPOSALS: readonly {
+  readonly by: Name;
+  readonly slot: number;
+  readonly hoursAgo: number;
+  readonly data: Record<string, unknown>;
+}[] = [
+  {
+    by: 'Jana',
+    slot: 0,
+    hoursAgo: 5,
+    data: {
+      kind: 'task',
+      name: loc('Ranní rozcvička'),
+      description: loc('Vedeš rozcvičku pro všechny před snídaní.'),
+      categories: [],
+      difficulty: 2,
+      minPlayers: 1,
+      maxPlayers: 1,
+    },
+  },
+  {
+    by: 'Jana',
+    slot: 1,
+    hoursAgo: 3,
+    data: {
+      kind: 'reward',
+      name: loc('Píseň na přání'),
+      description: loc('Ostatní ti u večeře zazpívají, co si vybereš.'),
+      categories: [],
+      price: 120,
+      form: 'punish_all',
+      minTargets: 0,
+      maxTargets: 0,
+    },
+  },
+  {
+    by: 'Matěj',
+    slot: 0,
+    hoursAgo: 1,
+    data: {
+      kind: 'task',
+      name: loc('Štafeta s vodou'),
+      description: loc('Přeneste ve dvojici kelímek vody přes hřiště a nic nevylijte.'),
+      categories: [],
+      difficulty: 3,
+      minPlayers: 2,
+      maxPlayers: 2,
+    },
+  },
 ];
 
 const ID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -771,6 +824,16 @@ export function buildDemoRound(now: number): SeedDocument[] {
     }
   }
 
+  for (const proposal of PROPOSALS) {
+    const pid = playerId(proposal.by);
+    put(`${root}/proposals/${pid}_${proposal.slot}`, {
+      ...proposal.data,
+      playerId: pid,
+      playerName: proposal.by,
+      createdAt: at(proposal.hoursAgo),
+    });
+  }
+
   return docs;
 }
 
@@ -825,7 +888,8 @@ async function main(): Promise<void> {
   console.log(
     `Seeded round 3 of turnus "${T}": ${PLAYERS.length} players and 1 pending, ` +
       `${PURCHASES.length} rewards won, ${RESERVATIONS.length} reservations, ` +
-      `${BIDS.length} bids, ${POLLS.length} polls. Claim Jana with PIN ${PIN}.`,
+      `${BIDS.length} bids, ${POLLS.length} polls, ${PROPOSALS.length} proposals. ` +
+      `Claim Jana with PIN ${PIN}.`,
   );
 }
 

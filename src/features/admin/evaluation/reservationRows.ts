@@ -61,6 +61,10 @@ function describeReservation(
       return lost([t('results.pairUnanswered', { names: reservation.partnerNames.join(', ') })]);
     case 'pairDeclined':
       return lost([t('results.pairDeclined', { names: reservation.partnerNames.join(', ') })]);
+    case 'taskGone':
+      return lost([...partnerNotes(reservation, t), t('results.taskGone')]);
+    case 'partnerGone':
+      return lost([t('results.partnerGone')]);
     case 'groupTooSmall':
       return lost([t('results.groupTooSmall', { count: reservation.count, min: reservation.min })]);
     case 'groupFull':

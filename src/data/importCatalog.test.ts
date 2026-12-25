@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
   defaultTargets,
+  importedTargets,
   parseGroupSize,
   parseLocalized,
   parseRewards,
   parseTasks,
+  parseTsv,
   serializeLocalized,
   splitByName,
 } from './importCatalog';
@@ -60,6 +62,19 @@ describe('parseTasks', () => {
     ]);
   });
 
+  it('skips a heading row and reads a difficulty copied as 3,0', () => {
+    expect(parseTasks('Název\tPopis\tObtížnost\nÚklid\tZameteš\t3,0\n')).toEqual([
+      {
+        name: L('Úklid'),
+        description: L('Zameteš'),
+        difficulty: 3,
+        minPlayers: 1,
+        maxPlayers: 1,
+        categories: [],
+      },
+    ]);
+  });
+
   it('finds the size tag even after a category', () => {
     expect(parseTasks('Štafeta\tBěh\t4\tSport\t3-5\n')).toEqual([
       {
@@ -93,13 +108,112 @@ describe('parseRewards', () => {
         description: L('Navíc'),
         price: 150,
         form: 'reward',
+        targets: null,
       },
     ]);
   });
 
-  it('falls back to reward for an unknown form and 0 for a bad price', () => {
-    expect(parseRewards('X\td\tabc\tNěco')).toEqual([
-      { name: L('X'), description: L('d'), price: 0, form: 'reward' },
+  it('falls back to reward for an unknown form and 0 for a missing price', () => {
+    expect(parseRewards('X\td\t\tNěco')).toEqual([
+      { name: L('X'), description: L('d'), price: 0, form: 'reward', targets: null },
+    ]);
+  });
+
+  it('reads the targets of a punishment for someone, as a count or a range', () => {
+    const tsv =
+      'A\ta\t250\tTrest pro někoho\t3\nB\tb\t100\tTrest pro někoho\t1-2\nC\tc\t50\tTrest pro někoho\n';
+    expect(parseRewards(tsv).map((reward) => reward.targets)).toEqual([
+      { minTargets: 3, maxTargets: 3 },
+      { minTargets: 1, maxTargets: 2 },
+      null,
+    ]);
+  });
+
+  it('ignores targets on a form that takes none', () => {
+    expect(parseRewards('A\ta\t250\tTrest pro všechny\t3')[0]?.targets).toBeNull();
+  });
+
+  it('knows the form in every language, in any case and as cs|en|de', () => {
+    const tsv = [
+      'A\ta\t1\tpunish someone',
+      'B\tb\t1\tStrafe für alle',
+      'C\tc\t1\tTrest pro někoho|Punish someone|Strafe für jemanden',
+      'D\td\t1\tBELOHNUNG',
+    ].join('\n');
+    expect(parseRewards(tsv).map((reward) => reward.form)).toEqual([
+      'punish_someone',
+      'punish_all',
+      'punish_someone',
+      'reward',
+    ]);
+  });
+
+  it('reads a price as a spreadsheet copies it', () => {
+    const tsv = 'A\ta\t1 500\tOdměna\nB\tb\t3,0\tOdměna\nC\tc\t-5\tOdměna';
+    expect(parseRewards(tsv).map((reward) => reward.price)).toEqual([1500, 3, 0]);
+  });
+
+  it('skips a heading row', () => {
+    const tsv = 'Název\tPopis\tCena\tForma\tTerče\nA\ta\t250\tOdměna\n';
+    expect(parseRewards(tsv).map((reward) => reward.name.cs)).toEqual(['A']);
+  });
+});
+
+describe('importedTargets', () => {
+  const punish = {
+    name: L('A'),
+    description: L('a'),
+    price: 1,
+    form: 'punish_someone' as const,
+    targets: null,
+  };
+
+  it("takes the row's targets first", () => {
+    expect(
+      importedTargets(
+        { ...punish, targets: { minTargets: 2, maxTargets: 3 } },
+        { form: 'punish_someone', minTargets: 1, maxTargets: 1 },
+      ),
+    ).toEqual({ minTargets: 2, maxTargets: 3 });
+  });
+
+  it('keeps what an existing punishment has when the row leaves them empty', () => {
+    expect(
+      importedTargets(punish, { form: 'punish_someone', minTargets: 3, maxTargets: 3 }),
+    ).toEqual({ minTargets: 3, maxTargets: 3 });
+  });
+
+  it("falls back to the form's default for a new reward or a changed form", () => {
+    expect(importedTargets(punish)).toEqual({ minTargets: 1, maxTargets: 1 });
+    expect(importedTargets(punish, { form: 'punish_all', minTargets: 0, maxTargets: 0 })).toEqual({
+      minTargets: 1,
+      maxTargets: 1,
+    });
+    expect(
+      importedTargets(
+        { ...punish, form: 'punish_all' },
+        { form: 'punish_someone', minTargets: 3, maxTargets: 3 },
+      ),
+    ).toEqual({ minTargets: 0, maxTargets: 0 });
+  });
+});
+
+describe('parseTsv', () => {
+  it('splits rows and cells and drops blank rows', () => {
+    expect(parseTsv('a\tb\r\n\t\n\nc\n')).toEqual([['a', 'b'], ['c']]);
+  });
+
+  it('reads a quoted cell with a tab, a line break and doubled quotes', () => {
+    expect(parseTsv('"Řekneš ""Salut""\na\tpak"\tx\ny\t"z"')).toEqual([
+      ['Řekneš "Salut"\na\tpak', 'x'],
+      ['y', 'z'],
+    ]);
+  });
+
+  it('keeps a quote that only opens a cell as part of its text', () => {
+    expect(parseTsv('"Salut" říkáš\tx\n"neukončená\ty')).toEqual([
+      ['"Salut" říkáš', 'x'],
+      ['"neukončená', 'y'],
     ]);
   });
 });

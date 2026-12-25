@@ -5,13 +5,12 @@ import { useTranslation } from '../../i18n/LocaleProvider';
 import { byName, csCollator } from '../../lib/collator';
 import { byNumber, byText } from '../../lib/sort';
 import { usePersistentState } from '../../platform/storage/usePersistentState';
-import { Button } from '../../ui/Button';
 import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
-import { Icon } from '../../ui/Icon';
 import { Select } from '../../ui/Select';
 import { Spinner } from '../../ui/Spinner';
 import {
+  HeadingActions,
   usePlayers,
   useMyPlayer,
   usePurchases,
@@ -107,35 +106,34 @@ export function PlayersScreen() {
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
-          <Select value={sort} onChange={(event) => setSort(event.target.value as PlayerSort)}>
-            {PLAYER_SORTS.map((value) => (
-              <option key={value} value={value}>
-                {t(`sort.${value}`)}
-              </option>
-            ))}
-          </Select>
-          <Select
-            value={factFilter}
-            onChange={(event) => setFactFilter(event.target.value as FactFilter)}
-          >
-            {FACT_FILTERS.map((value) => (
-              <option key={value} value={value}>
-                {t(`players.facts.${value}`)}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Button
-          variant="secondary"
-          size="icon"
-          aria-label={t('players.addPlayer')}
-          onClick={() => openScreen('/players/new')}
+      <div className="flex flex-wrap items-center gap-2">
+        <Select value={sort} onChange={(event) => setSort(event.target.value as PlayerSort)}>
+          {PLAYER_SORTS.map((value) => (
+            <option key={value} value={value}>
+              {t(`sort.${value}`)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          value={factFilter}
+          onChange={(event) => setFactFilter(event.target.value as FactFilter)}
         >
-          <Icon name="plus" className="h-5 w-5" />
-        </Button>
+          {FACT_FILTERS.map((value) => (
+            <option key={value} value={value}>
+              {t(`players.facts.${value}`)}
+            </option>
+          ))}
+        </Select>
       </div>
+      <HeadingActions
+        actions={[
+          {
+            icon: 'plus',
+            label: t('players.addPlayer'),
+            onClick: () => openScreen('/players/new'),
+          },
+        ]}
+      />
 
       {others.length === 0 && myPlayer === null ? (
         <EmptyState title={t('players.title')} description={t('players.empty')} />

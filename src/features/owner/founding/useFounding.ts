@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { db } from '../../../data/firebase';
-import { finishGroup, fillGroup } from '../../../data/groupSetup';
+import { type FillResult, finishGroup, fillGroup } from '../../../data/groupSetup';
 import { createGroup } from '../../../data/transactions/createGroup';
 import type { DomainError } from '../../../domain/errors';
 import type { GroupDraft, GroupSetup } from '../../../domain/group';
@@ -15,6 +15,8 @@ export interface Founding {
   readonly error: DomainError | null;
   /** The first organizer invite, once the founding is done. */
   readonly invite: OrganizerInvite | null;
+  /** What this device copied into the group, over every try. */
+  readonly filled: FillResult | null;
   /** Writes the group doc, then fills it and finishes it. */
   readonly found: (draft: GroupDraft, setup: GroupSetup) => Promise<void>;
   /** Fills a group already written and finishes it: a retry, or a founding cut off before. */
@@ -32,6 +34,7 @@ export function useFounding(): Founding {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<DomainError | null>(null);
   const [invite, setInvite] = useState<OrganizerInvite | null>(null);
+  const [filled, setFilled] = useState<FillResult | null>(null);
 
   const complete = useCallback(
     async (target: string): Promise<void> => {
@@ -41,6 +44,12 @@ export function useFounding(): Founding {
         setError(filled.error);
         return;
       }
+      const { tasks, rewards, lost } = filled.value;
+      setFilled((prev) =>
+        prev === null
+          ? filled.value
+          : { tasks: prev.tasks + tasks, rewards: prev.rewards + rewards, lost },
+      );
       const done = await finishGroup(db, uid, target);
       if (done.ok) setInvite(done.value);
       else setError(done.error);
@@ -77,5 +86,5 @@ export function useFounding(): Founding {
     [busy, complete],
   );
 
-  return { slug, busy, error, invite, found, finish };
+  return { slug, busy, error, invite, filled, found, finish };
 }

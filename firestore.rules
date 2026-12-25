@@ -125,7 +125,7 @@ service cloud.firestore {
       let fields = ['name', 'slug', 'archived', 'currentDay', 'dayLocked', 'memberEpoch',
         'startingCoins', 'failPenalty', 'noPickPenalty', 'allowNegativeBalance',
         'maxActiveRewardsPerPlayer', 'maxActivePunishesPerPlayer', 'publicProfiles',
-        'allowTaskSwitch', 'nextDayCategories', 'currentDayCategories', 'setup'];
+        'allowTaskSwitch', 'proposalReward', 'nextDayCategories', 'currentDayCategories', 'setup'];
       return d.keys().hasOnly(fields.concat(['terms', 'termsVersion'])) && d.keys().hasAll(fields) && validTerms({})
         && validSetup(t, d.setup)
         && validGroupName(d.name)
@@ -139,6 +139,7 @@ service cloud.firestore {
         && d.noPickPenalty is number && d.noPickPenalty >= 0
         && d.maxActiveRewardsPerPlayer is number && d.maxActiveRewardsPerPlayer >= 0
         && d.maxActivePunishesPerPlayer is number && d.maxActivePunishesPerPlayer >= 0
+        && d.proposalReward is int && d.proposalReward >= 0
         && d.allowNegativeBalance is bool
         && d.publicProfiles is bool
         && d.allowTaskSwitch is bool
@@ -359,6 +360,66 @@ service cloud.firestore {
              .affectedKeys().hasOnly([myPlayerId(t)]);
     }
 
+    // Proposals (spec 5). A text a player writes fills the language they write in; an item's texts
+    // are all three, each a string of a sane length.
+    function validText(text, max) {
+      return text is map
+        && text.keys().hasOnly(['cs', 'en', 'de']) && text.keys().hasAll(['cs', 'en', 'de'])
+        && text.cs is string && text.cs.size() <= max
+        && text.en is string && text.en.size() <= max
+        && text.de is string && text.de.size() <= max;
+    }
+    function validReason(reason) { return reason is string && reason.size() <= 200; }
+    function proposalRef(t, id) {
+      return /databases/$(database)/documents/turnuses/$(t)/proposals/$(id);
+    }
+    // A player's proposal for the group, written by their own character into one of their three
+    // slots under its real name. The slot in the id is what holds the limit: a fourth has nowhere to
+    // go, and a taken slot can't be written over (there is no update).
+    function validProposal(t, id) {
+      let d = request.resource.data;
+      let task = ['kind', 'name', 'description', 'categories', 'difficulty', 'minPlayers',
+        'maxPlayers', 'playerId', 'playerName', 'createdAt'];
+      let reward = ['kind', 'name', 'description', 'categories', 'price', 'form', 'minTargets',
+        'maxTargets', 'playerId', 'playerName', 'createdAt'];
+      return hasPlayer(t)
+        && d.playerId == myPlayerId(t)
+        && id in [d.playerId + '_0', d.playerId + '_1', d.playerId + '_2']
+        && d.playerName == get(/databases/$(database)/documents/turnuses/$(t)/players/$(d.playerId)).data.name
+        && d.createdAt == request.time
+        && validText(d.name, 80) && d.name.cs.size() + d.name.en.size() + d.name.de.size() > 0
+        && validText(d.description, 1000)
+        && d.categories is list && d.categories.size() <= 10
+        && ((d.kind == 'task' && d.keys().hasOnly(task) && d.keys().hasAll(task)
+            && d.difficulty is int && d.difficulty >= 1 && d.difficulty <= 6
+            && d.minPlayers is int && d.minPlayers >= 1
+            && d.maxPlayers is int && d.maxPlayers >= d.minPlayers && d.maxPlayers <= 20)
+          || (d.kind == 'reward' && d.keys().hasOnly(reward) && d.keys().hasAll(reward)
+            && d.price is int && d.price >= 0 && d.price <= 100000
+            && ((d.form == 'punish_someone'
+                && d.minTargets is int && d.minTargets >= 1
+                && d.maxTargets is int && d.maxTargets >= d.minTargets && d.maxTargets <= 20)
+              || (d.form in ['reward', 'punish_all'] && d.minTargets == 0 && d.maxTargets == 0))));
+    }
+    // A notice about a proposal an organizer decided, written in the very commit that takes the
+    // proposal away, into its author's inbox.
+    function validProposalNotice(t, pid) {
+      let n = request.resource.data;
+      let fields = ['kind', 'proposalId', 'itemKind', 'itemName', 'reason', 'coins', 'day', 'createdAt'];
+      return n.keys().hasOnly(fields) && n.keys().hasAll(fields)
+        && n.kind in ['proposalApproved', 'proposalRejected']
+        && n.itemKind in ['task', 'reward']
+        && n.itemName is map
+        && validReason(n.reason)
+        && n.coins is int && n.coins >= 0
+        && n.createdAt == request.time
+        && n.day == get(turnusRef(t)).data.currentDay
+        && n.proposalId is string
+        && exists(proposalRef(t, n.proposalId))
+        && get(proposalRef(t, n.proposalId)).data.playerId == pid
+        && !existsAfter(proposalRef(t, n.proposalId));
+    }
+
     // Polls. A poll is open until closed by hand or until its deadline passes on the
     // server's clock.
     function pollRef(t, p) {
@@ -402,15 +463,77 @@ service cloud.firestore {
         && d.version == (resource == null ? 1 : resource.data.get('version', 1) + 1)
         && d.updatedAt == request.time;
     }
+    // The app owner may delete a library item for good; the groups keep their copies.
     match /catalogTasks/{id} {
       allow read: if signedIn();
       allow create, update: if isOwner() && validLibrarySave();
-      allow delete: if false;
+      allow delete: if isOwner();
     }
     match /catalogRewards/{id} {
       allow read: if signedIn();
       allow create, update: if isOwner() && validLibrarySave();
-      allow delete: if false;
+      allow delete: if isOwner();
+    }
+
+    // Organizers' proposals for the library (spec 5). An organizer sends one of their own group's
+    // items, never one that is a copy from the library, under their character's real name (or none);
+    // a player's idea keeps its author. The owner and the source group's organizers read them, only
+    // the owner decides, and a waiting one may be taken back by those organizers.
+    function groupItemRef(t, kind, id) {
+      let col = kind == 'task' ? 'tasks' : 'rewards';
+      return /databases/$(database)/documents/turnuses/$(t)/$(col)/$(id);
+    }
+    function validLibraryProposal() {
+      let d = request.resource.data;
+      let t = d.turnusId;
+      let fields = ['kind', 'item', 'turnusId', 'turnusName', 'itemId', 'proposedByName',
+        'proposedBy', 'status', 'ownerNote', 'createdAt'];
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && t is string && isAdmin(t)
+        && d.kind in ['task', 'reward']
+        && d.item is map && d.item.keys().hasAll(['name', 'description', 'categories'])
+        && validText(d.item.name, 80) && d.item.name.cs.size() > 0
+        && d.turnusName == get(turnusRef(t)).data.name
+        && d.itemId is string
+        && exists(groupItemRef(t, d.kind, d.itemId))
+        && get(groupItemRef(t, d.kind, d.itemId)).data.get('origin', 'group') == 'group'
+        && d.proposedBy == get(groupItemRef(t, d.kind, d.itemId)).data.get('proposedBy', null)
+        && (d.proposedByName == null
+          || (hasPlayer(t)
+            && d.proposedByName == get(/databases/$(database)/documents/turnuses/$(t)/players/$(myPlayerId(t))).data.name))
+        && d.status == 'pending'
+        && d.ownerNote == ''
+        && d.createdAt == request.time;
+    }
+    match /catalogProposals/{id} {
+      allow read: if isOwner() || isAdmin(resource.data.turnusId);
+      allow create: if validLibraryProposal();
+      allow update: if isOwner()
+        && onlyChanged(['status', 'ownerNote'])
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && validReason(request.resource.data.ownerNote);
+      allow delete: if isOwner()
+        || (resource.data.status == 'pending' && isAdmin(resource.data.turnusId));
+    }
+    // The owner approving a proposal ties the group's item to the new library item, which carries the
+    // proposal's own id, in the same commit: only the tie changes, and only on that one item.
+    function linksToLibrary(t, kind, id) {
+      let d = request.resource.data;
+      let proposal = /databases/$(database)/documents/catalogProposals/$(d.sourceId);
+      let col = kind == 'task' ? 'catalogTasks' : 'catalogRewards';
+      return isOwner()
+        && onlyChanged(['origin', 'sourceId', 'sourceVersion'])
+        && resource.data.get('origin', 'group') == 'group'
+        && d.origin == 'library'
+        && d.sourceVersion == 1
+        && d.sourceId is string
+        && get(proposal).data.status == 'pending'
+        && getAfter(proposal).data.status == 'approved'
+        && getAfter(proposal).data.turnusId == t
+        && getAfter(proposal).data.itemId == id
+        && getAfter(proposal).data.kind == kind
+        && existsAfter(/databases/$(database)/documents/$(col)/$(d.sourceId));
     }
 
     // The app owner role (spec 2), granted by hand in the console, never by a client. Each owner
@@ -550,8 +673,9 @@ service cloud.firestore {
           || (hasPlayer(t) && picksPairTask(t, pid))
           || (hasPlayer(t) && pid != myPlayerId(t) && releasesAbandonedPair(t))
           || (hasPlayer(t) && pid == myPlayerId(t) && leavesPairTask(t));
-        // Reject a pending character (spec 9.4); approved players are never hard-deleted.
-        allow delete: if isAdmin(t) && resource.data.status == 'pending';
+        // An organizer deletes a character no device holds (spec 9.4): a pending one turned down, or
+        // any other nobody plays any more. One that a device still holds stays.
+        allow delete: if isAdmin(t) && resource.data.ownerUids.size() == 0;
 
         match /acceptances/{version} {
           allow get: if ownsCharacter(t) && pid == myPlayerId(t);
@@ -582,17 +706,18 @@ service cloud.firestore {
 
         // The player's account of each evaluated round (spec 6), written only by day evaluation. It
         // holds their secret reservation and bids, so only the character's owner and admins read it,
-        // public profiles or not.
+        // public profiles or not. The player deletes it by accepting it.
         match /roundResults/{day} {
-          allow read: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t));
-          allow create, update, delete: if isAdmin(t);
+          allow read, delete: if isAdmin(t) || (hasPlayer(t) && pid == myPlayerId(t));
+          allow create, update: if isAdmin(t);
         }
 
         // The player's inbox of notices about their pairs (spec 7). Another player writes one only
         // in the very commit that ends the pair it tells about: an initiator withdrawing an invite
         // or cancelling a pair, an accepted partner leaving it, or a partner leaving the current
-        // round's pair task, which takes it from this player too. Only the player and admins read
-        // them; the player may clear them.
+        // round's pair task, which takes it from this player too. An organizer writes one in the
+        // commit that decides the player's proposal (spec 5). Only the player and admins read
+        // them; the player clears them once dealt with.
         match /notices/{noticeId} {
           allow read, delete: if (hasPlayer(t) && pid == myPlayerId(t)) || isAdmin(t);
           allow create: if hasPlayer(t) && validNotice(t)
@@ -604,7 +729,8 @@ service cloud.firestore {
                 && endsReservationPair(t, pid))
               || (request.resource.data.kind == 'inviteWithdrawn'
                 && request.resource.data.round == 'current'
-                && withdrawsPick(t, pid)));
+                && withdrawsPick(t, pid)))
+            || (isAdmin(t) && validProposalNotice(t, pid));
           allow update: if false;
         }
       }
@@ -615,10 +741,22 @@ service cloud.firestore {
       match /tasks/{id} {
         allow read: if canPlay(t) || isOwner();
         allow write: if isAdmin(t) || (isOwner() && founding(t));
+        allow update: if linksToLibrary(t, 'task', id);
       }
       match /rewards/{id} {
         allow read: if canPlay(t) || isOwner();
         allow write: if isAdmin(t) || (isOwner() && founding(t));
+        allow update: if linksToLibrary(t, 'reward', id);
+      }
+
+      // Players' proposals (spec 5): the author and the organizers read them, the author withdraws
+      // one and an organizer decides it, both by deleting it. Nobody edits one: a different idea is
+      // a new proposal.
+      match /proposals/{id} {
+        allow read: if isAdmin(t) || (hasPlayer(t) && resource.data.playerId == myPlayerId(t));
+        allow create: if validProposal(t, id);
+        allow update: if false;
+        allow delete: if isAdmin(t) || (hasPlayer(t) && resource.data.playerId == myPlayerId(t));
       }
 
       // Reservations are secret: readable only by the initiator, the invited players and admins.

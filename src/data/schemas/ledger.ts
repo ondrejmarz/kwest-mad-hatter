@@ -40,6 +40,13 @@ export const ledgerEntrySchema = z.discriminatedUnion('kind', [
     revertedBy: z.string().nullable().default(null),
     ...entryBase,
   }),
+  z.object({
+    id: z.string(),
+    kind: z.literal('proposal'),
+    itemName: zLocalizedText,
+    itemKind: z.enum(['task', 'reward']),
+    ...entryBase,
+  }),
 ]);
 
 export type LedgerEntryDoc = z.infer<typeof ledgerEntrySchema>;

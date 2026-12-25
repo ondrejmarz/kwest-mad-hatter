@@ -52,7 +52,7 @@ export function RulesScreen({ backTo }: { backTo: string }) {
             key={section.id}
             type="button"
             onClick={() => jumpTo(section.id)}
-            className="rounded-full border border-border bg-surface-raised px-3 py-1.5 text-sm text-content"
+            className="rounded-inner border border-border bg-surface-raised px-3 py-1.5 text-sm text-content"
           >
             {content.sections[section.id].short}
           </button>

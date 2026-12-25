@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { useInstallPrompt } from '../../platform/install/useInstallPrompt';
 import { Button } from '../../ui/Button';
+import { Icon } from '../../ui/Icon';
 
 import { InstallInstructionsDialog } from './InstallInstructionsDialog';
 
@@ -34,15 +35,15 @@ export function InstallBanner() {
     // matches the width of the cards below it; the bottom margin keeps them from touching. On a wide
     // screen it keeps the group list's width instead of stretching across.
     <div className="mx-auto mb-4 max-w-lg">
-      {/* A card with the ✕ top-right, and the action on its own full-width row below so it reaches
-          the right wall, under the ✕. */}
+      {/* A card with a round close button top-right, and the action on its own full-width row
+          below so it reaches the right wall, under the close button. */}
       <div className="rounded-card border border-border bg-surface-raised p-4 shadow-sm">
         <div className="flex items-start gap-3">
           <img
             src="/pwa-192x192.png"
             alt=""
             aria-hidden="true"
-            className="h-10 w-10 shrink-0 rounded-xl"
+            className="h-10 w-10 shrink-0 rounded-inner"
           />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-content">{t('install.title')}</p>
@@ -52,9 +53,9 @@ export function InstallBanner() {
             type="button"
             aria-label={t('common.close')}
             onClick={() => setDismissed(true)}
-            className="-mr-1 -mt-1 shrink-0 rounded-full px-2 text-lg leading-none text-content-muted"
+            className="-mr-2 -mt-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-content-muted"
           >
-            ✕
+            <Icon name="close" className="h-5 w-5" />
           </button>
         </div>
         <div className="mt-3 flex justify-end">

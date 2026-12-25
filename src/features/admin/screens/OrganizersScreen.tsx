@@ -9,7 +9,7 @@ import { useSession, useTurnus } from '../../session';
 
 const BACK = '/profile';
 
-/** "Organizátoři" (`/profile/organizers`): the group's organizers and unused invites (spec 2). */
+/** "Seznam organizátorů" (`/profile/organizers`): the group's organizers and unused invites (spec 2). */
 export function OrganizersScreen() {
   const { t } = useTranslation();
   const { role } = useSession();
@@ -17,7 +17,7 @@ export function OrganizersScreen() {
   if (role !== 'admin') return <Navigate to={BACK} replace />;
   const group = turnusState.status === 'ready' ? turnusState.data : null;
   return (
-    <SubScreen title={t('organizers.title')} backTo={BACK} loading={group === null}>
+    <SubScreen title={t('organizers.listTitle')} backTo={BACK} loading={group === null}>
       {group !== null && (
         <Card>
           <OrganizersPanel turnusId={group.id} memberEpoch={group.memberEpoch} />

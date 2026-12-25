@@ -93,7 +93,7 @@ export function RevertAdjustDialog({
   return (
     <Dialog open onClose={onClose} title={t('ledger.revertTitle')}>
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3">
+        <div className="flex items-center justify-between gap-3 rounded-inner border border-border bg-surface p-3">
           <span className="min-w-0">
             <span className="block truncate text-sm text-content">{t('ledger.adjust')}</span>
             {original !== '' && (

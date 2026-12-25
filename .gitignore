@@ -51,3 +51,6 @@ service-account.json
 *.njsproj
 *.sln
 *.sw?
+
+# Trailer video and its render sources, kept locally
+trailer/

@@ -14,9 +14,9 @@ import type { Config } from 'tailwindcss';
  *   text-muted     -> text-content-muted
  *   accent, danger, warning, success, coin -> bg-x, text-x, border-x
  *
- * Corners: every outer surface (a card, a dialog, the tab bar) is `rounded-card`. Something inside
- * a card is `rounded-xl`, the card's radius minus its padding, so the corners run parallel. Controls
- * (buttons, fields, chips, pills) are capsules, `rounded-full`.
+ * Corners: every outer surface (a card, a dialog, the tab bar) is `rounded-card`. Everything inside
+ * one is `rounded-inner`: buttons, fields, selects, textareas, chips, pills, inner cards and lists of
+ * rows. A round icon button is a circle, `rounded-full`.
  */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -38,6 +38,7 @@ export default {
       },
       borderRadius: {
         card: '1.75rem',
+        inner: '1rem',
       },
     },
   },

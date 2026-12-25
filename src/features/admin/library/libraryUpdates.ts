@@ -3,20 +3,24 @@ import {
   type FieldChange,
   type LibraryReward,
   type LibraryTask,
+  type LibraryUpdate,
   pendingRewardUpdates,
   pendingTaskUpdates,
+  restorableRewards,
+  restorableTasks,
 } from '../../../domain/library';
 import type { LocalizedText, Reward, Task } from '../../../domain/types';
 
 /**
- * One copy in the group that the library has a newer version of (spec 4), as the updates screen
- * lists it: a task or a reward, what would change, whether the group edited it, and for a task how
- * many reservations for the next round it carries, which the evaluation would then judge by the
- * new version.
+ * One copy in the group the updates screen lists (spec 4): one the library has a newer version of,
+ * or one the group edited that can go back to the library's version (`restore`). A task or a
+ * reward, what would change, whether the group edited it, and for a task how many reservations for
+ * the next round it carries, which the evaluation would then judge by the library's version.
  */
 export interface UpdateRow {
   readonly key: string;
   readonly kind: 'task' | 'reward';
+  readonly restore: boolean;
   readonly name: LocalizedText;
   readonly changes: readonly FieldChange[];
   readonly modified: boolean;
@@ -25,7 +29,38 @@ export interface UpdateRow {
   readonly reward: UpdateChoice<LibraryReward> | null;
 }
 
-/** Every pending update, tasks first; each list in the library's own words. */
+const taskRow =
+  (restore: boolean, reservationCounts: Readonly<Record<string, number>>) =>
+  ({ item, source, changes }: LibraryUpdate<Task, LibraryTask>): UpdateRow => ({
+    key: `task:${item.id}`,
+    kind: 'task',
+    restore,
+    name: source.name,
+    changes,
+    modified: item.modified,
+    reservations: reservationCounts[item.id] ?? 0,
+    task: { itemId: item.id, source },
+    reward: null,
+  });
+
+const rewardRow =
+  (restore: boolean) =>
+  ({ item, source, changes }: LibraryUpdate<Reward, LibraryReward>): UpdateRow => ({
+    key: `reward:${item.id}`,
+    kind: 'reward',
+    restore,
+    name: source.name,
+    changes,
+    modified: item.modified,
+    reservations: 0,
+    task: null,
+    reward: { itemId: item.id, source },
+  });
+
+/**
+ * Every pending update, then every edited copy that can be restored; tasks first in each, and each
+ * in the library's own words.
+ */
 export function updateRows(
   tasks: readonly Task[],
   rewards: readonly Reward[],
@@ -34,28 +69,10 @@ export function updateRows(
   reservationCounts: Readonly<Record<string, number>>,
 ): readonly UpdateRow[] {
   return [
-    ...pendingTaskUpdates(tasks, libraryTasks).map(({ item, source, changes }): UpdateRow => ({
-      key: `task:${item.id}`,
-      kind: 'task',
-      name: source.name,
-      changes,
-      modified: item.modified,
-      reservations: reservationCounts[item.id] ?? 0,
-      task: { itemId: item.id, source },
-      reward: null,
-    })),
-    ...pendingRewardUpdates(rewards, libraryRewards).map(
-      ({ item, source, changes }): UpdateRow => ({
-        key: `reward:${item.id}`,
-        kind: 'reward',
-        name: source.name,
-        changes,
-        modified: item.modified,
-        reservations: 0,
-        task: null,
-        reward: { itemId: item.id, source },
-      }),
-    ),
+    ...pendingTaskUpdates(tasks, libraryTasks).map(taskRow(false, reservationCounts)),
+    ...pendingRewardUpdates(rewards, libraryRewards).map(rewardRow(false)),
+    ...restorableTasks(tasks, libraryTasks).map(taskRow(true, reservationCounts)),
+    ...restorableRewards(rewards, libraryRewards).map(rewardRow(true)),
   ];
 }
 

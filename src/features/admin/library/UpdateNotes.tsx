@@ -28,8 +28,11 @@ export function UpdateNotes({ rows }: { rows: readonly UpdateRow[] }) {
         <p className="text-warning">
           {rows.length > 1
             ? t('library.modifiedSome', { count: modified })
-            : t('library.modifiedWarning')}
+            : t(rows[0]?.restore === true ? 'library.restoreWarning' : 'library.modifiedWarning')}
         </p>
+      )}
+      {rows.length === 1 && rows[0]?.restore === true && rows[0].changes.length === 0 && (
+        <p>{t('library.restoreSame')}</p>
       )}
       {tasks > 0 && (
         <p>

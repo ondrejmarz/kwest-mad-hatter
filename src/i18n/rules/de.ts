@@ -60,11 +60,13 @@ export const rulesDe: RulesContent = {
           [
             'die Ergebnisse der letzten Runde, bis du sie annimmst,',
             'Paar-Einladungen, die auf deine Antwort warten,',
+            'Einladungen, die du verschickt hast: bis dein Partner antwortet, und dann seine Antwort,',
             'eine Erinnerung, wenn du keine Aufgabe für die laufende Runde oder keine Reservierung für die nächste hast und diese Runde schon offene Kategorien hat. Hat dich dein Partner darum gebracht, sagt die Erinnerung warum,',
-            'Umfragen, in denen du noch nicht abgestimmt hast.',
+            'Umfragen, in denen du noch nicht abgestimmt hast,',
+            'wie der Organisator über deinen Vorschlag entschieden hat.',
           ],
-          'Der Organisator sieht hier außerdem Figuren, die auf Freigabe warten.',
-          'Wie viele das sind, zeigt die Zahl auf dem Symbol der Pinnwand in der unteren Leiste. Die Ergebnisse erledigst du mit „Annehmen“, eine Einladung mit deiner Antwort und eine Erinnerung, indem du tust, worum sie bittet, oder mit „Ausblenden“. Was du ausgeblendet oder angenommen hast, merkt sich jedes Gerät für sich.',
+          'Der Organisator sieht hier außerdem Figuren, die auf Freigabe warten, und die Vorschläge der Spieler.',
+          'Wie viele das sind, zeigt die Zahl auf dem Symbol der Pinnwand in der unteren Leiste. Eine verschickte Einladung, die noch wartet, zählt nicht mit. Nichts davon springt von selbst auf. Die Ergebnisse erledigst du mit „Annehmen“ auf ihrer Seite, eine Einladung mit deiner Antwort, die Antwort auf deine Einladung mit „Ausblenden“ und eine Erinnerung, indem du tust, worum sie bittet, oder ebenfalls mit „Ausblenden“. Angenommene Ergebnisse und eine ausgeblendete Entscheidung über deinen Vorschlag verschwinden von all deinen Geräten, andere ausgeblendete Erinnerungen merkt sich jedes Gerät für sich.',
         ],
       },
     },
@@ -173,6 +175,19 @@ export const rulesDe: RulesContent = {
         ],
       },
     },
+    proposals: {
+      summary:
+        'Du kannst dem Organisator eine neue Aufgabe oder Belohnung vorschlagen. Höchstens drei deiner Vorschläge können gleichzeitig warten.',
+      detail: {
+        title: 'Vorschläge',
+        blocks: [
+          'Tippe auf der Seite Aufgaben oder Belohnungen auf die Glühbirne neben der Überschrift und beschreibe deine Idee. Die Münzen einer Aufgabe richten sich nach ihrer Schwierigkeit, den Preis einer Belohnung schlägst du selbst vor. Den Vorschlag sehen nur du und die Organisatoren.',
+          'Bis der Organisator entscheidet, findest du ihn unter „Meine Vorschläge“ und kannst ihn zurückziehen. Drei können gleichzeitig warten, den nächsten schickst du, sobald der Organisator einen erledigt hat.',
+          'Der Organisator kann den Vorschlag bearbeiten und annehmen oder ihn mit einer Begründung ablehnen. Wie er entschieden hat, siehst du auf der Pinnwand unter „Wartet auf dich“. Eine angenommene Aufgabe oder Belohnung ist dann für alle im Spiel, und wenn du auf ihre Karte tippst, siehst du, wessen Idee es war.',
+          'Wenn der Organisator es einstellt, bekommst du für einen angenommenen Vorschlag Münzen. Sie stehen in deinem Verlauf und zählen als verdient.',
+        ],
+      },
+    },
     reserve: {
       summary:
         'Deine Aufgabe für die nächste Runde reservierst du. Du kannst nur eine Reservierung haben, eine neue ersetzt die alte.',
@@ -207,7 +222,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Wenn es nicht klappt',
         blocks: [
-          'Wer beim Rundenabschluss keine Aufgabe bekommt, startet die neue Runde mit dem Chip „Keine Aufgabe“. Das passiert, wenn jemand gegen einen Ärmeren verliert, wenn sein Paar oder seine Gruppe nicht zustande kommt, oder wenn er nichts reserviert hat. Warum, zeigen dir die Rundenergebnisse.',
+          'Wer beim Rundenabschluss keine Aufgabe bekommt, startet die neue Runde mit dem Chip „Keine Aufgabe“. Das passiert, wenn jemand gegen einen Ärmeren verliert, wenn sein Paar oder seine Gruppe nicht zustande kommt, wenn die Organisatoren die reservierte Aufgabe oder die Figur des Partners inzwischen gelöscht haben, oder wenn er nichts reserviert hat. Warum, zeigen dir die Rundenergebnisse.',
           'Eine Ersatzaufgabe wird nicht automatisch zugeteilt. Nimm dir eine freie Aufgabe aus den Kategorien, die für die laufende Runde offen sind. Wer bis zum Rundenabschluss keine Aufgabe hat, zahlt die Strafe ohne Aufgabe.',
         ],
       },
@@ -244,7 +259,7 @@ export const rulesDe: RulesContent = {
       detail: {
         title: 'Paar-Einladungen',
         blocks: [
-          'Wähle bei einer Paar-Aufgabe einen Partner und tippe auf „Für die nächste Runde reservieren“ oder „Für die laufende Runde nehmen“. Deinem Partner springt die Einladung mit „Annehmen“ und „Ablehnen“ auf und wartet auf ihn in „Wartet auf dich“. Eine Antwort lässt sich nicht zurücknehmen.',
+          'Wähle bei einer Paar-Aufgabe einen Partner und tippe auf „Für die nächste Runde reservieren“ oder „Für die laufende Runde nehmen“. Die Einladung wartet auf deinen Partner in „Wartet auf dich“ mit „Annehmen“ und „Ablehnen“. Du siehst sie dort auch, zuerst mit „Wartet auf Antwort“ und dann mit der Antwort. Eine Antwort lässt sich nicht zurücknehmen.',
           'Eine Einladung, die du verschickt hast, siehst du auf deiner Karte im Profil samt Antwort deines Partners. Dein Partner sieht sie dort, sobald er sie angenommen hat.',
           [
             'Du kannst mehrere Einladungen bekommen, aber nur eine für jede Runde annehmen. Nimmst du eine weitere an, wird die frühere storniert, für euch beide.',
@@ -397,11 +412,11 @@ export const rulesDe: RulesContent = {
     },
     roundResults: {
       summary:
-        'Nach dem Rundenabschluss erscheinen die Rundenergebnisse: wie deine Aufgabe, Reservierung und Gebote ausgegangen sind.',
+        'Nach dem Rundenabschluss warten die Rundenergebnisse auf der Pinnwand in „Wartet auf dich“: wie deine Aufgabe, Reservierung und Gebote ausgegangen sind.',
       detail: {
         title: 'Rundenergebnisse',
         blocks: [
-          'Gleich nach dem Rundenabschluss zeigt dir die App, wie deine Aufgabe, deine Reservierung für die nächste Runde und jedes Gebot ausgegangen sind, ob dich jemandes Strafe trifft und wie sich dein Stand verändert hat. Hat die Reservierung nicht geklappt, sagt sie auch warum.',
+          'Nach dem Rundenabschluss erscheint auf der Pinnwand in „Wartet auf dich“ eine Karte mit den Ergebnissen. „Anzeigen“ zeigt dir, wie deine Aufgabe, deine Reservierung für die nächste Runde und jedes Gebot ausgegangen sind, ob dich jemandes Strafe trifft und wie sich dein Stand verändert hat. Hat die Reservierung nicht geklappt, sagt sie auch warum. Die Karte wartet dort, bis du die Ergebnisse annimmst.',
           'Verlierst du eine Auktion, siehst du, wer die Belohnung gewonnen hat und für wie viel. Gewinnst du, erfährst du nicht, wer sonst geboten hat. Bei Aufgaben ist es genauso: Wer eine Aufgabe bekommt, erfährt nur, wie viele andere sie wollten.',
         ],
       },
@@ -430,7 +445,7 @@ export const rulesDe: RulesContent = {
         blocks: [
           [
             'Deine Karte: was du in der laufenden Runde hast, was du für die nächste vorbereitet hast, und deine Gebote.',
-            'Statistik: erledigte Aufgaben, gewonnene Belohnungen, verdiente und ausgegebene Münzen. Verdient zählt nur Münzen für erledigte Aufgaben, ausgegeben nur Münzen für gewonnene Belohnungen.',
+            'Statistik: erledigte Aufgaben, gewonnene Belohnungen, verdiente und ausgegebene Münzen. Verdient zählt Münzen für erledigte Aufgaben und angenommene Vorschläge, ausgegeben nur Münzen für gewonnene Belohnungen.',
             'Transaktionsverlauf: jede Änderung deiner Münzen mit dem Stand danach.',
             'Öffentliche Profile: schaltet der Organisator sie ein, zeigt „Mehr anzeigen“ unter Statistik die besten Spieler, und im ganzen Verlauf kannst du jeden Spieler wählen.',
           ],
@@ -477,6 +492,7 @@ export const rulesDe: RulesContent = {
             'was du reserviert hast,',
             'worauf und wie viel du bietest und wen du bestrafen willst,',
             'deine Rundenergebnisse,',
+            'deine Vorschläge, solange sie warten,',
             'deine Statistiken und dein Transaktionsverlauf.',
           ],
           'Schaltet der Organisator öffentliche Profile ein, sehen alle die Statistiken und den Transaktionsverlauf. Deine Rundenergebnisse bleiben deine.',
@@ -501,6 +517,7 @@ export const rulesDe: RulesContent = {
             'wie oft ein Spieler pro Runde Ziel einer Strafe sein kann,',
             'ob ein Stand unter null fallen kann,',
             'ob man eine Aufgabe in der laufenden Runde tauschen kann,',
+            'wie viele Münzen ein Spieler für einen angenommenen Vorschlag bekommt,',
             'ob die Profile öffentlich sind, also alle die Statistiken und den Verlauf der anderen sehen.',
           ],
         ],

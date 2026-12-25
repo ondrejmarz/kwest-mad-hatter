@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { db } from '../../../data/firebase';
 import { subscribeAllReservations } from '../../../data/repositories/reservations';
@@ -14,16 +14,16 @@ import { byName } from '../../../lib/collator';
 import { Button } from '../../../ui/Button';
 import { FormError } from '../../../ui/FormError';
 import { Spinner } from '../../../ui/Spinner';
+import { StepTrail } from '../../../ui/StepTrail';
 
 import { AuctionStep } from './AuctionStep';
 import { CompletionStep } from './CompletionStep';
 import { reservationRows } from './reservationRows';
 import { ReservationStep } from './ReservationStep';
 import { useEvaluationTicks } from './useEvaluationTicks';
-import { WizardSteps } from './WizardSteps';
 
 const STEPS = ['eval.stepTasks', 'eval.stepRewards', 'eval.stepReservations'] as const;
-const LAST_STEP = STEPS.length - 1;
+export const LAST_STEP = STEPS.length - 1;
 
 function safeResolve(input: RolloverInput): RolloverResult | null {
   try {
@@ -39,31 +39,34 @@ function safeResolve(input: RolloverInput): RolloverResult | null {
  * the final balances, and finish. Each step shows the exact pure `resolveRollover` the transaction
  * then runs, recomputed as the ticks change, so what the admin checks is what gets written. Only
  * the first step asks for anything. Every approved player is settled: an unticked player who had a
- * task counts as failed. The round is locked while the dialog holding this is open; finishing
- * advances it and reopens it.
+ * task counts as failed. The step lives with the page holding this (`step`, `onStep`), so back
+ * steps back; the round is locked while that page is open, and finishing advances it and reopens
+ * it.
  */
 export function EvaluationWizard({
   turnus,
   players,
   tasks,
   rewards,
+  step,
+  onStep,
   onEvaluated,
 }: {
   turnus: Turnus;
   players: readonly Player[];
   tasks: readonly Task[];
   rewards: readonly Reward[];
+  step: number;
+  onStep: (next: number) => void;
   onEvaluated: () => void;
 }) {
   const { t, locale } = useTranslation();
-  const [step, setStep] = useState(0);
   const [reservations, setReservations] = useState<Subscription<readonly Reservation[]>>({
     status: 'loading',
   });
   const [bids, setBids] = useState<Subscription<readonly RewardBid[]>>({ status: 'loading' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => subscribeAllReservations(db, turnus.id, setReservations), [turnus.id]);
   useEffect(() => subscribeAllBids(db, turnus.id, setBids), [turnus.id]);
@@ -96,10 +99,8 @@ export function EvaluationWizard({
   const names = new Map(approved.map((player) => [player.id, player.name]));
 
   const goTo = (next: number): void => {
-    // A new step starts at its top, not wherever the previous one was scrolled to.
-    topRef.current?.scrollIntoView({ block: 'start' });
     setError(null);
-    setStep(next);
+    onStep(next);
   };
 
   const finish = async (): Promise<void> => {
@@ -113,7 +114,7 @@ export function EvaluationWizard({
         return;
       }
       ticks.clear();
-      // The round advanced and reopened; closing the dialog unlocks it once more, harmlessly.
+      // The round advanced and reopened; leaving the page unlocks it once more, harmlessly.
       onEvaluated();
     } catch (failure) {
       console.error('Round evaluation failed:', failure);
@@ -124,11 +125,8 @@ export function EvaluationWizard({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div ref={topRef} className="flex scroll-mt-5 flex-col gap-3">
-        <h2 className="text-lg font-semibold text-content">{t('eval.title')}</h2>
-        <WizardSteps steps={STEPS.map((key) => t(key))} current={step} />
-      </div>
+    <>
+      <StepTrail labels={STEPS.map((key) => t(key))} current={step} />
 
       {outcome === null ? (
         loadFailed || input !== null ? (
@@ -151,33 +149,25 @@ export function EvaluationWizard({
         <ReservationStep rows={reservationRows(outcome.results, names, t, locale)} />
       )}
 
+      {step === 0 && outcome !== null && (
+        <p className="text-sm text-content-muted">
+          {t('eval.summary', {
+            completed: count('completed'),
+            failed: count('failed'),
+            noTask: count('no_task'),
+          })}
+        </p>
+      )}
       <FormError message={error} />
-      <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-        {step === 0 ? (
-          // Stays in place while loading, empty, so the button keeps its spot on the right.
-          <p className="min-w-0 text-sm text-content-muted">
-            {outcome !== null &&
-              t('eval.summary', {
-                completed: count('completed'),
-                failed: count('failed'),
-                noTask: count('no_task'),
-              })}
-          </p>
-        ) : (
-          <Button variant="secondary" disabled={busy} onClick={() => goTo(step - 1)}>
-            {t('eval.back')}
-          </Button>
-        )}
-        {step < LAST_STEP ? (
-          <Button disabled={outcome === null} onClick={() => goTo(step + 1)}>
-            {t('eval.next')}
-          </Button>
-        ) : (
-          <Button disabled={busy || outcome === null} onClick={() => void finish()}>
-            {t('eval.finish')}
-          </Button>
-        )}
-      </div>
-    </div>
+      {step < LAST_STEP ? (
+        <Button disabled={outcome === null} onClick={() => goTo(step + 1)}>
+          {t('eval.next')}
+        </Button>
+      ) : (
+        <Button disabled={busy || outcome === null} onClick={() => void finish()}>
+          {t('eval.finish')}
+        </Button>
+      )}
+    </>
   );
 }

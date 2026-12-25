@@ -59,11 +59,13 @@ export const rulesEn: RulesContent = {
           [
             'the results of the last round, until you accept them,',
             'pair invites waiting for your answer,',
+            'invites you sent: until your partner answers, and then the answer,',
             'a reminder when you have no task for the current round or no reservation for the next one and that round already has open categories. If your partner left you without one, the reminder says why,',
-            'polls you haven’t voted in yet.',
+            'polls you haven’t voted in yet,',
+            'how the organizer decided on your proposal.',
           ],
-          'The organizer also sees characters waiting for approval here.',
-          'The number on the Board icon in the bottom bar tells you how many of these there are. You settle the results with “Accept”, an invite by answering it, and a reminder by doing what it asks or with “Hide”. What you hid or accepted is remembered on each device separately.',
+          'The organizer also sees characters waiting for approval and the players’ proposals here.',
+          'The number on the Board icon in the bottom bar tells you how many of these there are. An invite you sent that still waits doesn’t count. None of it pops up on its own. You settle the results with “Accept” on their page, an invite by answering it, the answer to your invite with “Hide”, and a reminder by doing what it asks or with “Hide” as well. Accepted results and a hidden decision on your proposal leave all your devices; other hidden reminders are remembered on each device separately.',
         ],
       },
     },
@@ -169,6 +171,19 @@ export const rulesEn: RulesContent = {
         ],
       },
     },
+    proposals: {
+      summary:
+        'You can propose a new task or reward to the organizer. Up to three of your proposals can wait at a time.',
+      detail: {
+        title: 'Proposals',
+        blocks: [
+          'On the Tasks or Rewards tab, tap the light bulb next to the heading and describe your idea. A task’s coins follow its difficulty, while for a reward you suggest the price. Only you and the organizers see the proposal.',
+          'Until the organizer decides, it waits under “My proposals” and you can withdraw it. Three can wait at once, and you send the next one once the organizer has dealt with one.',
+          'The organizer may edit the proposal and approve it, or turn it down with a reason. You see the decision on the Board under “Waiting on you”. An approved task or reward is then in the game for everyone, and tapping its card shows whose idea it was.',
+          'If the organizer sets it up, you get coins for an approved proposal. They show in your history and count as earned.',
+        ],
+      },
+    },
     reserve: {
       summary:
         'You reserve your task for the next round. You can hold only one reservation, a new one replaces the old.',
@@ -203,7 +218,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'When it doesn’t work out',
         blocks: [
-          'Whoever doesn’t get a task at the evaluation starts the new round with the “No task” chip. That happens when they lose to a poorer player, when their pair or group doesn’t come together, or when they reserved nothing. The round results tell you why.',
+          'Whoever doesn’t get a task at the evaluation starts the new round with the “No task” chip. That happens when they lose to a poorer player, when their pair or group doesn’t come together, when an organizer deleted the reserved task or the partner’s character meanwhile, or when they reserved nothing. The round results tell you why.',
           'No replacement task is handed out automatically. Take a free task from the categories open for the current round. Whoever still has no task at the evaluation pays the no-task penalty.',
         ],
       },
@@ -240,7 +255,7 @@ export const rulesEn: RulesContent = {
       detail: {
         title: 'Pair invites',
         blocks: [
-          'On a pair task, pick a partner and tap “Reserve for the next round” or “Take for the current round”. The invite pops up for your partner with “Accept” and “Decline” and waits for them in “Waiting on you”. An answer can’t be taken back.',
+          'On a pair task, pick a partner and tap “Reserve for the next round” or “Take for the current round”. The invite waits for your partner in “Waiting on you” with “Accept” and “Decline”. You see it there too, first with “Waiting for an answer” and then with the answer. An answer can’t be taken back.',
           'An invite you sent is on your card in Profile together with your partner’s answer. Your partner sees it there once they accept.',
           [
             'You can receive several invites but accept only one for each round. Accepting another cancels the earlier one, for both of you.',
@@ -392,11 +407,11 @@ export const rulesEn: RulesContent = {
     },
     roundResults: {
       summary:
-        'After the evaluation the round results pop up: how your task, reservation and bids turned out.',
+        'After the evaluation the round results wait for you on the Board in “Waiting on you”: how your task, reservation and bids turned out.',
       detail: {
         title: 'Round results',
         blocks: [
-          'Right after the evaluation the app shows you how your task, your reservation for the next round and each bid turned out, whether someone’s punishment hits you and how your balance changed. If your reservation didn’t work out, it also tells you why.',
+          'After the evaluation a card with the results appears on the Board in “Waiting on you”. “Show” tells you how your task, your reservation for the next round and each bid turned out, whether someone’s punishment hits you and how your balance changed. If your reservation didn’t work out, it also tells you why. The card waits there until you accept the results.',
           'If you lose an auction, you see who won the reward and for how much. If you win, you don’t learn who else bid. Tasks work the same way: whoever gets a task only learns how many others wanted it.',
         ],
       },
@@ -425,7 +440,7 @@ export const rulesEn: RulesContent = {
         blocks: [
           [
             'Your card: what you have in the current round, what you have lined up for the next one, and your bids.',
-            'Stats: tasks completed, rewards won, coins earned and spent. Earned counts only coins for completed tasks, spent only coins for won rewards.',
+            'Stats: tasks completed, rewards won, coins earned and spent. Earned counts coins for completed tasks and approved proposals, spent only coins for won rewards.',
             'Transaction history: every change of your coins with the balance after it.',
             'Public profiles: when the organizer turns them on, “Show more” under Statistics shows the best players, and in the full history you can pick any player.',
           ],
@@ -472,6 +487,7 @@ export const rulesEn: RulesContent = {
             'what you have reserved,',
             'what you bid on, how much, and whom you want to punish,',
             'your round results,',
+            'your proposals while they wait,',
             'your stats and transaction history.',
           ],
           'When the organizer turns on public profiles, everyone sees the stats and transaction history. Your round results stay yours.',
@@ -495,6 +511,7 @@ export const rulesEn: RulesContent = {
             'how many times a player can be the target of a punishment per round,',
             'whether a balance can go below zero,',
             'whether a task can be swapped during the current round,',
+            'how many coins a player gets for an approved proposal,',
             'whether profiles are public, so everyone sees the others’ stats and history.',
           ],
         ],

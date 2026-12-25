@@ -623,3 +623,147 @@ describe('resolveRollover — coin-history ledger (spec 9.1)', () => {
     expect(result.ledger).toEqual([]);
   });
 });
+
+describe('resolveRollover — what an organizer deleted during the round (spec 9.4)', () => {
+  const open = { currentDay: Day(1), noPickPenalty: 0, nextDayCategories: ['chores'] };
+  const jana = makePlayer({ id: PlayerId('p1'), name: 'Jana' });
+  const petr = makePlayer({ id: PlayerId('p2'), name: 'Petr' });
+  const gone = PlayerId('gone');
+  const resultOf = (result: RolloverResult, id: string) =>
+    result.results.find((r) => r.playerId === id);
+
+  it('lets a reservation of a deleted task lapse and says why', () => {
+    const result = run({
+      turnus: open,
+      players: [jana],
+      tasks: [],
+      reservations: [makeReservation({ playerId: PlayerId('p1') })],
+    });
+    expect(pu(result, 'p1').activeTask).toBeNull();
+    expect(pu(result, 'p1').needsPick).toBe(true);
+    expect(resultOf(result, 'p1')?.reservation).toEqual({
+      outcome: 'taskGone',
+      taskName: loc('Sweep the yard'),
+      partnerNames: [],
+    });
+  });
+
+  it('tells both members of an accepted pair whose task is gone', () => {
+    const result = run({
+      turnus: open,
+      players: [jana, petr],
+      reservations: [
+        makeReservation({
+          playerId: PlayerId('p1'),
+          minPlayers: 2,
+          maxPlayers: 2,
+          invitees: [PlayerId('p2')],
+          responses: { p2: 'accepted' },
+        }),
+      ],
+    });
+    expect(resultOf(result, 'p1')?.reservation).toMatchObject({
+      outcome: 'taskGone',
+      partnerNames: ['Petr'],
+    });
+    expect(resultOf(result, 'p2')?.reservation).toMatchObject({
+      outcome: 'taskGone',
+      partnerNames: ['Jana'],
+    });
+  });
+
+  it('ignores a gone task reserved for another round', () => {
+    const result = run({
+      turnus: open,
+      players: [jana],
+      reservations: [makeReservation({ playerId: PlayerId('p1'), day: Day(5) })],
+    });
+    expect(resultOf(result, 'p1')?.reservation).toBeNull();
+  });
+
+  it('settles a deleted task its player held, under the name it was taken by', () => {
+    const held = makeActiveTask({ taskId: TaskId('t9'), name: loc('Old task'), coinReward: 120 });
+    const result = run({
+      turnus: open,
+      players: [makePlayer({ id: PlayerId('p1'), coins: 0, activeTask: held })],
+      completed: [PlayerId('p1')],
+    });
+    expect(pu(result, 'p1').coins).toBe(120);
+    expect(result.taskUpdates).toEqual([]);
+    expect(result.ledger[0]?.entry).toMatchObject({ kind: 'task', taskName: loc('Old task') });
+    expect(resultOf(result, 'p1')?.task.taskName).toEqual(loc('Old task'));
+  });
+
+  it('drops a deleted character from reservations, pairs, bids and punishment picks', () => {
+    const result = run({
+      turnus: { ...open, maxActivePunishesPerPlayer: 3 },
+      players: [jana, petr],
+      tasks: [
+        makeTask({ id: TaskId('t1') }),
+        makeTask({ id: TaskId('t2'), minPlayers: 2, maxPlayers: 2 }),
+      ],
+      reservations: [
+        makeReservation({ playerId: gone, taskId: TaskId('t1') }),
+        makeReservation({
+          playerId: PlayerId('p1'),
+          taskId: TaskId('t2'),
+          minPlayers: 2,
+          maxPlayers: 2,
+          invitees: [gone],
+          responses: { [gone]: 'accepted' },
+        }),
+        makeReservation({ playerId: PlayerId('p2'), taskId: TaskId('t1') }),
+      ],
+      rewards: [
+        makeReward({ id: RewardId('r1'), form: 'punish_someone', minTargets: 1, maxTargets: 2 }),
+        makeReward({ id: RewardId('r2') }),
+      ],
+      rewardBids: [
+        makeRewardBid({ playerId: gone, rewardId: RewardId('r2'), amount: 90 }),
+        makeRewardBid({
+          playerId: PlayerId('p1'),
+          rewardId: RewardId('r1'),
+          targetIds: [gone, PlayerId('p2')],
+        }),
+      ],
+    });
+    // The gone reserver of t1 is no rival: Petr takes it.
+    expect(pu(result, 'p2').activeTask?.taskId).toBe('t1');
+    // Jana's pair lost its partner and lapses, saying so.
+    expect(resultOf(result, 'p1')?.reservation).toEqual({
+      outcome: 'partnerGone',
+      taskName: expect.anything(),
+    });
+    // The gone bidder never wins, and the gone target is no target.
+    expect(result.purchases.map((purchase) => purchase.rewardId)).toEqual(['r1']);
+    expect(result.purchases[0]?.targetIds).toEqual(['p2']);
+  });
+
+  it('lapses a pair whose initiator was deleted for the partner who accepted, not one invited', () => {
+    const result = run({
+      turnus: open,
+      players: [jana, petr],
+      tasks: [makeTask({ id: TaskId('t2'), minPlayers: 2, maxPlayers: 2 })],
+      reservations: [
+        makeReservation({
+          playerId: gone,
+          taskId: TaskId('t2'),
+          minPlayers: 2,
+          maxPlayers: 2,
+          invitees: [PlayerId('p1')],
+          responses: { p1: 'accepted' },
+        }),
+        makeReservation({
+          playerId: gone,
+          taskId: TaskId('t2'),
+          minPlayers: 2,
+          maxPlayers: 2,
+          invitees: [PlayerId('p2')],
+        }),
+      ],
+    });
+    expect(resultOf(result, 'p1')?.reservation?.outcome).toBe('partnerGone');
+    expect(resultOf(result, 'p2')?.reservation ?? null).toBeNull();
+    expect(resultOf(result, 'p2')?.lapsedInvites).toEqual([]);
+  });
+});

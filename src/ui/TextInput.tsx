@@ -14,7 +14,7 @@ export function TextInput({ label, className, ...props }: TextInputProps) {
       )}
       <input
         className={cx(
-          'tap-target w-full rounded-full border border-border bg-surface px-4 py-2 text-content',
+          'tap-target w-full rounded-inner border border-border bg-surface px-4 py-2 text-content',
           'outline-none placeholder:text-content-muted focus:border-accent',
           className,
         )}

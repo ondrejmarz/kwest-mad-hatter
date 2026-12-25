@@ -125,6 +125,8 @@ describe('reservationRows', () => {
         count: 3,
         min: 4,
       }),
+      result('Filip', 150, { outcome: 'taskGone', taskName: loc('S1'), partnerNames: [] }),
+      result('Gabi', 160, { outcome: 'partnerGone', taskName: loc('P3') }),
     ]).map((row) => row.notes);
     expect(notes).toEqual([
       ['Ve dvojici s hráčem Bára'],
@@ -136,6 +138,8 @@ describe('reservationRows', () => {
       ['Dvojice propadla, David na pozvánku neodpověděl(a).'],
       ['Dvojice propadla, Cyril pozvánku odmítl(a).'],
       ['Skupina se nesešla, přihlášených bylo 3 z potřebných 4.'],
+      ['Organizátor úkol mezitím smazal, rezervace propadla.'],
+      ['Organizátor mezitím smazal postavu parťáka, dvojice propadla.'],
     ]);
   });
 

@@ -11,7 +11,7 @@ export type InviteFrame = 'card' | 'inner' | 'none';
 
 const FRAMES: Record<InviteFrame, string | undefined> = {
   card: 'rounded-card border border-border bg-surface-raised p-4',
-  inner: 'rounded-xl border border-border bg-surface p-3',
+  inner: 'rounded-inner border border-border bg-surface p-3',
   none: undefined,
 };
 

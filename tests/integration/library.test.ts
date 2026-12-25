@@ -268,7 +268,10 @@ describe('founding a group', () => {
     const owner = asDb('boss');
     const created = await createGroup(owner, draft(), pick(['lt1', 'lt4'], ['lr1']));
     expect(created.ok).toBe(true);
-    expect(await fillGroup(owner, NEW)).toEqual({ ok: true, value: { tasks: 2, rewards: 1 } });
+    expect(await fillGroup(owner, NEW)).toEqual({
+      ok: true,
+      value: { tasks: 2, rewards: 1, lost: 0 },
+    });
     expect(await ids(`turnuses/${NEW}/tasks`)).toEqual(['lt1', 'lt4']);
     expect(await read(`turnuses/${NEW}/tasks/lt1`)).toMatchObject({
       origin: 'library',
@@ -307,8 +310,22 @@ describe('founding a group', () => {
         )
       ).ok,
     ).toBe(true);
-    expect(await fillGroup(owner, NEW)).toEqual({ ok: true, value: { tasks: 1, rewards: 1 } });
+    expect(await fillGroup(owner, NEW)).toEqual({
+      ok: true,
+      value: { tasks: 1, rewards: 1, lost: 0 },
+    });
     expect(await ids(`turnuses/${NEW}/tasks`)).toEqual(['lt1', 'lt2']);
+  });
+
+  it('counts picks the library no longer has instead of finishing quietly empty', async () => {
+    const owner = asDb('boss');
+    // Picked while the wizard was open, then the library was imported anew under new ids.
+    await createGroup(owner, draft(), pick(['lt1', 'gone-task'], ['gone-reward']));
+    expect(await fillGroup(owner, NEW)).toEqual({
+      ok: true,
+      value: { tasks: 1, rewards: 0, lost: 2 },
+    });
+    expect(await ids(`turnuses/${NEW}/tasks`)).toEqual(['lt1']);
   });
 
   it('copies another group: its settings, every item, their tie to the library', async () => {
@@ -321,7 +338,10 @@ describe('founding a group', () => {
       taskIds: [],
       rewardIds: [],
     });
-    expect(await fillGroup(owner, NEW)).toEqual({ ok: true, value: { tasks: 2, rewards: 1 } });
+    expect(await fillGroup(owner, NEW)).toEqual({
+      ok: true,
+      value: { tasks: 2, rewards: 1, lost: 0 },
+    });
     expect(await read(`turnuses/${NEW}`)).toMatchObject({
       startingCoins: 50,
       publicProfiles: true,

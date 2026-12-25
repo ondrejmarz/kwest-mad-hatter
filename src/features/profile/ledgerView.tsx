@@ -6,6 +6,8 @@ import { useTranslation } from '../../i18n/LocaleProvider';
 import { localize } from '../../i18n/localize';
 import { type Locale, type TranslationKey, type TranslationParams } from '../../i18n/translate';
 import { CoinAmount } from '../../ui/CoinAmount';
+import { EmptyState } from '../../ui/EmptyState';
+import { InnerCard } from '../../ui/InnerCard';
 
 /**
  * The stats + coin-history views for a player's own profile (spec 9.1). The 2×2 grid summarises the
@@ -60,10 +62,6 @@ export function LedgerHistory({
     return { entry, balance: running };
   });
   const rows = limit !== undefined ? allRows.slice(-limit) : allRows;
-
-  if (allRows.length === 0) {
-    return <p className="py-2 text-sm text-content-muted">{t('ledger.empty')}</p>;
-  }
 
   return (
     <ul className="flex flex-col divide-y divide-border">
@@ -132,14 +130,27 @@ function describeEntry(
     }
     case 'adjust':
       return { primary: t('ledger.adjust'), secondary: entry.note.trim() || day };
+    case 'proposal':
+      return {
+        primary: t('ledger.proposal', { name: localize(entry.itemName, locale) }),
+        secondary: day,
+      };
   }
+}
+
+/**
+ * An empty history or stats, drawn like an empty task list (a dashed outline on the page's colour)
+ * and standing in for the card that would hold them.
+ */
+export function LedgerEmpty({ kind }: { kind: 'history' | 'stats' }) {
+  const { t } = useTranslation();
+  return <EmptyState title={t(kind === 'history' ? 'ledger.empty' : 'ledger.statsEmpty')} />;
 }
 
 function StatTile({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-3">
-      <p className="text-xs font-medium text-content-muted">{label}</p>
+    <InnerCard title={label}>
       <div className="mt-1 text-lg font-semibold tabular-nums text-content">{children}</div>
-    </div>
+    </InnerCard>
   );
 }

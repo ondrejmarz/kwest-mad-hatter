@@ -5,10 +5,10 @@ import { cx } from '../lib/cx';
 import { Icon, type IconName } from './Icon';
 
 /**
- * One row of a settings-like list (the profile's "Aplikace a skupina" and "Organizátor"): an icon,
- * a label, and on the right either a control (`trailing`) or, for a row that leads somewhere, a
- * chevron. A row with `onClick` is a button; one with only a control is a plain row. Rows go in a
- * card with `divide-y` between them.
+ * One row of a settings-like list (the app menu, the profile's "Organizátor"): an icon, a label,
+ * and on the right either a control (`trailing`) or, for a row that leads somewhere, a chevron. A
+ * row with `onClick` is a button; one with only a control is a plain row. Rows go in a card with
+ * `divide-y` between them.
  */
 export function MenuRow({
   icon,

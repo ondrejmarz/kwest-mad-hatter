@@ -1,16 +1,19 @@
-import type { PlayerId } from '../../domain/ids';
+import { Navigate } from 'react-router-dom';
+
 import { type LeaderboardRow, rankLeaderboard } from '../../domain/leaderboard';
 import { derivePlayerStats, type PlayerStats } from '../../domain/ledger';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { byName } from '../../lib/collator';
 import { usePersistentState } from '../../platform/storage/usePersistentState';
+import { Card } from '../../ui/Card';
 import { Chip } from '../../ui/Chip';
 import { CoinAmount } from '../../ui/CoinAmount';
-import { Dialog } from '../../ui/Dialog';
 import { Select } from '../../ui/Select';
 import { Spinner } from '../../ui/Spinner';
-import { usePlayers, useSession } from '../session';
+import { SubScreen } from '../../ui/SubScreen';
+import { useMyPlayer, usePlayers, useSession, useTurnus } from '../session';
 
+import { LedgerEmpty } from './ledgerView';
 import { usePlayerLedgers } from './useLedgers';
 
 /** How many places a leaderboard shows. */
@@ -26,21 +29,27 @@ const STATS = [
 
 type StatKey = (typeof STATS)[number]['key'];
 
+const BACK = '/profile';
+
 /**
- * The public-profiles leaderboard (spec 9.1), opened from the profile's stats. One stat at a time,
- * picked top right and remembered on the device: the best five, equal values sharing a place. A
- * viewer outside them takes the fifth row with their real place; without a character it is just
- * the top. Every approved player's ledger is read, and only while this is open.
+ * The public-profiles leaderboard (spec 9.1), "Zobrazit více" on the profile's stats, a screen of
+ * its own under Profil. One stat at a time, picked top right and remembered on the device: the best
+ * five, equal values sharing a place. A viewer outside them takes the fifth row with their real
+ * place; without a character it is just the top. Every approved player's ledger is read, and only
+ * while this is open. With public profiles off it goes back to the profile.
  */
-export function LeaderboardDialog({
-  viewerId,
-  onClose,
-}: {
-  viewerId: PlayerId | null;
-  onClose: () => void;
-}) {
+export function StatsScreen() {
+  const turnusState = useTurnus();
+  if (turnusState.status === 'ready' && turnusState.data?.publicProfiles !== true) {
+    return <Navigate to={BACK} replace />;
+  }
+  return <Leaderboard />;
+}
+
+function Leaderboard() {
   const { t } = useTranslation();
   const { turnus } = useSession();
+  const viewerId = useMyPlayer()?.id ?? null;
   const playersState = usePlayers();
   const [storedStat, setStat] = usePersistentState<StatKey>(
     'kwest.profile.leaderboard',
@@ -84,10 +93,9 @@ export function LeaderboardDialog({
   );
 
   return (
-    <Dialog
-      open
-      onClose={onClose}
+    <SubScreen
       title={t('ledger.statsTitle')}
+      backTo={BACK}
       action={
         <Select
           value={stat.key}
@@ -102,26 +110,30 @@ export function LeaderboardDialog({
         </Select>
       }
     >
-      {playersState.status === 'error' || ledgers.status === 'error' ? (
-        <p className="py-2 text-sm text-content-muted">{t('common.somethingWrong')}</p>
-      ) : board === null || playersState.status === 'loading' ? (
-        <div className="flex justify-center py-6">
-          <Spinner />
-        </div>
-      ) : board.top.length === 0 ? (
-        <p className="py-2 text-sm text-content-muted">{t('players.empty')}</p>
+      {board !== null && board.top.length === 0 ? (
+        <LedgerEmpty kind="stats" />
       ) : (
-        <ol className="flex flex-col divide-y divide-border">
-          {board.top.map(item)}
-          {board.viewer !== null && (
-            <>
-              <li className="py-1 text-center text-xs text-content-muted">…</li>
-              {item(board.viewer)}
-            </>
+        <Card>
+          {playersState.status === 'error' || ledgers.status === 'error' ? (
+            <p className="py-2 text-sm text-content-muted">{t('common.somethingWrong')}</p>
+          ) : board === null || playersState.status === 'loading' ? (
+            <div className="flex justify-center py-6">
+              <Spinner />
+            </div>
+          ) : (
+            <ol className="flex flex-col divide-y divide-border">
+              {board.top.map(item)}
+              {board.viewer !== null && (
+                <>
+                  <li className="py-1 text-center text-xs text-content-muted">…</li>
+                  {item(board.viewer)}
+                </>
+              )}
+            </ol>
           )}
-        </ol>
+        </Card>
       )}
-    </Dialog>
+    </SubScreen>
   );
 }
 

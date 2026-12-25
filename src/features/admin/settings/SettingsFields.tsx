@@ -5,7 +5,8 @@ import { TextInput } from '../../../ui/TextInput';
 import type { SettingsForm } from './settingsForm';
 
 /**
- * The fields of the group settings (spec 9.4): coins, penalties, limits and the switches. Shared by
+ * The fields of the group settings (spec 9.4): coins, penalties, limits, the coins for an approved
+ * proposal (spec 5) and the switches. Shared by
  * the organizer's "Nastavení turnusu" and the owner's new group, each with its own submit.
  */
 export function SettingsFields({
@@ -41,20 +42,25 @@ export function SettingsFields({
           inputMode="numeric"
         />
       </div>
-      <div className="flex gap-2">
-        <TextInput
-          label={t('turnusSettings.maxRewards')}
-          value={form.maxActiveRewardsPerPlayer}
-          onChange={(event) => set('maxActiveRewardsPerPlayer', event.target.value)}
-          inputMode="numeric"
-        />
-        <TextInput
-          label={t('turnusSettings.maxPunishes')}
-          value={form.maxActivePunishesPerPlayer}
-          onChange={(event) => set('maxActivePunishesPerPlayer', event.target.value)}
-          inputMode="numeric"
-        />
-      </div>
+      {/* The limits' labels are whole sentences, so each field has a row of its own. */}
+      <TextInput
+        label={t('turnusSettings.maxRewards')}
+        value={form.maxActiveRewardsPerPlayer}
+        onChange={(event) => set('maxActiveRewardsPerPlayer', event.target.value)}
+        inputMode="numeric"
+      />
+      <TextInput
+        label={t('turnusSettings.maxPunishes')}
+        value={form.maxActivePunishesPerPlayer}
+        onChange={(event) => set('maxActivePunishesPerPlayer', event.target.value)}
+        inputMode="numeric"
+      />
+      <TextInput
+        label={t('turnusSettings.proposalReward')}
+        value={form.proposalReward}
+        onChange={(event) => set('proposalReward', event.target.value)}
+        inputMode="numeric"
+      />
       <Checkbox
         label={t('turnusSettings.allowNegative')}
         checked={form.allowNegativeBalance}

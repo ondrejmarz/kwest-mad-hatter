@@ -79,6 +79,17 @@ export type RoundReservationResult =
       readonly partnerNames: readonly string[];
     }
   | {
+      /** A pair whose partner's character an organizer deleted after it was reserved. */
+      readonly outcome: 'partnerGone';
+      readonly taskName: LocalizedText;
+    }
+  | {
+      /** A task an organizer deleted after it was reserved. */
+      readonly outcome: 'taskGone';
+      readonly taskName: LocalizedText;
+      readonly partnerNames: readonly string[];
+    }
+  | {
       /** A group that drew fewer reservers than it needs. */
       readonly outcome: 'groupTooSmall';
       readonly taskName: LocalizedText;

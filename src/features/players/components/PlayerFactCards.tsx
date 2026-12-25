@@ -4,19 +4,18 @@ import type { PurchaseDoc } from '../../../data/schemas/purchase';
 import type { Player } from '../../../domain/types';
 import { useTranslation } from '../../../i18n/LocaleProvider';
 import { localize } from '../../../i18n/localize';
-import { SectionLabel } from '../../../ui/SectionLabel';
+import { InnerCard } from '../../../ui/InnerCard';
 
 /**
  * One nested "fact" card — a labelled box (task, reward, reservation…) that sits inside a player's
- * card. Shared so the roster and the profile use the same shape; its `rounded-xl` runs parallel to
- * the card's corner, and `bg-surface` sits one shade below the card it nests in (`bg-surface-raised`).
+ * card. Shared so the roster and the profile use the same shape: the inner radius everything in a
+ * card shares, on `bg-surface`, one shade below the card it nests in (`bg-surface-raised`).
  */
 export function FactCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-3">
-      <SectionLabel>{title}</SectionLabel>
+    <InnerCard title={title}>
       <div className="mt-1 text-sm">{children}</div>
-    </div>
+    </InnerCard>
   );
 }
 

@@ -43,7 +43,7 @@ export const TaskCard = memo(function TaskCard({
       onClick={() => onOpen(task.id)}
       title={localize(task.name, locale)}
       muted={!task.active}
-      edge={<DifficultyBar value={task.difficulty} className="bottom-5 right-1.5 top-5" />}
+      edge={<DifficultyBar value={task.difficulty} />}
       topRight={<CoinAmount amount={task.coinReward} signed />}
       chips={
         <>

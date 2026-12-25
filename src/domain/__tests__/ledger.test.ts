@@ -50,6 +50,22 @@ describe('deriveOpeningBalance', () => {
 });
 
 describe('derivePlayerStats', () => {
+  it('counts the coins for an approved proposal as earned', () => {
+    const proposal: LedgerEntry = {
+      kind: 'proposal',
+      day: Day(1),
+      delta: 30,
+      itemName: loc('Idea'),
+      itemKind: 'task',
+    };
+    expect(derivePlayerStats([task(150, 'completed'), proposal])).toEqual({
+      tasksCompleted: 1,
+      rewardsWon: 0,
+      coinsEarned: 180,
+      coinsSpent: 0,
+    });
+  });
+
   it('counts completed tasks and their pay, and won rewards and their spend', () => {
     const entries = [
       task(150, 'completed'),

@@ -94,6 +94,7 @@ export function copyLibraryTask(source: LibraryTask): StoredTask {
     manualCoins: source.manualCoins,
     usedByPlayerIds: [],
     active: true,
+    proposedBy: null,
     ...fromLibrary(source.id, source.version),
   };
 }
@@ -105,15 +106,27 @@ export function copyLibraryReward(source: LibraryReward): Reward {
     ...rewardContent(source),
     exclusivePerDay: source.exclusivePerDay,
     active: true,
+    proposedBy: null,
     ...fromLibrary(source.id, source.version),
   };
 }
 
 /**
  * Another group's task, taken over by a new group: everything stays, its tie to the library
- * included, except who has done it, which belongs to the old group's players.
+ * included, except who has done it and whose proposal it was, which belong to the old group's
+ * players.
  */
-export const copyGroupTask = <T extends Task>(task: T): T => ({ ...task, usedByPlayerIds: [] });
+export const copyGroupTask = <T extends Task>(task: T): T => ({
+  ...task,
+  usedByPlayerIds: [],
+  proposedBy: null,
+});
+
+/** Another group's reward, taken over by a new group: all but whose proposal it was. */
+export const copyGroupReward = <T extends Reward>(reward: T): T => ({
+  ...reward,
+  proposedBy: null,
+});
 
 /** A size or a punishment's number of targets. */
 export interface Range {
@@ -291,6 +304,41 @@ export const pendingRewardUpdates = (
   library: readonly LibraryReward[],
 ): readonly LibraryUpdate<Reward, LibraryReward>[] =>
   pendingUpdates(items, library, (item, source) => diffLibraryItem(item, source));
+
+function restorableCopies<
+  Item extends ItemSource,
+  Source extends { readonly id: string; readonly version: number },
+>(
+  items: readonly Item[],
+  library: readonly Source[],
+  diff: (item: Item, source: Source) => readonly FieldChange[],
+): readonly LibraryUpdate<Item, Source>[] {
+  const byId = new Map(library.map((source) => [source.id, source] as const));
+  return items.flatMap((item) => {
+    if (item.origin !== 'library' || !item.modified) return [];
+    const source = item.sourceId === null ? undefined : byId.get(item.sourceId);
+    if (source === undefined || source.version > (item.sourceVersion ?? 0)) return [];
+    return [{ item, source, changes: diff(item, source) }];
+  });
+}
+
+/**
+ * The library copies the group edited while the library has nothing newer (spec 4): "Obnovit z
+ * knihovny" takes them back to the library's version, the way an update would. A copy the library
+ * has a newer version of is an update instead, and one whose library item is gone can't go back.
+ */
+export const restorableTasks = (
+  items: readonly Task[],
+  library: readonly LibraryTask[],
+): readonly LibraryUpdate<Task, LibraryTask>[] =>
+  restorableCopies(items, library, (item, source) => diffLibraryItem(item, source));
+
+/** The edited library copies among the group's rewards, as `restorableTasks`. */
+export const restorableRewards = (
+  items: readonly Reward[],
+  library: readonly LibraryReward[],
+): readonly LibraryUpdate<Reward, LibraryReward>[] =>
+  restorableCopies(items, library, (item, source) => diffLibraryItem(item, source));
 
 /**
  * Whether a group's item counts as edited in the group after this edit: it already did, or it came

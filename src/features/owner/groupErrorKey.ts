@@ -21,6 +21,8 @@ export function groupErrorKey(error: DomainError): {
       return { key: 'owner.errors.codeInvalid' };
     case 'GROUP_SETTINGS_INVALID':
       return { key: 'turnusSettings.invalid' };
+    case 'GROUP_UNREADABLE':
+      return { key: 'owner.errors.groupUnreadable' };
     default:
       return { key: 'owner.failed' };
   }

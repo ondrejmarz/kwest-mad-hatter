@@ -7,15 +7,18 @@ import { assignPunishTargets, type PunishWin } from './assignPunishTargets';
 import { assignTasks } from './assignTasks';
 import { buildClaims } from './buildClaims';
 import { buildRoundResults } from './buildRoundResults';
+import { liveInput } from './liveInput';
 import { resolveAuctions } from './resolveAuctions';
 import { settleDay } from './settleDay';
 import { sortClaims } from './sortClaims';
 import type {
+  DroppedReservation,
   LedgerAppend,
   PlayerUpdate,
   PreviewAuction,
   RolloverInput,
   RolloverResult,
+  Settlement,
   TaskUpdate,
 } from './types';
 
@@ -26,7 +29,7 @@ import type {
  * each player's account of the round, while the reservations and bids it explains still exist.
  */
 export function resolveRollover(input: RolloverInput): RolloverResult {
-  const { turnus, players, tasks, reservations, rewards, rewardBids, completedPlayerIds } = input;
+  const { turnus, players, tasks, rewards, completedPlayerIds } = input;
   const currentDay = turnus.currentDay;
   const nextDay = Day(currentDay + 1);
 
@@ -34,6 +37,18 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
   const nameById = new Map(approved.map((player) => [player.id, player.name] as const));
   const tasksById = new Map(tasks.map((task) => [task.id, task] as const));
   const rewardsById = new Map(rewards.map((reward) => [reward.id, reward] as const));
+  // What an organizer deleted during the round (a task, a character) leaves the reservations and
+  // bids here, before anything is decided on them.
+  const live = liveInput(
+    input.reservations,
+    input.rewardBids,
+    new Set(nameById.keys()),
+    new Set(tasksById.keys()),
+  );
+  const { reservations, rewardBids } = live;
+  const taskGone = live.taskGone.filter((reservation) => reservation.day === nextDay);
+  const partnerGone = live.partnerGone.filter(({ reservation }) => reservation.day === nextDay);
+  const heldById = new Map(approved.map((player) => [player.id, player.activeTask] as const));
   const nameOf = (playerId: PlayerId): string => {
     const name = nameById.get(playerId);
     invariant(name !== undefined, 'every approved player has a name');
@@ -60,7 +75,13 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
   // Step 3 — assign reservations for D+1, ranked on the final balances, after the auction: the
   // coins everyone sees once the round is evaluated are the ones that decided a contested task.
   // Only won bids move a balance, and those are public by then, so nothing secret leaks in.
-  const { claims, dropped } = buildClaims(reservations, coinsById, nextDay);
+  const claimsBuild = buildClaims(reservations, coinsById, nextDay);
+  const { claims } = claimsBuild;
+  const dropped: readonly DroppedReservation[] = [
+    ...taskGone.map((reservation) => ({ reason: 'taskGone' as const, reservation })),
+    ...partnerGone.map((gone) => ({ reason: 'partnerGone' as const, ...gone })),
+    ...claimsBuild.dropped,
+  ];
   const assignment = assignTasks(sortClaims(claims), tasksById, nameById);
   // A player can win several rewards now, so a winning bid is keyed by (reward, player), not player.
   const bidByRewardPlayer = new Map(
@@ -126,10 +147,12 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
       addedByTask.set(settlement.usedTaskId, list);
     }
   }
-  const taskUpdates: readonly TaskUpdate[] = [...addedByTask].map(([taskId, added]) => {
+  // A task an organizer deleted meanwhile has no doc left to mark.
+  const taskUpdates: readonly TaskUpdate[] = [...addedByTask].flatMap(([taskId, added]) => {
     const task = tasksById.get(taskId);
-    invariant(task !== undefined, 'a settled task exists in the catalog');
-    return { taskId, usedByPlayerIds: unique([...task.usedByPlayerIds, ...added]) };
+    return task === undefined
+      ? []
+      : [{ taskId, usedByPlayerIds: unique([...task.usedByPlayerIds, ...added]) }];
   });
 
   // Every reward that drew a bid, sold or not, in the order they were auctioned.
@@ -148,19 +171,24 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
   // task, then a reward entry for each auction winner (they pay the winning bid). The transaction
   // stamps each with a server `createdAt`; the opening balance is derived at read, never stored.
   const emptyText: LocalizedText = { cs: '', en: '', de: '' };
+  // A task deleted while someone held it keeps the name it was taken under.
+  const settledTaskName = (settlement: Settlement): LocalizedText => {
+    if (settlement.usedTaskId === null) return emptyText;
+    const held = heldById.get(settlement.playerId);
+    invariant(held != null, 'a settled task was held');
+    return tasksById.get(settlement.usedTaskId)?.name ?? held.name;
+  };
   const ledger: readonly LedgerAppend[] = [
     ...settlements
       .filter((settlement) => settlement.usedTaskId !== null || settlement.delta !== 0)
       .map((settlement) => {
-        const task =
-          settlement.usedTaskId !== null ? tasksById.get(settlement.usedTaskId) : undefined;
         return {
           playerId: settlement.playerId,
           entry: {
             kind: 'task' as const,
             day: currentDay,
             delta: settlement.delta,
-            taskName: task?.name ?? emptyText,
+            taskName: settledTaskName(settlement),
             outcome: settlement.outcome,
           },
         };
@@ -183,7 +211,10 @@ export function resolveRollover(input: RolloverInput): RolloverResult {
     settlements,
     claimOutcomes: assignment.outcomes,
     dropped,
-    reservations: reservations.filter((reservation) => reservation.day === nextDay),
+    reservations: [
+      ...reservations.filter((reservation) => reservation.day === nextDay),
+      ...taskGone,
+    ],
     auctions: auction.auctions,
     purchases,
     tasksById,

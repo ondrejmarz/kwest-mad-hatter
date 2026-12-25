@@ -1,7 +1,8 @@
 import { db } from '../../../data/firebase';
 import { setCategories } from '../../../data/transactions/setCategories';
 import { useTranslation } from '../../../i18n/LocaleProvider';
-import { Checkbox } from '../../../ui/Checkbox';
+import { Card } from '../../../ui/Card';
+import { ChoicePills } from '../../../ui/ChoicePills';
 
 /** One selectable entry in a picker: a real category tag (`key` = its `cs`) or a task type key. */
 export interface CategoryOption {
@@ -10,12 +11,12 @@ export interface CategoryOption {
 }
 
 /**
- * Admin picks what is open, separately for today (players who missed a reservation can still pick)
- * and for tomorrow (reservations) — spec 9.4. Each option is a real category tag or one of the
- * three task types (`@type:*`), which gate exactly like a tag, so "open all pairs tomorrow" is a
- * tick like any category. Each instance edits one field; at evaluation tomorrow's set rolls into
- * today's and tomorrow resets. State is driven by the turnus snapshot, so an offline toggle (which
- * `setCategories` refuses) simply leaves the box as it was.
+ * What is open in one round (spec 9.4), the current one (players without a task can still pick) or
+ * the next (reservations), as pills like a punishment's targets. Each option is a real category tag
+ * or one of the three task types (`@type:*`), which gate exactly like a tag, so "open all pairs next
+ * round" is a tap like any category. At evaluation the next round's set rolls into the current one's
+ * and the next resets. The pills follow the group's snapshot, so an offline tap (which
+ * `setCategories` refuses) simply leaves them as they were.
  */
 export function CategoryPicker({
   turnusId,
@@ -33,37 +34,24 @@ export function CategoryPicker({
   selected: readonly string[];
 }) {
   const { t } = useTranslation();
-  const selectedSet = new Set(selected);
-
-  const toggle = (key: string, checked: boolean): void => {
-    const next = new Set(selectedSet);
-    if (checked) next.add(key);
-    else next.delete(key);
-    void setCategories(db, turnusId, { [field]: [...next] });
-  };
-
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4">
-      <h2 className="font-semibold text-content">{title}</h2>
-      {options.length === 0 ? (
-        <p className="text-sm text-content-muted">{t('catalog.noCategories')}</p>
-      ) : (
-        <>
-          <p className="text-xs text-content-muted">{hint}</p>
-          {/* Pushed to the bottom so the identical option lists line up row-for-row across the two
-              columns, whose hints differ in length (spec 9.4). */}
-          <div className="mt-auto flex flex-col gap-2">
-            {options.map((option) => (
-              <Checkbox
-                key={option.key}
-                label={option.label}
-                checked={selectedSet.has(option.key)}
-                onChange={(checked) => toggle(option.key, checked)}
-              />
-            ))}
-          </div>
-        </>
+    <Card className="flex flex-col gap-3">
+      <div>
+        <h2 className="font-semibold text-content">{title}</h2>
+        <p className="mt-1 text-sm text-content-muted">
+          {options.length === 0 ? t('catalog.noCategories') : hint}
+        </p>
+      </div>
+      {options.length > 0 && (
+        <ChoicePills
+          ariaLabel={title}
+          options={options.map((option) => ({ id: option.key, label: option.label }))}
+          // Keys of categories no task carries any more are kept as they are.
+          selected={selected}
+          max={options.length + selected.length}
+          onChange={(next) => void setCategories(db, turnusId, { [field]: [...next] })}
+        />
       )}
-    </div>
+    </Card>
   );
 }

@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { db } from '../../data/firebase';
+import { deleteNotice } from '../../data/notices';
 import { subscribeMyNotices } from '../../data/repositories/notices';
-import type { NoticeDoc } from '../../data/schemas/notice';
+import { isPairNotice, type NoticeDoc, type PairNoticeDoc } from '../../data/schemas/notice';
 import type { Subscription } from '../../data/subscriptions';
 import type { PlayerId, TaskId } from '../../domain/ids';
 import { sortPolls } from '../../domain/poll';
 import type { Task } from '../../domain/types';
 import { useTranslation } from '../../i18n/LocaleProvider';
-import { localize } from '../../i18n/localize';
+import { localize, localizeAny } from '../../i18n/localize';
 import { byName } from '../../lib/collator';
 import { formatPollDate, usePolls } from '../polls';
 import {
@@ -17,6 +18,7 @@ import {
   useMyPlayer,
   useMyReservation,
   usePlayers,
+  useProposals,
   useSession,
   useTaskClaims,
   useTurnus,
@@ -26,10 +28,12 @@ import { acceptedInviterIds, type InviteEntry, inviteEntries, sortInvites } from
 import { type ReminderItem, type ReminderReason, reminderItems } from './reminderItems';
 
 export interface InboxModel {
-  /** Every invite the player is part of, the declined ones included (a pop-up may still show one). */
+  /** Every invite the player is part of, the declined ones included. */
   readonly entries: readonly InviteEntry[];
   readonly waiting: readonly InviteEntry[];
   readonly active: readonly InviteEntry[];
+  /** The invites the player sent that still last, waiting for the answer or answered. */
+  readonly sent: readonly InviteEntry[];
   readonly leaveInviterIds: readonly PlayerId[];
   /** Every reminder that holds, hidden ones included. */
   readonly reminders: readonly ReminderItem[];
@@ -56,6 +60,7 @@ export function useInboxModel(): InboxModel {
   const mineState = useMyReservation();
   const claimsState = useTaskClaims();
   const polls = usePolls();
+  const proposalsState = useProposals();
 
   const turnusId = turnus?.id ?? null;
   const myPlayerId = myPlayer?.id ?? null;
@@ -69,8 +74,20 @@ export function useInboxModel(): InboxModel {
       setNotices(NONE);
       return;
     }
-    return subscribeMyNotices(db, turnusId, myPlayerId, currentDay - 1, setNotices);
+    return subscribeMyNotices(db, turnusId, myPlayerId, setNotices);
   }, [turnusId, myPlayerId, currentDay]);
+
+  // A pair notice speaks only of its own round; once that is over this device clears it away, so
+  // the inbox in the DB never fills up with them. Proposal notices wait for the player.
+  useEffect(() => {
+    if (turnusId === null || myPlayerId === null || currentDay === null) return;
+    if (notices.status !== 'ready') return;
+    for (const notice of notices.data) {
+      if (isPairNotice(notice) && notice.day < currentDay) {
+        void deleteNotice(db, turnusId, myPlayerId, notice.id).catch(() => undefined);
+      }
+    }
+  }, [notices, turnusId, myPlayerId, currentDay]);
 
   const tasks = useMemo(() => (tasksState.status === 'ready' ? tasksState.data : []), [tasksState]);
   const entries = useMemo(() => {
@@ -87,6 +104,10 @@ export function useInboxModel(): InboxModel {
     });
   }, [myPlayerId, currentDay, invitesState, mineState, claimsState, tasks]);
   const { waiting, active } = sortInvites(entries);
+  const sent = active.filter((entry) => entry.role === 'sent');
+  // A pick the player sent and the partner has yet to answer is a task on its way: the card saying
+  // it waits for the answer stands in for the "no task" reminder meanwhile.
+  const pickPending = sent.some((entry) => entry.kind === 'today' && entry.answer === undefined);
 
   // The running polls the character has yet to vote in.
   const pollsToVote =
@@ -107,7 +128,7 @@ export function useInboxModel(): InboxModel {
   // down, or else the latest notice of a pair the other side ended this round.
   const reasonFor = (
     kind: InviteEntry['kind'],
-    round: NoticeDoc['round'],
+    round: PairNoticeDoc['round'],
   ): ReminderReason | null => {
     const declined = active.find(
       (entry) => entry.kind === kind && entry.role === 'sent' && entry.answer === 'declined',
@@ -119,9 +140,11 @@ export function useInboxModel(): InboxModel {
           name: nameOf(declined.inviteeId),
           task: declined.taskName !== null ? localize(declined.taskName, locale) : '',
         }),
+        noticeId: null,
       };
     }
     const latest = (notices.status === 'ready' ? notices.data : [])
+      .filter(isPairNotice)
       .filter((notice) => notice.round === round && notice.day === currentDay)
       .sort((a, b) => b.createdAt - a.createdAt)[0];
     if (latest === undefined) return null;
@@ -131,6 +154,7 @@ export function useInboxModel(): InboxModel {
         name: latest.fromName,
         task: localize(latest.taskName, locale),
       }),
+      noticeId: latest.id,
     };
   };
 
@@ -153,7 +177,7 @@ export function useInboxModel(): InboxModel {
               received.some(
                 (invite) => myPlayerId !== null && invite.responses[myPlayerId] === 'accepted',
               ),
-            currentRoundOpen: (current?.currentDayCategories.length ?? 0) > 0,
+            currentRoundOpen: (current?.currentDayCategories.length ?? 0) > 0 && !pickPending,
             nextRoundOpen: (current?.nextDayCategories.length ?? 0) > 0,
             noTaskReason: reasonFor('today', 'current'),
             noReservationReason: reasonFor('reservation', 'next'),
@@ -165,6 +189,23 @@ export function useInboxModel(): InboxModel {
                     .map((player) => player.name)
                 : [],
             pollsToVote,
+            waitingProposals:
+              role === 'admin' && proposalsState.status === 'ready'
+                ? [...proposalsState.data]
+                    .sort((a, b) => a.createdAt - b.createdAt)
+                    .map((proposal) => ({ id: proposal.id, kind: proposal.kind }))
+                : [],
+            decidedProposals: (notices.status === 'ready' ? notices.data : [])
+              .filter((notice) => !isPairNotice(notice))
+              .sort((a, b) => a.createdAt - b.createdAt)
+              .map((notice) => ({
+                id: notice.id,
+                approved: notice.kind === 'proposalApproved',
+                itemKind: notice.itemKind,
+                name: localizeAny(notice.itemName, locale),
+                reason: notice.reason,
+                coins: notice.coins,
+              })),
           },
           t,
         );
@@ -173,10 +214,13 @@ export function useInboxModel(): InboxModel {
     entries,
     waiting,
     active,
+    sent,
     leaveInviterIds: acceptedInviterIds(entries),
     reminders,
     loaded:
       polls.loaded &&
-      [invitesState, mineState, claimsState, notices].every((state) => state.status === 'ready'),
+      [invitesState, mineState, claimsState, notices, proposalsState].every(
+        (state) => state.status === 'ready',
+      ),
   };
 }

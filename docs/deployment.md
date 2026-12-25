@@ -4,9 +4,12 @@ Workflow [CI](../.github/workflows/ci.yml) musí být na výchozí větvi GitHub
 
 | Událost                                      | Po úspěšném lintování, typové kontrole, unit testech, testech pravidel a integrací a buildu |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Pull request nebo push do develop            | Bez nasazení                                                                                |
+| Pull request                                 | Bez nasazení                                                                                |
+| Push do develop                              | Automatické nasazení na staging                                                             |
 | Actions → CI → Run workflow → vybrat develop | Nasazení na staging                                                                         |
 | Push do main včetně sloučení PR              | Nasazení do produkce                                                                        |
+
+Po úspěšném ověření aktuálního commitu na develop spustí job `trigger-staging` druhý běh CI přes `workflow_dispatch`. Tento typ události vyžaduje ověření identity pro staging v Google Cloud. Druhý běh znovu ověří vybranou větev a nasadí ji stejně jako při ručním spuštění. Výsledek nasazení hledej v tomto druhém běhu.
 
 Ruční spuštění z jiné větve selže. Deploy sestaví stejný commit podruhé s webovou konfigurací vybraného prostředí. Publikuje Hosting, pravidla a indexy Firestore. Nekopíruje data ani uživatele.
 

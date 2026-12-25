@@ -18,7 +18,12 @@ import { parseReward, parseTaskDoc } from './schemas/catalog';
  * are preserved; auto coins are recomputed.
  *
  *   task:   name ⇥ description ⇥ difficulty ⇥ size(N or N-M) ⇥ tag ⇥ tag ⇥ …
- *   reward: name ⇥ description ⇥ price ⇥ form   (a reward's form IS its tag — no extra columns)
+ *   reward: name ⇥ description ⇥ price ⇥ form ⇥ targets(N or N-M)
+ *
+ * A reward's form is its tag, so it has no tag columns. Its targets matter only to "punish someone";
+ * left empty there, a new reward needs one target and an existing one keeps its own. A first row
+ * whose difficulty or price is not a number is a header and is skipped, so a sheet's heading row
+ * may come along.
  */
 export interface ParsedTask {
   readonly name: LocalizedText;
@@ -29,18 +34,87 @@ export interface ParsedTask {
   readonly categories: readonly LocalizedText[];
 }
 
+export interface TargetRange {
+  readonly minTargets: number;
+  readonly maxTargets: number;
+}
+
 export interface ParsedReward {
   readonly name: LocalizedText;
   readonly description: LocalizedText;
   readonly price: number;
   readonly form: RewardForm;
+  /** The targets the row asks for; null when its cell is empty or the form takes none. */
+  readonly targets: TargetRange | null;
 }
 
-function rows(tsv: string): string[] {
-  return tsv
-    .split('\n')
-    .map((line) => line.replace(/\r$/, ''))
-    .filter((line) => line.trim().length > 0);
+/**
+ * A quoted cell starting at `start` (its opening quote): the value with doubled quotes undone, and
+ * where the text after the closing quote begins. A spreadsheet quotes a copied cell that holds a line
+ * break, a tab or a quote. Null when the quote does not close right before a tab, a line break or the
+ * end: then it is just the cell's first character.
+ */
+function readQuoted(text: string, start: number): { value: string; end: number } | null {
+  let value = '';
+  let i = start + 1;
+  while (i < text.length) {
+    const char = text[i];
+    if (char !== '"') {
+      value += char;
+      i += 1;
+    } else if (text[i + 1] === '"') {
+      value += '"';
+      i += 2;
+    } else {
+      const next = text[i + 1];
+      return next === undefined || next === '\t' || next === '\n' ? { value, end: i + 1 } : null;
+    }
+  }
+  return null;
+}
+
+/** Pasted tab-separated text as rows of cells, quoted cells included; blank rows are dropped. */
+export function parseTsv(tsv: string): string[][] {
+  const text = tsv.replace(/\r\n?/g, '\n');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let i = 0;
+  for (;;) {
+    const quoted = text[i] === '"' ? readQuoted(text, i) : null;
+    if (quoted !== null) {
+      row.push(quoted.value);
+      i = quoted.end;
+    } else {
+      let end = i;
+      while (end < text.length && text[end] !== '\t' && text[end] !== '\n') end += 1;
+      row.push(text.slice(i, end));
+      i = end;
+    }
+    if (text[i] === '\t') {
+      i += 1;
+      continue;
+    }
+    rows.push(row);
+    row = [];
+    i += 1;
+    if (i >= text.length) break;
+  }
+  return rows.filter((cells) => cells.some((cell) => cell.trim() !== ''));
+}
+
+/** A number as a spreadsheet may copy it: `1 500`, `3,0` or `3.0`. Null when there is none. */
+function parseNumber(raw: string): number | null {
+  const text = raw.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+  if (text === '') return null;
+  const value = Number(text);
+  return Number.isFinite(value) ? value : null;
+}
+
+/** Rows of a pasted table without its heading row, told apart by `numberColumn` holding no number. */
+function dataRows(tsv: string, numberColumn: number): string[][] {
+  const rows = parseTsv(tsv);
+  const first = rows[0]?.[numberColumn]?.trim() ?? '';
+  return first !== '' && parseNumber(first) === null ? rows.slice(1) : rows;
 }
 
 /**
@@ -75,8 +149,8 @@ function parseTags(cells: readonly string[]): LocalizedText[] {
 }
 
 function clampDifficulty(raw: string): number {
-  const value = Number.parseInt(raw, 10);
-  return Number.isNaN(value) ? 1 : Math.min(6, Math.max(1, value));
+  const value = parseNumber(raw);
+  return value === null ? 1 : Math.min(6, Math.max(1, Math.round(value)));
 }
 
 /**
@@ -113,9 +187,9 @@ function splitSizeTag(cells: readonly string[]): { size: string; categoryCells: 
 }
 
 export function parseTasks(tsv: string): ParsedTask[] {
-  return rows(tsv)
-    .map((line) => {
-      const [name = '', description = '', difficulty = '', ...tagCells] = line.split('\t');
+  return dataRows(tsv, 2)
+    .map((cells) => {
+      const [name = '', description = '', difficulty = '', ...tagCells] = cells;
       const { size, categoryCells } = splitSizeTag(tagCells);
       return {
         name: parseLocalized(name),
@@ -128,11 +202,29 @@ export function parseTasks(tsv: string): ParsedTask[] {
     .filter((task) => task.name.cs.length > 0);
 }
 
-const REWARD_FORMS: Record<string, RewardForm> = {
-  'Trest pro někoho': 'punish_someone',
-  'Trest pro všechny': 'punish_all',
-  Odměna: 'reward',
+/** The form column's words, in any of the app's languages, compared in lower case. */
+const REWARD_FORMS: Readonly<Record<string, RewardForm>> = {
+  odměna: 'reward',
+  reward: 'reward',
+  belohnung: 'reward',
+  'trest pro někoho': 'punish_someone',
+  'punish someone': 'punish_someone',
+  'strafe für jemanden': 'punish_someone',
+  punish_someone: 'punish_someone',
+  'trest pro všechny': 'punish_all',
+  'punish everyone': 'punish_all',
+  'strafe für alle': 'punish_all',
+  punish_all: 'punish_all',
 };
+
+/** The form named in a cell, written in one language or as `cs|en|de`; a plain reward otherwise. */
+function parseRewardForm(cell: string): RewardForm {
+  for (const word of cell.split('|')) {
+    const form = REWARD_FORMS[word.trim().toLowerCase()];
+    if (form !== undefined) return form;
+  }
+  return 'reward';
+}
 
 /**
  * Target counts implied by a reward's form: only "punish someone" needs exactly one
@@ -145,17 +237,40 @@ export function defaultTargets(form: RewardForm): { minTargets: number; maxTarge
     : { minTargets: 0, maxTargets: 0 };
 }
 
+/**
+ * The targets a reward takes: those its row asks for, else what an existing "punish someone" reward
+ * has, else the form's default. Shared by the group's and the library's import.
+ */
+export function importedTargets(
+  reward: ParsedReward,
+  current?: { readonly form: RewardForm } & TargetRange,
+): TargetRange {
+  if (reward.form !== 'punish_someone') return defaultTargets(reward.form);
+  if (reward.targets !== null) return reward.targets;
+  if (current?.form === 'punish_someone') {
+    return { minTargets: current.minTargets, maxTargets: current.maxTargets };
+  }
+  return defaultTargets(reward.form);
+}
+
+function parseTargets(form: RewardForm, raw: string): TargetRange | null {
+  if (form !== 'punish_someone' || raw.trim() === '') return null;
+  const { minPlayers, maxPlayers } = parseGroupSize(raw);
+  return { minTargets: minPlayers, maxTargets: maxPlayers };
+}
+
 export function parseRewards(tsv: string): ParsedReward[] {
-  return rows(tsv)
-    .map((line) => {
-      // A reward carries no category tags — its form is its category (spec 9.3), so any cell past the
-      // form is ignored rather than parsed into tags.
-      const [name = '', description = '', price = '', form = ''] = line.split('\t');
+  return dataRows(tsv, 2)
+    .map((cells) => {
+      // A reward carries no category tags: its form is its category (spec 9.3).
+      const [name = '', description = '', price = '', formCell = '', targets = ''] = cells;
+      const form = parseRewardForm(formCell);
       return {
         name: parseLocalized(name),
         description: parseLocalized(description),
-        price: Math.max(0, Number.parseInt(price, 10) || 0),
-        form: REWARD_FORMS[form.trim()] ?? 'reward',
+        price: Math.max(0, Math.round(parseNumber(price) ?? 0)),
+        form,
+        targets: parseTargets(form, targets),
       };
     })
     .filter((reward) => reward.name.cs.length > 0);
@@ -253,18 +368,19 @@ export async function applyRewardImport(
         categories: match.categories,
         price: reward.price,
         form: reward.form,
-        ...defaultTargets(reward.form),
+        ...importedTargets(reward, match),
       };
       const modified = editMarksModified(match, next);
       const { categories: _kept, ...fields } = next;
       writes.push((batch) => batch.update(rewardDoc(db, t, match.id), { ...fields, modified }));
       updated += 1;
     } else {
+      const { targets: _row, ...fields } = reward;
       writes.push((batch) =>
         batch.set(doc(rewardsCol(db, t)), {
-          ...reward,
+          ...fields,
           categories: [],
-          ...defaultTargets(reward.form),
+          ...importedTargets(reward),
           // Exclusivity is inherent to the auction (one winner per reward per day), so it is always on.
           exclusivePerDay: true,
           active: true,

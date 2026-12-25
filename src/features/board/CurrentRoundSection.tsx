@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { lazyWithRetry } from '../../platform/lazyWithRetry';
 import { Chip } from '../../ui/Chip';
+import { InnerCardTitle } from '../../ui/InnerCard';
 import { Section } from '../../ui/Section';
 import { useSession, useTurnus, useTabNavigate } from '../session';
 import { focusTaskList, type TaskListFocus } from '../tasks';
@@ -33,9 +34,9 @@ export function CurrentRoundSection() {
         focusTaskList(focus);
         void navigate('/tasks');
       }}
-      className="flex flex-col items-start gap-2 rounded-xl border border-border bg-surface p-3 text-left"
+      className="flex flex-col items-start gap-2 rounded-inner border border-border bg-surface p-3 text-left"
     >
-      <span className="text-xs font-medium text-content-muted">{label}</span>
+      <InnerCardTitle as="span">{label}</InnerCardTitle>
       {keys.length > 0 ? (
         <span className="flex flex-wrap gap-1">
           {keys.map((key) => (

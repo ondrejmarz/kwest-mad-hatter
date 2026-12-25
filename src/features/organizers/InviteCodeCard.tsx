@@ -48,14 +48,14 @@ export function InviteCodeCard({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="rounded-xl bg-surface px-4 py-3 text-center font-mono text-3xl font-semibold tracking-widest text-content">
+      <p className="rounded-inner bg-surface px-4 py-3 text-center font-mono text-3xl font-semibold tracking-widest text-content">
         {invite.code}
       </p>
       <p className="text-center text-sm text-content-muted">
         {t('organizers.validUntil', { date: formatMoment(invite.expiresAt, locale) })}
       </p>
       <p className="text-sm text-content-muted">{t('organizers.inviteUse')}</p>
-      <p className="break-all rounded-xl border border-border px-3 py-2 text-xs text-content-muted">
+      <p className="break-all rounded-inner border border-border px-3 py-2 text-xs text-content-muted">
         {link}
       </p>
       <div className="flex gap-2">

@@ -4,8 +4,10 @@ import type { z } from 'zod';
 import type { GroupSetup } from '../../../domain/group';
 import type { LedgerEntry } from '../../../domain/ledger';
 import type { LibraryReward, LibraryTask, StoredTask } from '../../../domain/library';
+import type { LibraryProposal } from '../../../domain/libraryProposal';
 import type { PairNotice } from '../../../domain/pairNotice';
 import type { Ballot, Poll } from '../../../domain/poll';
+import type { Proposal, ProposalNotice } from '../../../domain/proposal';
 import type { RoundResult } from '../../../domain/roundResult';
 import type {
   ActiveTask,
@@ -19,9 +21,10 @@ import type {
 } from '../../../domain/types';
 import { libraryRewardSchema, libraryTaskSchema, rewardSchema, taskSchema } from '../catalog';
 import { ledgerEntrySchema } from '../ledger';
-import { noticeSchema } from '../notice';
+import { pairNoticeSchema, proposalNoticeSchema } from '../notice';
 import { activeTaskSchema, playerSchema } from '../player';
 import { ballotSchema, pollSchema } from '../poll';
+import { libraryProposalSchema, proposalSchema } from '../proposal';
 import { purchaseSchema } from '../purchase';
 import { reservationSchema } from '../reservation';
 import { rewardBidSchema } from '../rewardBid';
@@ -83,11 +86,20 @@ it('schemas stay compatible with the domain types', () => {
   expectTypeOf<keyof StoredRoundResult>().toEqualTypeOf<keyof RoundResult>();
 
   // A stored notice is the pure one less its recipient (the path), plus its id and `createdAt`.
-  type StoredNotice = Omit<z.infer<typeof noticeSchema>, 'id' | 'createdAt'>;
+  type StoredNotice = Omit<z.infer<typeof pairNoticeSchema>, 'id' | 'createdAt'>;
   type SentNotice = Omit<PairNotice, 'to'>;
   expectTypeOf<StoredNotice>().toExtend<SentNotice>();
   expectTypeOf<SentNotice>().toExtend<StoredNotice>();
   expectTypeOf<keyof StoredNotice>().toEqualTypeOf<keyof SentNotice>();
+  type StoredProposalNotice = Omit<z.infer<typeof proposalNoticeSchema>, 'id' | 'createdAt'>;
+  expectTypeOf<StoredProposalNotice>().toExtend<ProposalNotice>();
+  expectTypeOf<ProposalNotice>().toExtend<StoredProposalNotice>();
+  expectTypeOf<keyof StoredProposalNotice>().toEqualTypeOf<keyof ProposalNotice>();
+
+  expectTypeOf<z.infer<typeof proposalSchema>>().toExtend<Proposal>();
+  expectTypeOf<Proposal>().toExtend<z.infer<typeof proposalSchema>>();
+  expectTypeOf<z.infer<typeof libraryProposalSchema>>().toExtend<LibraryProposal>();
+  expectTypeOf<LibraryProposal>().toExtend<z.infer<typeof libraryProposalSchema>>();
 
   expectTypeOf<Poll>().toExtend<z.infer<typeof pollSchema>>();
   expectTypeOf<keyof z.infer<typeof pollSchema>>().toEqualTypeOf<keyof Poll>();

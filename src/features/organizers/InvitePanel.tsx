@@ -5,36 +5,14 @@ import { createOrganizerInvite } from '../../data/organizerAdmin';
 import type { OrganizerInvite } from '../../domain/organizers';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { Button } from '../../ui/Button';
-import { Dialog } from '../../ui/Dialog';
 import { FormError } from '../../ui/FormError';
 import { useSession } from '../session';
 
 import { InviteCodeCard } from './InviteCodeCard';
 
-/** "Pozvat organizátora" in a dialog, as the app owner opens it from a group's detail. */
-export function InviteDialog({
-  turnusId,
-  slug,
-  groupName,
-  onClose,
-}: {
-  turnusId: string;
-  slug: string;
-  groupName: string;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Dialog open onClose={onClose} title={t('organizers.invite')}>
-      <InvitePanel turnusId={turnusId} slug={slug} groupName={groupName} onDone={onClose} />
-    </Dialog>
-  );
-}
-
 /**
  * "Pozvat organizátora" (spec 2): says what an invite does, makes one on request, then shows it to
- * pass on. On an organizer's screen from the profile and in the app owner's dialog from a group's
- * detail.
+ * pass on. On an organizer's screen from the profile and on the app owner's page of a group.
  */
 export function InvitePanel({
   turnusId,

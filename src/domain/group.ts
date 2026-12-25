@@ -16,6 +16,8 @@ export interface GroupSettings {
   readonly maxActivePunishesPerPlayer: number;
   readonly publicProfiles: boolean;
   readonly allowTaskSwitch: boolean;
+  /** Coins for a player whose proposal the organizer approves (spec 5); 0 pays nothing. */
+  readonly proposalReward: number;
 }
 
 /** What a new group starts with until its organizer says otherwise. */
@@ -28,6 +30,7 @@ export const DEFAULT_GROUP_SETTINGS: GroupSettings = {
   maxActivePunishesPerPlayer: 1,
   publicProfiles: false,
   allowTaskSwitch: true,
+  proposalReward: 0,
 };
 
 /**
@@ -43,6 +46,7 @@ export const groupSettingsOf = (source: GroupSettings): GroupSettings => ({
   maxActivePunishesPerPlayer: source.maxActivePunishesPerPlayer,
   publicProfiles: source.publicProfiles,
   allowTaskSwitch: source.allowTaskSwitch,
+  proposalReward: source.proposalReward,
 });
 
 export const MAX_GROUP_NAME_LENGTH = 80;
@@ -87,6 +91,7 @@ const NUMBER_FIELDS = [
   'noPickPenalty',
   'maxActiveRewardsPerPlayer',
   'maxActivePunishesPerPlayer',
+  'proposalReward',
 ] as const;
 
 /** Every amount and limit a whole number, none below zero. */

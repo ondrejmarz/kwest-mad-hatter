@@ -781,6 +781,7 @@ describe('runRollover', () => {
     sourceId: null,
     sourceVersion: null,
     modified: false,
+    proposedBy: null,
   });
   const input = (): RolloverInput => ({
     turnus: {
@@ -821,6 +822,7 @@ describe('runRollover', () => {
     sourceId: null,
     sourceVersion: null,
     modified: false,
+    proposedBy: null,
   };
 
   it('settles the day and advances the round', async () => {

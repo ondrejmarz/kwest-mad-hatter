@@ -3,6 +3,7 @@ import { err, ok, type Result } from '../lib/result';
 import { type AdjustmentPreview, previewAdjustment } from './coins';
 import type { DomainError } from './errors';
 import type { Day } from './ids';
+import type { ProposalKind } from './proposal';
 import type { LocalizedText, RewardForm } from './types';
 
 /**
@@ -51,7 +52,16 @@ export interface AdjustLedgerEntry extends LedgerEntryShared {
   readonly revertedBy?: string | null;
 }
 
-export type LedgerEntry = TaskLedgerEntry | RewardLedgerEntry | AdjustLedgerEntry;
+/** Coins for a proposal the organizer approved (spec 5), in a group that pays for them. */
+export interface ProposalLedgerEntry extends LedgerEntryShared {
+  readonly kind: 'proposal';
+  /** The item the proposal became, as the organizer approved it. */
+  readonly itemName: LocalizedText;
+  readonly itemKind: ProposalKind;
+}
+
+export type LedgerEntry =
+  TaskLedgerEntry | RewardLedgerEntry | AdjustLedgerEntry | ProposalLedgerEntry;
 
 /** The 2×2 summary shown above the history on a player's own card (spec 9.1). */
 export interface PlayerStats {
@@ -72,8 +82,9 @@ export function deriveOpeningBalance(coins: number, entries: readonly LedgerEntr
 
 /**
  * The four headline stats, derived from the ledger so they never drift from the history. "Earned"
- * counts coins paid out by completed tasks; "spent" counts coins paid for won rewards. Penalties and
- * manual adjustments stay visible in the history but are not folded into these two totals.
+ * counts coins paid out by completed tasks and approved proposals; "spent" counts coins paid for won
+ * rewards. Penalties and manual adjustments stay visible in the history but are not folded into
+ * these two totals.
  */
 export function derivePlayerStats(entries: readonly LedgerEntry[]): PlayerStats {
   let tasksCompleted = 0;
@@ -87,6 +98,8 @@ export function derivePlayerStats(entries: readonly LedgerEntry[]): PlayerStats 
     } else if (entry.kind === 'reward') {
       rewardsWon += 1;
       coinsSpent += -entry.delta;
+    } else if (entry.kind === 'proposal') {
+      coinsEarned += entry.delta;
     }
   }
   return { tasksCompleted, rewardsWon, coinsEarned, coinsSpent };

@@ -100,7 +100,7 @@ function AccessForm({ player }: { player: Player }) {
         </Button>
       </div>
       {confirming ? (
-        <div className="flex flex-col gap-2 rounded-xl border border-danger/40 bg-surface p-3">
+        <div className="flex flex-col gap-2 rounded-inner border border-danger/40 bg-surface p-3">
           <p className="text-sm text-content">
             {t('players.releaseConfirmBody', { name: player.name })}
           </p>

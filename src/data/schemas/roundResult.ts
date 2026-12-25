@@ -47,6 +47,15 @@ const reservationResultSchema = z.discriminatedUnion('outcome', [
     partnerNames: zNames,
   }),
   z.object({
+    outcome: z.literal('partnerGone'),
+    taskName: zLocalizedText,
+  }),
+  z.object({
+    outcome: z.literal('taskGone'),
+    taskName: zLocalizedText,
+    partnerNames: zNames,
+  }),
+  z.object({
     outcome: z.literal('groupTooSmall'),
     taskName: zLocalizedText,
     count: z.number(),

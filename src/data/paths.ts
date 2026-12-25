@@ -15,6 +15,10 @@ export const libraryTasksCol = (db: Firestore) => collection(db, 'catalogTasks')
 export const libraryTaskDoc = (db: Firestore, id: string) => doc(db, 'catalogTasks', id);
 export const libraryRewardsCol = (db: Firestore) => collection(db, 'catalogRewards');
 export const libraryRewardDoc = (db: Firestore, id: string) => doc(db, 'catalogRewards', id);
+// Organizers' proposals for the library (spec 5), waiting on the owner and kept once decided. An
+// approved one gives the library item it makes its own id.
+export const libraryProposalsCol = (db: Firestore) => collection(db, 'catalogProposals');
+export const libraryProposalDoc = (db: Firestore, id: string) => doc(db, 'catalogProposals', id);
 
 // Turnus root + code/membership docs used by rules.
 export const turnusesCol = (db: Firestore) => collection(db, 'turnuses');
@@ -58,6 +62,8 @@ export const playerLedgerCol = (db: Firestore, t: string, playerId: string) =>
 export const playerLedgerDoc = (db: Firestore, t: string, playerId: string, entryId: string) =>
   doc(db, 'turnuses', t, 'players', playerId, 'ledger', entryId);
 // A player's account of one evaluated round (spec 6), keyed by that round; written by day evaluation.
+export const playerRoundResultsCol = (db: Firestore, t: string, playerId: string) =>
+  collection(db, 'turnuses', t, 'players', playerId, 'roundResults');
 export const playerRoundResultDoc = (db: Firestore, t: string, playerId: string, day: number) =>
   doc(db, 'turnuses', t, 'players', playerId, 'roundResults', String(day));
 // What the other side of a pair left behind tells the player (spec 7); written by that side's commit.
@@ -95,6 +101,11 @@ export const taskClaimDoc = (db: Firestore, t: string, day: number, taskId: stri
   doc(db, 'turnuses', t, 'taskClaims', `${day}_${taskId}`);
 export const taskClaimsCol = (db: Firestore, t: string) =>
   collection(db, 'turnuses', t, 'taskClaims');
+// Players' proposals for the group (spec 5), one per slot: `{playerId}_{slot}`, slot 0 to 2.
+export const proposalsCol = (db: Firestore, t: string) =>
+  collection(db, 'turnuses', t, 'proposals');
+export const proposalDoc = (db: Firestore, t: string, id: string) =>
+  doc(db, 'turnuses', t, 'proposals', id);
 export const purchasesCol = (db: Firestore, t: string) =>
   collection(db, 'turnuses', t, 'purchases');
 export const purchaseDoc = (db: Firestore, t: string, id: string) =>

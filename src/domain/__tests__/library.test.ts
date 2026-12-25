@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PlayerId, RewardId, TaskId } from '../ids';
 import {
+  copyGroupReward,
   copyGroupTask,
   copyLibraryReward,
   copyLibraryTask,
@@ -15,6 +16,8 @@ import {
   ownedLibraryIds,
   pendingRewardUpdates,
   pendingTaskUpdates,
+  restorableRewards,
+  restorableTasks,
   rewardUpdateFromLibrary,
   taskUpdateFromLibrary,
 } from '../library';
@@ -82,6 +85,7 @@ describe('copies from the library', () => {
       sourceId: 'task-1',
       sourceVersion: 4,
       modified: false,
+      proposedBy: null,
     });
   });
 
@@ -102,12 +106,19 @@ describe('copies from the library', () => {
       sourceId: 'reward-1',
       sourceVersion: 1,
       modified: false,
+      proposedBy: null,
     });
   });
 
-  it("takes another group's task over without who has done it", () => {
-    const task = { ...makeTask({ usedByPlayerIds: [PlayerId('p1')], modified: true }), x: 1 };
-    expect(copyGroupTask(task)).toEqual({ ...task, usedByPlayerIds: [] });
+  it("takes another group's task over without who has done it or proposed it", () => {
+    const proposedBy = { playerId: PlayerId('p2'), playerName: 'Bára' };
+    const task = {
+      ...makeTask({ usedByPlayerIds: [PlayerId('p1')], modified: true, proposedBy }),
+      x: 1,
+    };
+    expect(copyGroupTask(task)).toEqual({ ...task, usedByPlayerIds: [], proposedBy: null });
+    const reward = makeReward({ proposedBy });
+    expect(copyGroupReward(reward)).toEqual({ ...reward, proposedBy: null });
   });
 });
 
@@ -240,6 +251,38 @@ describe('updates from the library', () => {
         source: libraryReward({ version: 2, price: 10 }),
         changes: [{ field: 'price', before: 40, after: 10 }],
       },
+    ]);
+  });
+});
+
+describe('restorableTasks', () => {
+  it('offers the edited copies the library has nothing newer of', () => {
+    const source = libraryTask({ id: TaskId('a'), version: 2 });
+    const edited = makeTask({ ...copyLibraryTask(source), difficulty: 5, modified: true });
+    const untouched = makeTask(copyLibraryTask(libraryTask({ id: TaskId('b'), version: 1 })));
+    const behind = makeTask({
+      ...copyLibraryTask(libraryTask({ id: TaskId('c'), version: 1 })),
+      modified: true,
+    });
+    const own = makeTask({ id: TaskId('own'), modified: true });
+    const library = [
+      source,
+      libraryTask({ id: TaskId('b') }),
+      libraryTask({ id: TaskId('c'), version: 2 }),
+    ];
+    const restorable = restorableTasks([edited, untouched, behind, own], library);
+    // The copy behind the library is an update, not a restore.
+    expect(restorable.map((row) => row.item.id)).toEqual(['a']);
+    expect(restorable[0]?.changes.map((change) => change.field)).toEqual(['difficulty']);
+    // Its library item gone, nothing brings it back.
+    expect(restorableTasks([edited], [])).toEqual([]);
+  });
+
+  it('offers rewards the same way', () => {
+    const source = libraryReward();
+    const edited = makeReward({ ...copyLibraryReward(source), price: 99, modified: true });
+    expect(restorableRewards([edited], [source])).toEqual([
+      { item: edited, source, changes: [{ field: 'price', before: 99, after: 40 }] },
     ]);
   });
 });

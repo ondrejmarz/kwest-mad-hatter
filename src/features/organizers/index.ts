@@ -1,3 +1,3 @@
 export { InviteCodeCard } from './InviteCodeCard';
-export { InviteDialog, InvitePanel } from './InviteDialog';
-export { OrganizersDialog, OrganizersPanel } from './OrganizersDialog';
+export { InvitePanel } from './InvitePanel';
+export { OrganizersPanel } from './OrganizersPanel';

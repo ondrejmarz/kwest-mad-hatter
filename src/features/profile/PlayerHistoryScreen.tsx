@@ -10,7 +10,7 @@ import { Spinner } from '../../ui/Spinner';
 import { SubScreen } from '../../ui/SubScreen';
 import { useRoutePlayer, useSession, useTurnus } from '../session';
 
-import { LedgerHistory } from './ledgerView';
+import { LedgerEmpty, LedgerHistory } from './ledgerView';
 import { RevertAdjustDialog } from './RevertAdjustDialog';
 import { usePlayerLedger } from './useLedgers';
 
@@ -54,6 +54,7 @@ function PlayerHistory({ player, canRevert }: { player: Player; canRevert: boole
   const ledger = usePlayerLedger(turnus?.id ?? null, player.id);
   const [reverting, setReverting] = useState<LedgerEntryDoc | null>(null);
 
+  if (ledger.status === 'ready' && ledger.data.length === 0) return <LedgerEmpty kind="history" />;
   return (
     <Card>
       {ledger.status === 'error' ? (

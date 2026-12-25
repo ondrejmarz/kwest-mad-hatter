@@ -74,7 +74,7 @@ function IosSteps({ needsSafari }: { needsSafari: boolean }) {
   return (
     <div className="flex flex-col gap-3">
       {needsSafari && (
-        <p className="rounded-xl bg-warning/15 px-3 py-2 text-sm text-warning">
+        <p className="rounded-inner bg-warning/15 px-3 py-2 text-sm text-warning">
           {t('install.ios.notSafari')}
         </p>
       )}

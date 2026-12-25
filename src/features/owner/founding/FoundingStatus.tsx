@@ -1,4 +1,5 @@
 import { useTranslation } from '../../../i18n/LocaleProvider';
+import { formatItems } from '../../../i18n/plurals';
 import { Button } from '../../../ui/Button';
 import { Card } from '../../../ui/Card';
 import { FormError } from '../../../ui/FormError';
@@ -21,14 +22,25 @@ export function FoundingStatus({
   groupName: string;
   onDone: () => void;
 }) {
-  const { t } = useTranslation();
-  const { slug, busy, error, invite } = founding;
+  const { t, locale } = useTranslation();
+  const { slug, busy, error, invite, filled } = founding;
 
   if (invite !== null && slug !== null) {
     return (
       <Card>
         <div className="flex flex-col gap-3">
           <p className="text-sm text-content-muted">{t('owner.created', { name: groupName })}</p>
+          {filled !== null && (
+            <p className="text-sm text-content">
+              {t('founding.copied', {
+                tasks: formatItems(locale, filled.tasks, 'tasks'),
+                rewards: formatItems(locale, filled.rewards, 'rewards'),
+              })}
+            </p>
+          )}
+          {filled !== null && filled.lost > 0 && (
+            <p className="text-sm text-warning">{t('founding.lost', { count: filled.lost })}</p>
+          )}
           <InviteCodeCard invite={invite} slug={slug} groupName={groupName} />
           <Button onClick={onDone}>{t('common.done')}</Button>
         </div>

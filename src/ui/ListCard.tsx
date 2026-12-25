@@ -9,8 +9,8 @@ import { CardLayout } from './CardLayout';
  * A row with `onClick` behaves as a button (players open a detail, a claimed player reserves a
  * task); without it, it is static. The detail dialogs reuse the same `CardLayout`, so a row and
  * its opened detail line up exactly. A `muted` row is greyed out — an inactive catalog item that only
- * an admin still sees. An `edge` rides the card's right edge, in its padding, so it never shifts the
- * layout (a task's difficulty).
+ * an admin still sees. An `edge` rides the card's left edge (a task's difficulty), in a padding
+ * widened to hold it.
  */
 export function ListCard({
   title,
@@ -41,6 +41,7 @@ export function ListCard({
     // Uniform padding so nested content (the player's fact cards) sits the same distance from every
     // edge, not a tighter gap top/bottom than the sides.
     'relative w-full rounded-card border p-4 text-left',
+    edge !== undefined && 'pl-6',
     highlighted ? 'border-accent bg-accent/5' : 'border-border bg-surface-raised',
     onClick !== undefined && 'tap-target cursor-pointer',
     muted && 'opacity-60',

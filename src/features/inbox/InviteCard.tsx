@@ -36,11 +36,14 @@ export function InviteCard({
   entry,
   frame = 'card',
   leaveInviterIds,
+  onHide,
 }: {
   entry: InviteEntry;
   frame?: InviteFrame;
   /** Who sent the reservation invites this player accepted: accepting this one cancels those pairs. */
   leaveInviterIds: readonly PlayerId[];
+  /** In "Čeká na tebe", an answer the player has read can be hidden there. */
+  onHide?: () => void;
 }) {
   const { t, locale } = useTranslation();
   const { turnus } = useSession();
@@ -148,6 +151,16 @@ export function InviteCard({
   if (current.dayLocked && actions !== null) {
     actions = null;
     note = t('tasks.dayLocked');
+  }
+  if (onHide !== undefined && entry.answer !== undefined) {
+    actions = (
+      <>
+        {actions}
+        <Button variant="secondary" onClick={onHide}>
+          {t('inbox.hide')}
+        </Button>
+      </>
+    );
   }
 
   return (

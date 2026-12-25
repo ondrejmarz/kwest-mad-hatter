@@ -37,7 +37,7 @@ export function ActionSheet({
         <div className="mt-3 flex flex-col gap-1 text-sm text-content-muted">{note}</div>
       )}
       {actions.length > 0 && (
-        <div className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
+        <div className="mt-4 divide-y divide-border rounded-inner border border-border bg-surface">
           {actions.map((action) => (
             <MenuRow
               key={action.id}

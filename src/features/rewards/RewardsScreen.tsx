@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { toTurnusSettings } from '../../data/schemas/turnus';
+import { libraryStateOf } from '../../domain/libraryProposal';
 import type { Reward, RewardForm } from '../../domain/types';
 import { useTranslation } from '../../i18n/LocaleProvider';
 import { localize } from '../../i18n/localize';
@@ -8,13 +9,13 @@ import type { Locale } from '../../i18n/translate';
 import { csCollator } from '../../lib/collator';
 import { byNumber, byText } from '../../lib/sort';
 import { usePersistentState } from '../../platform/storage/usePersistentState';
-import { Button } from '../../ui/Button';
 import { CardGrid } from '../../ui/CardGrid';
 import { EmptyState } from '../../ui/EmptyState';
-import { Icon } from '../../ui/Icon';
 import { Select } from '../../ui/Select';
 import { Spinner } from '../../ui/Spinner';
+import { ProposalsSection, useGroupLibraryProposals, useProposeActions } from '../proposals';
 import {
+  HeadingActions,
   useCatalogRewards,
   useMyBids,
   useMyPlayer,
@@ -47,7 +48,9 @@ function rewardComparator(sort: RewardSort, locale: Locale): (a: Reward, b: Rewa
 /**
  * Reward catalog (spec 9.3): sort, filter by form. A tap on a reward offers what can be done with it
  * (a bid in the hidden auction, an organizer's edit), each on a screen of its own; an organizer adds
- * one with "+" or copies some in from the library (spec 4).
+ * one with "+" or copies some in from the library (spec 4), both on the heading's row. Above the
+ * list wait the proposals (spec 5): every one for an organizer, the own ones for a player, who
+ * proposes from the heading.
  * Players see only active rewards; an admin also sees the inactive ones, greyed out at the end, so a
  * deactivated reward can be reopened and switched back on.
  */
@@ -60,6 +63,8 @@ export function RewardsScreen() {
   const bidsState = useMyBids();
   const openScreen = useOpenScreen();
   const isAdmin = role === 'admin';
+  const proposeActions = useProposeActions('reward');
+  const libraryProposals = useGroupLibraryProposals();
 
   const [sort, setSort] = usePersistentState<RewardSort>('kwest.rewards.sort', 'nameAsc');
   const [formFilter, setFormFilter] = usePersistentState<'' | RewardForm>('kwest.rewards.form', '');
@@ -99,9 +104,28 @@ export function RewardsScreen() {
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
+    <section className="flex flex-col gap-6">
+      <HeadingActions
+        actions={
+          isAdmin
+            ? [
+                {
+                  icon: 'library',
+                  label: t('library.addTitle'),
+                  onClick: () => openScreen('/rewards/library'),
+                },
+                {
+                  icon: 'plus',
+                  label: t('rewards.add'),
+                  onClick: () => openScreen('/rewards/new'),
+                },
+              ]
+            : proposeActions
+        }
+      />
+      <ProposalsSection kind="reward" />
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={sort} onChange={(event) => setSort(event.target.value as RewardSort)}>
             {REWARD_SORTS.map((value) => (
               <option key={value} value={value}>
@@ -121,43 +145,23 @@ export function RewardsScreen() {
             ))}
           </Select>
         </div>
-        {isAdmin && (
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label={t('library.addTitle')}
-            onClick={() => openScreen('/rewards/library')}
-          >
-            <Icon name="library" className="h-5 w-5" />
-          </Button>
-        )}
-        {isAdmin && (
-          <Button
-            variant="secondary"
-            size="icon"
-            aria-label={t('rewards.add')}
-            onClick={() => openScreen('/rewards/new')}
-          >
-            <Icon name="plus" className="h-5 w-5" />
-          </Button>
+
+        {rewards.length === 0 ? (
+          <EmptyState title={t('nav.rewards')} description={t('rewards.empty')} />
+        ) : (
+          <CardGrid>
+            {rewards.map((reward) => (
+              <RewardCard
+                key={reward.id}
+                reward={reward}
+                reserved={myBids.some((bid) => bid.rewardId === reward.id)}
+                interested={counts[reward.id] ?? 0}
+                onOpen={setActingId}
+              />
+            ))}
+          </CardGrid>
         )}
       </div>
-
-      {rewards.length === 0 ? (
-        <EmptyState title={t('nav.rewards')} description={t('rewards.empty')} />
-      ) : (
-        <CardGrid>
-          {rewards.map((reward) => (
-            <RewardCard
-              key={reward.id}
-              reward={reward}
-              reserved={myBids.some((bid) => bid.rewardId === reward.id)}
-              interested={counts[reward.id] ?? 0}
-              onOpen={setActingId}
-            />
-          ))}
-        </CardGrid>
-      )}
 
       {acting !== null && (
         <RewardActionsSheet
@@ -168,6 +172,7 @@ export function RewardsScreen() {
           settings={settings}
           hasCharacter={myPlayer !== null}
           isAdmin={isAdmin}
+          libraryState={isAdmin ? libraryStateOf(acting, libraryProposals) : null}
           onClose={() => setActingId(null)}
         />
       )}

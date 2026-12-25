@@ -162,8 +162,11 @@ describe('the library', () => {
     );
   });
 
-  it('is never deleted, only switched off', async () => {
-    await assertFails(deleteDoc(doc(authed('boss'), 'catalogTasks/lt1')));
+  it('is deleted for good by the app owner only', async () => {
+    await assertFails(deleteDoc(doc(authed('admin'), 'catalogTasks/lt1')));
+    await assertFails(deleteDoc(doc(authed('alice'), 'catalogRewards/x')));
+    await assertSucceeds(deleteDoc(doc(authed('boss'), 'catalogTasks/lt1')));
+    await assertSucceeds(deleteDoc(doc(authed('boss'), 'catalogRewards/x')));
   });
 });
 

@@ -24,7 +24,7 @@ function Block({ block }: { block: RuleBlock }) {
     );
   }
   if ('example' in block) {
-    return <p className="rounded-xl bg-surface px-3 py-2 text-content-muted">{block.example}</p>;
+    return <p className="rounded-inner bg-surface px-3 py-2 text-content-muted">{block.example}</p>;
   }
   return (
     <ul className="flex list-disc flex-col gap-1 pl-5">

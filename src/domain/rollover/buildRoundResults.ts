@@ -80,9 +80,9 @@ function taskResult(
   };
   const held = player.activeTask;
   if (held === null) return { ...shared, taskName: null, partnerNames: [] };
-  const task = tasksById.get(held.taskId);
-  invariant(task !== undefined, 'a settled task exists in the catalog');
-  return { ...shared, taskName: task.name, partnerNames: held.partnerNames };
+  // A task deleted while the player held it keeps the name it was taken under.
+  const name = tasksById.get(held.taskId)?.name ?? held.name;
+  return { ...shared, taskName: name, partnerNames: held.partnerNames };
 }
 
 /**
@@ -143,6 +143,22 @@ function reservationResults(
         }
         break;
       }
+      case 'taskGone': {
+        const everyone = [reservation.playerId, ...reservation.invitees];
+        for (const memberId of reservationMembers(reservation)) {
+          record(memberId, {
+            outcome: 'taskGone',
+            taskName: reservation.taskName,
+            partnerNames: everyone.filter((id) => id !== memberId).map(nameOf),
+          });
+        }
+        break;
+      }
+      case 'partnerGone':
+        for (const memberId of drop.memberIds) {
+          record(memberId, { outcome: 'partnerGone', taskName: reservation.taskName });
+        }
+        break;
       case 'groupTooSmall':
         record(reservation.playerId, {
           outcome: 'groupTooSmall',

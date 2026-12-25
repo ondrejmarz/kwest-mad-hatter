@@ -19,7 +19,7 @@ export function NotOwnerCard({ uid, email }: { uid: string; email: string | null
       {email !== null && (
         <p className="text-sm text-content-muted">{t('owner.account', { email })}</p>
       )}
-      <p className="break-all rounded-xl bg-surface px-3 py-2 font-mono text-sm text-content">
+      <p className="break-all rounded-inner bg-surface px-3 py-2 font-mono text-sm text-content">
         {uid}
       </p>
       <Button variant="secondary" onClick={() => void copyText(uid).then(setCopied)}>

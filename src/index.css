@@ -94,6 +94,29 @@
 }
 
 /*
+ * A date or time field takes a native width of its own on iOS, wider than a narrow card, whatever
+ * `w-full` says: it may shrink to its box like any field, and on iOS it drops the native look that
+ * sets that width (and the centred value with it).
+ */
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'] {
+  min-width: 0;
+  max-width: 100%;
+}
+@supports (-webkit-touch-callout: none) {
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}
+
+/*
  * iOS Safari zooms the whole page toward a focused text-entry field whose computed font-size is
  * below 16px. Our fields use Tailwind's 14px `text-sm`, so on touch devices we pin inputs and
  * textareas to 16px — kept out of a layer and marked important so it beats the utility, behind a
@@ -170,6 +193,10 @@
 }
 .pb-nav {
   padding-bottom: calc(max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem)) + 5rem);
+}
+/* What scrolls itself into view stops above the floating tab bar, as `pb-nav` does. */
+.scroll-mb-nav {
+  scroll-margin-bottom: calc(max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem)) + 5rem);
 }
 
 /*
@@ -270,10 +297,11 @@
 }
 
 /*
- * "Turn your phone upright" overlay (OrientationGate). The installed PWA is already pinned to
- * portrait by the manifest; this covers the browser case, where orientation can't be locked. Hidden
- * by default; shown only on a short, coarse-pointer landscape viewport (a phone on its side) — not on
- * tablets or a resized desktop window.
+ * "Turn your phone upright" overlay (app/OrientationGate). The manifest pins an installed app to
+ * portrait, but a browser and iOS let it turn. Hidden by default; shown only on a short,
+ * coarse-pointer landscape viewport (a phone on its side), not on tablets or a resized desktop
+ * window. Its phone turns upright from lying sideways (or from upside down), holds, and fades to
+ * start again. Honours reduced-motion.
  */
 .orientation-gate {
   display: none;
@@ -281,5 +309,57 @@
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
   .orientation-gate {
     display: flex;
+  }
+}
+@keyframes rotate-upright {
+  0%,
+  20% {
+    transform: rotate(-90deg);
+    opacity: 1;
+  }
+  50%,
+  85% {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+  95% {
+    transform: rotate(0deg);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-90deg);
+    opacity: 0;
+  }
+}
+@keyframes flip-upright {
+  0%,
+  20% {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+  55%,
+  85% {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+  95% {
+    transform: rotate(0deg);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(180deg);
+    opacity: 0;
+  }
+}
+.rotate-upright {
+  animation: rotate-upright 3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.flip-upright {
+  animation: flip-upright 3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-upright,
+  .flip-upright {
+    animation: none;
   }
 }

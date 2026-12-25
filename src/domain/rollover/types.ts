@@ -56,10 +56,18 @@ export interface ClaimOutcome {
 
 /**
  * A reservation that never became a claim (spec 6): a pair whose partner did not accept, a group
- * reserver whose pool stayed below the lower bound, or one who lost a seat in an overfull group.
+ * reserver whose pool stayed below the lower bound, one who lost a seat in an overfull group, or a
+ * reservation of a task an organizer deleted meanwhile.
  */
 export type DroppedReservation =
   | { readonly reason: 'pairExpired'; readonly reservation: Reservation }
+  | { readonly reason: 'taskGone'; readonly reservation: Reservation }
+  | {
+      readonly reason: 'partnerGone';
+      readonly reservation: Reservation;
+      /** The pair's members who still play. */
+      readonly memberIds: readonly PlayerId[];
+    }
   | {
       readonly reason: 'groupTooSmall';
       readonly reservation: Reservation;

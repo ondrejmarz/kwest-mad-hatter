@@ -18,7 +18,10 @@ import { NavBar, navItems } from '../ui/NavBar';
 import { ScrollFade } from '../ui/ScrollFade';
 import { StatusBarCap } from '../ui/StatusBarCap';
 
-/** The screen's heading: its tab's name. The rules, which open from the profile, head themselves. */
+/**
+ * The screen's heading: its tab's name. The rules and "O aplikaci", which open from the profile,
+ * head themselves.
+ */
 function titleKey(pathname: string): TranslationKey | null {
   return navItems().find((item) => item.to === pathname)?.labelKey ?? null;
 }
@@ -69,6 +72,10 @@ export function AppLayout() {
     },
   });
 
+  // Where a screen puts its own buttons, at the right of its heading (`HeadingActions`). Each route
+  // lays out a heading of its own, so the place is new with every screen.
+  const [headingActions, setHeadingActions] = useState<HTMLElement | null>(null);
+
   // Leaving folds the tab bar away first (fast) and only then drops back to the group picker.
   const shell = useMemo<ShellContext>(
     () => ({
@@ -76,8 +83,9 @@ export function AppLayout() {
         setLeaving(true);
         window.setTimeout(switchTurnus, 160);
       },
+      headingActions,
     }),
-    [switchTurnus],
+    [switchTurnus, headingActions],
   );
 
   const selectTab = useCallback(
@@ -123,10 +131,15 @@ export function AppLayout() {
               }}
             >
               {heading !== null && (
-                <h1 className="mb-4 text-2xl font-bold text-content">
-                  {/* A long press on the heading reveals the hidden admin unlock (spec 3c). */}
-                  <AdminUnlockGesture>{t(heading)}</AdminUnlockGesture>
-                </h1>
+                // As tall as the heading's toolbar (44px buttons in a bordered capsule), so a tab with
+                // buttons and one without put their content at the same height.
+                <div className="mb-4 flex min-h-[2.875rem] items-center justify-between gap-3">
+                  <h1 className="min-w-0 text-2xl font-bold text-content">
+                    {/* A long press on the heading reveals the hidden admin unlock (spec 3c). */}
+                    <AdminUnlockGesture>{t(heading)}</AdminUnlockGesture>
+                  </h1>
+                  <div ref={setHeadingActions} className="flex shrink-0 empty:hidden" />
+                </div>
               )}
               <Outlet context={shell} />
             </div>

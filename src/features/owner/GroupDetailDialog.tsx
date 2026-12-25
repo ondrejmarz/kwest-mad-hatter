@@ -1,22 +1,20 @@
 import { useState } from 'react';
 
 import { db } from '../../data/firebase';
-import { disableAdminCode, setGroupArchived } from '../../data/organizerAdmin';
+import { setGroupArchived } from '../../data/organizerAdmin';
 import type { Turnus } from '../../data/schemas/turnus';
 import { useTranslation } from '../../i18n/LocaleProvider';
-import { Button } from '../../ui/Button';
 import { Chip } from '../../ui/Chip';
 import { Dialog } from '../../ui/Dialog';
 import { FormError } from '../../ui/FormError';
 import { MenuRow } from '../../ui/MenuRow';
-import { InviteDialog, OrganizersDialog } from '../organizers';
-
-type Open = 'organizers' | 'invite' | 'adminCode' | null;
+import { useOpenScreen } from '../session';
 
 /**
- * One group on the app owner's page (spec 2): its organizers, a new organizer invite, opening it to
- * players or archiving it, and switching its shared admin code off. Nothing of the game inside: the
- * owner plays only by joining like anyone else.
+ * One group on the app owner's page (spec 2): its organizers, a new organizer invite and switching
+ * its shared organizer code off, each a page of its own, then, set apart, opening it to players or
+ * archiving it, which happens at once. Nothing of the game inside: the owner plays only by joining
+ * like anyone else.
  */
 export function GroupDetailDialog({
   group,
@@ -28,30 +26,18 @@ export function GroupDetailDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState<Open>(null);
+  const openScreen = useOpenScreen();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [adminCodeOff, setAdminCodeOff] = useState(false);
-  const close = (): void => setOpen(null);
+  const [failed, setFailed] = useState(false);
+  const open = (page: string): void => openScreen(`/owner/groups/${group.id}/${page}`);
 
-  const run = async (action: () => Promise<{ ok: boolean }>): Promise<boolean> => {
-    if (busy) return false;
+  const toggleArchived = async (): Promise<void> => {
+    if (busy) return;
     setBusy(true);
-    setError(null);
-    const result = await action();
+    setFailed(false);
+    const result = await setGroupArchived(db, group.id, !group.archived);
     setBusy(false);
-    if (!result.ok) setError(t('owner.failed'));
-    return result.ok;
-  };
-
-  const toggleArchived = (): void =>
-    void run(() => setGroupArchived(db, group.id, !group.archived));
-
-  const switchAdminCodeOff = async (): Promise<void> => {
-    if (await run(() => disableAdminCode(db, group.id))) {
-      setAdminCodeOff(true);
-      close();
-    }
+    if (!result.ok) setFailed(true);
   };
 
   return (
@@ -63,10 +49,7 @@ export function GroupDetailDialog({
           </Chip>
           <span className="font-mono">{group.slug}</span>
         </p>
-        <p className="text-sm text-content-muted">
-          {t(group.archived ? 'owner.archivedHint' : 'owner.openHint')}
-        </p>
-        <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+        <div className="divide-y divide-border rounded-inner border border-border bg-surface">
           <MenuRow
             icon="players"
             label={
@@ -75,51 +58,31 @@ export function GroupDetailDialog({
                 : t('owner.organizerCount', { count: organizerCount })
             }
             chevron
-            onClick={() => setOpen('organizers')}
+            onClick={() => open('organizers')}
           />
           <MenuRow
             icon="userPlus"
             label={t('owner.newInvite')}
             chevron
-            onClick={() => setOpen('invite')}
+            onClick={() => open('invite')}
           />
+          <MenuRow
+            icon="key"
+            label={t('owner.disableAdminCode')}
+            chevron
+            onClick={() => open('admin-code')}
+          />
+        </div>
+        <div className="mt-2 rounded-inner border border-border bg-surface">
           <MenuRow
             icon="archive"
             label={t(group.archived ? 'owner.openGroup' : 'owner.archive')}
             disabled={busy}
-            onClick={toggleArchived}
-          />
-          <MenuRow
-            icon="key"
-            label={t(adminCodeOff ? 'owner.adminCodeOff' : 'owner.disableAdminCode')}
-            disabled={adminCodeOff}
-            chevron={!adminCodeOff}
-            onClick={() => setOpen('adminCode')}
+            onClick={() => void toggleArchived()}
           />
         </div>
-        <FormError message={error} />
+        <FormError message={failed ? t('owner.failed') : null} />
       </div>
-
-      {open === 'organizers' && (
-        <OrganizersDialog turnusId={group.id} memberEpoch={group.memberEpoch} onClose={close} />
-      )}
-      {open === 'invite' && (
-        <InviteDialog
-          turnusId={group.id}
-          slug={group.slug}
-          groupName={group.name}
-          onClose={close}
-        />
-      )}
-      <Dialog open={open === 'adminCode'} onClose={close} title={t('owner.disableAdminCode')}>
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-content-muted">{t('owner.disableAdminCodeBody')}</p>
-          <FormError message={error} />
-          <Button variant="danger" disabled={busy} onClick={() => void switchAdminCodeOff()}>
-            {t('owner.disableAdminCodeSubmit')}
-          </Button>
-        </div>
-      </Dialog>
     </Dialog>
   );
 }

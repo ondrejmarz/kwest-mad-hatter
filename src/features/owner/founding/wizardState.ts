@@ -45,3 +45,18 @@ export const setupOf = (state: WizardState, copying: boolean): GroupSetup =>
   copying && state.copyFrom !== null
     ? { copyFrom: state.copyFrom, taskIds: [], rewardIds: [] }
     : { copyFrom: null, taskIds: state.taskIds, rewardIds: state.rewardIds };
+
+/**
+ * The picks that are still in the library. A selection can outlive what it names: an item deleted,
+ * or the library imported anew under new ids while the wizard was open. Counting and planning only
+ * what is on offer keeps the summary honest and the plan copyable.
+ */
+export const keepOffered = (
+  state: WizardState,
+  taskIds: ReadonlySet<string>,
+  rewardIds: ReadonlySet<string>,
+): WizardState => ({
+  ...state,
+  taskIds: state.taskIds.filter((id) => taskIds.has(id)),
+  rewardIds: state.rewardIds.filter((id) => rewardIds.has(id)),
+});

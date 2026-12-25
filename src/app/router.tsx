@@ -4,8 +4,16 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { BoardScreen } from '../features/board';
 import { ClaimPlayerScreen, CreatePlayerScreen, PlayersScreen } from '../features/players';
 import { PollDetailScreen, PollEditorScreen, PollHistoryScreen } from '../features/polls';
-import { ChangePinScreen, PlayerHistoryScreen, ProfileScreen } from '../features/profile';
+import {
+  ChangePinScreen,
+  HistoryScreen,
+  PlayerHistoryScreen,
+  ProfileScreen,
+  StatsScreen,
+} from '../features/profile';
+import { ProposeScreen } from '../features/proposals';
 import { RewardBidScreen, RewardEditScreen, RewardsScreen } from '../features/rewards';
+import { RoundResultScreen } from '../features/rounds';
 import { RulesScreen } from '../features/rules';
 import {
   TaskCancelScreen,
@@ -37,6 +45,15 @@ const LibraryListScreen = lazyWithRetry(
 const LibraryItemEditScreen = lazyWithRetry(
   async () => (await import('../features/owner')).LibraryItemEditScreen,
 );
+const GroupOrganizersScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).GroupOrganizersScreen,
+);
+const GroupInviteScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).GroupInviteScreen,
+);
+const GroupAdminCodeScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).GroupAdminCodeScreen,
+);
 const LibraryImportScreen = lazyWithRetry(
   async () => (await import('../features/owner')).LibraryImportScreen,
 );
@@ -52,6 +69,9 @@ const PlayerAccessScreen = lazyWithRetry(
 );
 const BulkCoinsScreen = lazyWithRetry(
   async () => (await import('../features/admin')).BulkCoinsScreen,
+);
+const RoundCategoriesScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).RoundCategoriesScreen,
 );
 const ImportScreen = lazyWithRetry(async () => (await import('../features/admin')).ImportScreen);
 const GroupSettingsScreen = lazyWithRetry(
@@ -69,6 +89,27 @@ const AddFromLibraryScreen = lazyWithRetry(
 );
 const LibraryUpdatesScreen = lazyWithRetry(
   async () => (await import('../features/admin')).LibraryUpdatesScreen,
+);
+const ApproveProposalScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).ApproveProposalScreen,
+);
+const RejectProposalScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).RejectProposalScreen,
+);
+const EvaluationScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).EvaluationScreen,
+);
+const RestoreFromLibraryScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).RestoreFromLibraryScreen,
+);
+const ProposeToLibraryScreen = lazyWithRetry(
+  async () => (await import('../features/admin')).ProposeToLibraryScreen,
+);
+const LibraryProposalsScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).LibraryProposalsScreen,
+);
+const LibraryProposalDecideScreen = lazyWithRetry(
+  async () => (await import('../features/owner')).LibraryProposalDecideScreen,
 );
 
 /** A lazily loaded screen, with a spinner while its chunk arrives. */
@@ -88,7 +129,7 @@ function Lazy({ children }: { children: ReactNode }) {
 
 export const router = createBrowserRouter([
   {
-    // The pre-turnus shell: the group picker with its app menu, and the rules opened from it. The
+    // The pre-turnus shell: the group picker with its app menu, and the pages opened from it. The
     // layout itself gates — a device that already belongs to its remembered turnus is sent straight in.
     path: '/enter',
     element: <EntryLayout />,
@@ -96,7 +137,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <EntryHomeScreen /> },
       { path: 'rules', element: <RulesScreen backTo="/enter" /> },
-      { path: 'about', element: <AboutScreen /> },
+      { path: 'about', element: <AboutScreen backTo="/enter" /> },
       // The old Kontakt tab lives on the "O aplikaci" page now.
       { path: '*', element: <Navigate to="/enter" replace /> },
     ],
@@ -129,6 +170,31 @@ export const router = createBrowserRouter([
         element: (
           <Lazy>
             <FinishGroupScreen />
+          </Lazy>
+        ),
+      },
+      // A group's organizers, a new invite and its organizer code, from its sheet (spec 2).
+      {
+        path: 'groups/:groupId/organizers',
+        element: (
+          <Lazy>
+            <GroupOrganizersScreen />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'groups/:groupId/invite',
+        element: (
+          <Lazy>
+            <GroupInviteScreen />
+          </Lazy>
+        ),
+      },
+      {
+        path: 'groups/:groupId/admin-code',
+        element: (
+          <Lazy>
+            <GroupAdminCodeScreen />
           </Lazy>
         ),
       },
@@ -166,6 +232,22 @@ export const router = createBrowserRouter([
           ),
         },
       ]),
+      {
+        path: 'proposals',
+        element: (
+          <Lazy>
+            <LibraryProposalsScreen />
+          </Lazy>
+        ),
+      },
+      ...(['approve', 'reject'] as const).map((decision) => ({
+        path: `proposals/:proposalId/${decision}`,
+        element: (
+          <Lazy>
+            <LibraryProposalDecideScreen key={decision} decision={decision} />
+          </Lazy>
+        ),
+      })),
       { path: '*', element: <Navigate to="/owner" replace /> },
     ],
   },
@@ -182,6 +264,23 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="/board" replace /> },
               { path: 'board', element: <BoardScreen /> },
+              {
+                path: 'board/categories',
+                element: (
+                  <Lazy>
+                    <RoundCategoriesScreen />
+                  </Lazy>
+                ),
+              },
+              { path: 'board/results', element: <RoundResultScreen /> },
+              {
+                path: 'board/evaluation',
+                element: (
+                  <Lazy>
+                    <EvaluationScreen />
+                  </Lazy>
+                ),
+              },
               { path: 'board/polls/new', element: <PollEditorScreen /> },
               { path: 'board/polls/history', element: <PollHistoryScreen /> },
               { path: 'board/polls/:pollId', element: <PollDetailScreen /> },
@@ -215,6 +314,44 @@ export const router = createBrowserRouter([
               },
               { path: 'rewards/:rewardId/edit', element: <RewardEditScreen /> },
               { path: 'rewards/:rewardId/bid', element: <RewardBidScreen /> },
+              ...(['task', 'reward'] as const).flatMap((kind) => {
+                const list = kind === 'task' ? 'tasks' : 'rewards';
+                return [
+                  { path: `${list}/propose`, element: <ProposeScreen key={kind} kind={kind} /> },
+                  {
+                    path: `${list}/proposals/:proposalId/approve`,
+                    element: (
+                      <Lazy>
+                        <ApproveProposalScreen key={kind} kind={kind} />
+                      </Lazy>
+                    ),
+                  },
+                  {
+                    path: `${list}/proposals/:proposalId/reject`,
+                    element: (
+                      <Lazy>
+                        <RejectProposalScreen key={kind} kind={kind} />
+                      </Lazy>
+                    ),
+                  },
+                  {
+                    path: `${list}/:itemId/restore`,
+                    element: (
+                      <Lazy>
+                        <RestoreFromLibraryScreen key={kind} kind={kind} />
+                      </Lazy>
+                    ),
+                  },
+                  {
+                    path: `${list}/:itemId/to-library`,
+                    element: (
+                      <Lazy>
+                        <ProposeToLibraryScreen key={kind} kind={kind} />
+                      </Lazy>
+                    ),
+                  },
+                ];
+              }),
               { path: 'players', element: <PlayersScreen /> },
               { path: 'players/new', element: <CreatePlayerScreen /> },
               { path: 'players/:playerId/claim', element: <ClaimPlayerScreen /> },
@@ -245,6 +382,8 @@ export const router = createBrowserRouter([
               },
               { path: 'profile', element: <ProfileScreen /> },
               { path: 'profile/pin', element: <ChangePinScreen /> },
+              { path: 'profile/stats', element: <StatsScreen /> },
+              { path: 'profile/history', element: <HistoryScreen /> },
               // The organizer's menu on the profile.
               {
                 path: 'profile/import',
@@ -302,8 +441,10 @@ export const router = createBrowserRouter([
                   </Lazy>
                 ),
               },
-              // The rules, reached from the profile; the same screen as the entry tab.
+              // The rules and "O aplikaci", reached from the profile's app menu; the same screens
+              // as the entry screen's. No tab lights up, and back returns to the profile.
               { path: 'rules', element: <RulesScreen backTo="/profile" /> },
+              { path: 'about', element: <AboutScreen backTo="/profile" /> },
             ],
           },
         ],

@@ -19,6 +19,11 @@ export interface InviteEntry {
   /** Null when a picked task is missing from the catalog. */
   readonly taskName: LocalizedText | null;
   readonly answer: ReservationResponse | undefined;
+  /**
+   * When a reservation invite was made, so the same pair invited again is a new invite to its
+   * sender; null for a pick, whose claim keeps no time.
+   */
+  readonly sentAt: number | null;
 }
 
 export interface InviteSources {
@@ -56,6 +61,7 @@ export function inviteEntries(sources: InviteSources): readonly InviteEntry[] {
         day: claim.day,
         taskName: tasksById.get(claim.taskId)?.name ?? null,
         answer: claim.accepted ? 'accepted' : claim.declined ? 'declined' : undefined,
+        sentAt: null,
       },
     ];
   });
@@ -69,6 +75,7 @@ export function inviteEntries(sources: InviteSources): readonly InviteEntry[] {
     day: from.day,
     taskName: from.taskName,
     answer: from.responses[inviteeId],
+    sentAt: from.createdAt,
   });
   // A pair names its one partner; a group is reserved alone and names nobody.
   const sentInvitee = mine?.invitees[0];
@@ -97,7 +104,7 @@ export function sortInvites(entries: readonly InviteEntry[]): InboxInvites {
 /** The read-state key of the partner's answer to an invite this player sent; null until answered. */
 export function answerKey(entry: InviteEntry): string | null {
   return entry.role === 'sent' && entry.answer !== undefined
-    ? `${entry.key}:${entry.answer}`
+    ? `${entry.key}:${entry.sentAt ?? ''}:${entry.answer}`
     : null;
 }
 

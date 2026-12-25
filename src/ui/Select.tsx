@@ -10,7 +10,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cx(
-        'select-caret h-9 max-w-full rounded-full border border-border bg-surface px-3.5 text-sm text-content',
+        'select-caret h-9 max-w-full rounded-inner border border-border bg-surface px-3.5 text-sm text-content',
         className,
       )}
       {...props}

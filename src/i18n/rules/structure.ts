@@ -7,7 +7,7 @@
 export const RULE_SECTIONS = [
   { id: 'basics', rules: ['goal', 'rounds', 'inbox', 'polls'] },
   { id: 'character', rules: ['joinGroup', 'newCharacter', 'claimCharacter'] },
-  { id: 'tasks', rules: ['taskCoins', 'taskTypes', 'categories', 'onceOnly'] },
+  { id: 'tasks', rules: ['taskCoins', 'taskTypes', 'categories', 'onceOnly', 'proposals'] },
   { id: 'reservations', rules: ['reserve', 'poorerRule', 'noTask'] },
   { id: 'currentRound', rules: ['takeNow', 'switchTask'] },
   { id: 'teams', rules: ['pairInvite', 'pairTogether', 'groupTasks'] },
@@ -28,6 +28,7 @@ export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
   inbox: ['pairInvite', 'roundResults', 'polls'],
   polls: ['whoSeesWhat'],
   taskTypes: ['pairInvite', 'groupTasks'],
+  proposals: ['inbox', 'profile'],
   reserve: ['poorerRule'],
   poorerRule: ['groupTasks', 'noTask'],
   noTask: ['takeNow'],
@@ -48,4 +49,4 @@ export const RULE_LINKS: Partial<Record<RuleId, readonly RuleId[]>> = {
  * rules, list what changed since:
  * `git log --oneline <commit>..HEAD -- src/domain src/data/transactions firestore.rules`
  */
-export const RULES_CHECKED_AT = { commit: '94baadb', date: '2026-12-10' } as const;
+export const RULES_CHECKED_AT = { commit: 'bca4695', date: '2026-12-11' } as const;

@@ -68,7 +68,7 @@ export function VoteForm({
               aria-checked={chosen}
               onClick={() => toggle(index)}
               className={cx(
-                'tap-target flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm',
+                'tap-target flex w-full items-center gap-3 rounded-inner border px-3 py-2 text-left text-sm',
                 chosen ? 'border-accent bg-accent/10 text-content' : 'border-border text-content',
               )}
             >

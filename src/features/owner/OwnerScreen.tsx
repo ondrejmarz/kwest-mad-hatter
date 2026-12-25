@@ -32,10 +32,7 @@ export function OwnerScreen() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header>
-        <BackHeading title={t('owner.title')} backTo={backTo} />
-        <p className="mt-2 text-content-muted">{t('owner.intro')}</p>
-      </header>
+      <BackHeading title={t('owner.title')} backTo={backTo} />
 
       {switched && (
         <div className="rounded-card border border-warning/40 bg-surface-raised p-4">
@@ -49,11 +46,6 @@ export function OwnerScreen() {
         </div>
       ) : isOwner ? (
         <>
-          {google !== null && google.email !== null && (
-            <p className="-mt-3 text-sm text-content-muted">
-              {t('owner.account', { email: google.email })}
-            </p>
-          )}
           <OwnerGroups />
           <OwnerLibrarySection />
         </>

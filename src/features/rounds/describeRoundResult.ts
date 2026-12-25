@@ -66,29 +66,6 @@ export function describeRoundResult(
   };
 }
 
-/** The round in one line, for a card that opens the full results. */
-export function summarizeRoundResult(result: RoundResult, t: Translate): string {
-  const parts = [
-    result.task.outcome === 'completed'
-      ? t('results.completed')
-      : result.task.outcome === 'failed'
-        ? t('results.failed')
-        : t('results.summaryNoTask'),
-  ];
-  if (result.reservation !== null) {
-    parts.push(
-      result.reservation.outcome === 'won'
-        ? t('results.summaryReservationWon')
-        : t('results.summaryReservationLost'),
-    );
-  }
-  const won = result.bids.filter((bid) => bid.outcome === 'won').length;
-  if (won > 0) parts.push(t('results.summaryBidsWon', { count: won }));
-  else if (result.bids.length > 0) parts.push(t('results.summaryBidsLost'));
-  if (result.targetedBy.length > 0) parts.push(t('results.summaryTargeted'));
-  return parts.join(', ');
-}
-
 function partnerNotes(names: readonly string[], { t }: Context): string[] {
   if (names.length === 0) return [];
   return names.length === 1
@@ -161,6 +138,10 @@ function describeReservation(
       return lost([t('results.pairUnanswered', { names: reservation.partnerNames.join(', ') })]);
     case 'pairDeclined':
       return lost([t('results.pairDeclined', { names: reservation.partnerNames.join(', ') })]);
+    case 'taskGone':
+      return lost([...partnerNotes(reservation.partnerNames, context), t('results.taskGone')]);
+    case 'partnerGone':
+      return lost([t('results.partnerGone')]);
     case 'groupTooSmall':
       return lost([t('results.groupTooSmall', { count: reservation.count, min: reservation.min })]);
     case 'groupFull':

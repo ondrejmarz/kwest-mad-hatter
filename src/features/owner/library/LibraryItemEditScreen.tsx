@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 
 import type { RewardFields, TaskFields } from '../../../data/catalogAdmin';
+import { deleteLibraryReward, deleteLibraryTask } from '../../../data/deletions';
 import { db } from '../../../data/firebase';
 import { saveLibraryReward, saveLibraryTask } from '../../../data/transactions/saveLibraryItem';
 import { useTranslation } from '../../../i18n/LocaleProvider';
+import { localize } from '../../../i18n/localize';
 import { Card } from '../../../ui/Card';
+import { DeleteCard } from '../../../ui/DeleteCard';
 import { SubScreen } from '../../../ui/SubScreen';
 import { useGoBack } from '../../../ui/useGoBack';
 import { type LibraryKind, useLibrary } from '../../library';
@@ -16,7 +19,8 @@ import { OwnerGate } from '../OwnerGate';
 /**
  * A new library item (`/owner/library/tasks/new`) or an edit of one (`…/:itemId`), the app owner's
  * screen (spec 4), with the same form an organizer edits a group's item with. Saving needs the
- * network: it moves the item's version on, which is what offers the change to the groups.
+ * network: it moves the item's version on, which is what offers the change to the groups. Under an
+ * existing item's card the owner deletes it from the library for good; the groups keep their copies.
  */
 export function LibraryItemEditScreen({ kind }: { kind: LibraryKind }) {
   return (
@@ -27,13 +31,16 @@ export function LibraryItemEditScreen({ kind }: { kind: LibraryKind }) {
 }
 
 function LibraryItemEdit({ kind }: { kind: LibraryKind }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { itemId } = useParams();
   const back = `/owner/library/${kind}`;
   const goBack = useGoBack(back);
   const library = useLibrary();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // An item this screen deleted is on its way back already; it must not redirect a second time.
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const creating = itemId === undefined;
   const state = kind === 'tasks' ? library.tasks : library.rewards;
@@ -46,7 +53,26 @@ function LibraryItemEdit({ kind }: { kind: LibraryKind }) {
       ? (library.rewards.data.find((candidate) => candidate.id === itemId) ?? null)
       : null;
   const found = creating || task !== null || reward !== null;
-  if (!found && state.status !== 'loading') return <Navigate to={back} replace />;
+  if (!found && state.status !== 'loading' && !deleting) return <Navigate to={back} replace />;
+  const item = task ?? reward;
+
+  const remove = async (id: string): Promise<void> => {
+    if (deleting) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const result =
+        kind === 'tasks' ? await deleteLibraryTask(db, id) : await deleteLibraryReward(db, id);
+      if (result.ok) {
+        goBack();
+        return;
+      }
+      setDeleteError(t('deletion.offline'));
+    } catch {
+      setDeleteError(t('common.somethingWrong'));
+    }
+    setDeleting(false);
+  };
 
   const save = async (write: () => Promise<{ ok: boolean }>): Promise<void> => {
     if (busy) return;
@@ -87,6 +113,18 @@ function LibraryItemEdit({ kind }: { kind: LibraryKind }) {
             />
           )}
         </Card>
+      )}
+      {item !== null && (
+        <DeleteCard
+          label={t('deletion.deleteItem')}
+          confirmLabel={t('deletion.confirm')}
+          busy={deleting}
+          error={deleteError}
+          onConfirm={() => void remove(item.id)}
+        >
+          <p>{t('deletion.libraryText', { name: localize(item.name, locale) })}</p>
+          <p>{t('deletion.libraryCopies')}</p>
+        </DeleteCard>
       )}
     </SubScreen>
   );
